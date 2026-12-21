@@ -216,7 +216,7 @@ nav.sub button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-c
     <section data-p="today">
       <div class="row" style="justify-content:space-between"><h2 id="t-h"></h2></div>
       <div class="panel row" id="repbox" style="margin-top:14px;justify-content:space-between">
-        <div><b>보고용 리포트 파일 (엑셀)</b><div class="muted">요약 · 출납 내역 · 대출 중/연체 · 도서 신청 · 1인 한도 시트로 나눠 만들어요</div></div>
+        <div><b>보고용 리포트 파일 (엑셀)</b><div class="muted">요약, 출납 내역, 대출 중/연체, 도서 신청, 1인 한도, 장서 목록, 초기화 기록 시트로 나눠 만들어요</div></div>
         <div class="row"><select id="rep-range" style="width:auto" aria-label="리포트 기간"></select><button class="acc" id="rep-go">리포트 파일 만들기</button></div>
       </div>
       <div class="kpi" id="kpi"></div>
@@ -256,7 +256,7 @@ nav.sub button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-c
 
     <section data-p="limit" hidden>
       <div class="row" style="justify-content:space-between;margin-bottom:10px"><h2 id="lim-h"></h2><select id="ly" style="width:auto"></select></div>
-      <p class="muted">구매확정 이후 단계(구매확정·주문완료·입고완료)의 정가 합계예요. 검토 중인 금액은 참고용이에요.</p>
+      <p class="muted">구매확정 이후 단계(구매확정, 주문완료, 입고완료)의 정가 합계예요. 검토 중인 금액은 참고용이에요.</p>
       <div class="scroll"><table class="stack"><thead><tr><th>신청자</th><th>구매확정 정가 누계</th><th>검토 중</th><th>남은 한도</th><th>실제 구입가 합계</th><th>권수</th></tr></thead><tbody id="lim-rows"></tbody></table></div>
     </section>
 
@@ -360,7 +360,7 @@ const needMe=()=>{if(!me.code){toast('먼저 맨 위에서 이름과 이메일�
 
 /* ---- 라우팅 ---- */
 const view=()=>['#admin','#request'].includes(location.hash)?location.hash.slice(1):'borrow';
-function route(){const v=view();$('#v-borrow').hidden=v!=='borrow';$('#v-request').hidden=v!=='request';$('#v-admin').hidden=v!=='admin';
+function route(){const v=view();if(v!=='admin'&&S.admin){S.admin=false;PIN='';try{sessionStorage.removeItem('ts-pin')}catch{}}$('#v-borrow').hidden=v!=='borrow';$('#v-request').hidden=v!=='request';$('#v-admin').hidden=v!=='admin';
   [['nb','borrow'],['nr','request'],['na','admin']].forEach(([i,k])=>k===v?$('#'+i).setAttribute('aria-current','page'):$('#'+i).removeAttribute('aria-current'));renderAll()}
 addEventListener('hashchange',route);
 
@@ -486,7 +486,7 @@ function todayEvents(){const t=today(),ev=[];
   for(const l of S.loans){if(ld(l.loanAt)===t)ev.push({at:l.loanAt,k:'대출',l});if(l.returnAt&&ld(l.returnAt)===t)ev.push({at:l.returnAt,k:'반납',l})}
   return ev.sort((a,b)=>b.at-a.at)}
 function repOptions(){const sel=$('#rep-range'),cur=sel.value,n=new Date(),ts=[...S.loans.map(l=>l.loanAt),...S.reqs.map(r=>r.at),Date.now()],min=new Date(Math.min(...ts));
-  let y=n.getFullYear(),m=n.getMonth();const o=['<option value="day">오늘</option>'],years=new Set();
+  let y=n.getFullYear(),m=n.getMonth();const o=['<option value="day">오늘</option>','<option value="all">전체 기간</option>'],years=new Set();
   for(let i=0;i<36;i++){o.push(`<option value="m:${y}-${pad(m+1)}">${y}년 ${m+1}월</option>`);years.add(y);if(y<min.getFullYear()||(y===min.getFullYear()&&m<=min.getMonth()))break;if(--m<0){m=11;y--}}
   [...years].forEach(v=>o.push(`<option value="y:${v}">${v}년 전체</option>`));
   sel.innerHTML=o.join('');sel.value=[...sel.options].some(x=>x.value===cur)?cur:`m:${n.getFullYear()}-${pad(n.getMonth()+1)}`}
@@ -505,6 +505,7 @@ let XL=null;const loadXL=()=>XL||(XL=new Promise((ok,no)=>{const s=document.crea
 $('#rep-go').addEventListener('click',async e=>{const btn=e.currentTarget,rg=$('#rep-range').value||'day',now=new Date(),t=today();
   let from,to,rangeLabel,tag;
   if(rg==='day'){from=to=t;rangeLabel=`${t} (오늘)`;tag=t}
+  else if(rg==='all'){from='2000-01-01';to=t;rangeLabel=`전체 기간 (~ ${t})`;tag='전체_'+t}
   else if(rg[0]==='m'){const [y,m]=rg.slice(2).split('-').map(Number),last=ld(new Date(y,m,0));from=`${y}-${pad(m)}-01`;to=last<t?last:t;rangeLabel=`${y}년 ${m}월 (${from} ~ ${to})`;tag=`${y}-${pad(m)}`}
   else{const y=+rg.slice(2);from=`${y}-01-01`;to=`${y}-12-31`<t?`${y}-12-31`:t;rangeLabel=`${y}년 전체 (${from} ~ ${to})`;tag=`${y}`}
   const inR=ts=>{const d=ld(ts);return d>=from&&d<=to};
@@ -525,6 +526,8 @@ $('#rep-go').addEventListener('click',async e=>{const btn=e.currentTarget,rg=$('
     X.utils.book_append_sheet(wb,sheet([['신청일','신청기간','도서명','저자','출판사','권수','정가(1권)','정가 합계','실제 구입가','신청자','상태'],...rq.map(r=>[ld(r.at),r.period?periodLabel(r.period):'',r.title,r.author||'',r.pub||'',+r.qty||1,+r.price||0,amt(r),r.paid??'',r.name,LBL[r.status]||r.status])],[12,14,36,16,14,6,11,11,11,10,10]),'도서 신청');
     const ppl={};for(const r of S.reqs)if(yearOf(r.at)===y)ppl[r.code]=r.name;
     X.utils.book_append_sheet(wb,sheet([[`${y}년 1인 신청 한도 (연 ${fmt(c.limit)}원, 정가 기준)`],['신청자','구매확정 정가 누계','검토 중','남은 한도','실제 구입가 합계','구매확정 권수'],...Object.entries(ppl).map(([code,name])=>{const u=usage(code,y);return [name,u.ok,u.wait,Math.max(0,c.limit-u.ok),u.paid,u.n]}).sort((a,b)=>b[1]-a[1])],[12,18,12,12,16,12]),'1인 한도');
+    X.utils.book_append_sheet(wb,sheet([['도서번호','도서명','저자','출판사','비고','상태','대출자','반납 예정일'],...S.books.slice().sort((a,b)=>(+a.no||0)-(+b.no||0)).map(b=>{const l=loanOf(b.id);return [+b.no||'',b.title,b.author||'',b.pub||'',b.note||'',l?(isLate(l)?'연체':'대출 중'):'비치',l?l.name:'',l?l.due:'']})],[9,44,18,16,12,8,10,12]),'장서 목록');
+    X.utils.book_append_sheet(wb,sheet([['일시','구분','초기화한 사람','이메일','삭제한 대출','삭제한 신청'],...S.resets.slice().sort((a,b)=>a.at-b.at).map(x=>[`${ld(x.at)} ${hm(x.at)}`,x.kind||'기록 전체 삭제',x.name||'',x.email||x.birthMasked||'',x.kind==='PIN 초기화'?'':x.loans,x.kind==='PIN 초기화'?'':x.reqs])],[18,14,14,26,10,10]),'초기화 기록');
     for(const n of wb.SheetNames){const ws=wb.Sheets[n];for(const k in ws){const cell=ws[k];if(k[0]!=='!'&&cell.t==='n')cell.z='#,##0'}}
     const buf=X.write(wb,{bookType:'xlsx',type:'array'}),name=`태성도서관_리포트_${tag}.xlsx`;
     const url=URL.createObjectURL(new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'})),a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),4000);toast(`${name} 파일을 만들었어요.`)}
