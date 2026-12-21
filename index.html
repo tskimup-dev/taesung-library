@@ -201,7 +201,7 @@ nav.sub button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-c
     </nav>
 
     <section data-p="today">
-      <div class="row" style="justify-content:space-between"><h2 id="t-h"></h2><button class="ghost sm" id="copyrep">보고용 텍스트 복사</button></div>
+      <div class="row" style="justify-content:space-between"><h2 id="t-h"></h2></div>
       <div class="panel row" id="repbox" style="margin-top:14px;justify-content:space-between">
         <div><b>보고용 리포트 파일 (엑셀)</b><div class="muted">요약 · 출납 내역 · 대출 중/연체 · 도서 신청 · 1인 한도 시트로 나눠 만들어요</div></div>
         <div class="row"><select id="rep-range" style="width:auto" aria-label="리포트 기간"></select><button class="acc" id="rep-go">리포트 파일 만들기</button></div>
@@ -516,9 +516,7 @@ $('#rep-go').addEventListener('click',async e=>{const btn=e.currentTarget,rg=$('
     const url=URL.createObjectURL(new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'})),a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),4000);toast(`${name} 파일을 만들었어요.`)}
   catch(err){if(err?.code==='declined')toast('저장을 취소했어요.');else{console.error(err);toast('리포트 파일을 만들지 못했어요. 잠시 후 다시 시도하세요.')}}
   finally{btn.disabled=false;btn.textContent='리포트 파일 만들기'}});
-$('#copyrep').addEventListener('click',async()=>{const ev=todayEvents().slice().reverse(),out=active(),late=out.filter(isLate);
-  const txt=[`[태성 도서관] ${today()} 출납 현황`,`대출 ${ev.filter(x=>x.k==='대출').length}건 / 반납 ${ev.filter(x=>x.k==='반납').length}건 / 대출 중 ${out.length}권 / 연체 ${late.length}권`,'',...ev.map(x=>`${hm(x.at)} ${x.k}${x.k==='반납'&&isLate(x.l)?'(연체)':''} - [${noOf(x.l)}] ${x.l.bookTitle} (${x.l.name})`),...(late.length?['','[연체 목록]',...late.map(l=>`[${noOf(l)}] ${l.bookTitle} - ${l.name} (${l.due} 반납 예정)`)]:[])].join('\n');
-  try{await navigator.clipboard.writeText(txt);toast('보고용 텍스트를 복사했어요.')}catch{toast('복사하지 못했어요.')}});
+
 
 function renderLoans(){const f=$('#lf').value,q=$('#lq').value.trim();
   let rows=f==='all'?S.loans.slice():f==='late'?active().filter(isLate):f==='lateret'?S.loans.filter(l=>l.returnAt&&isLate(l)):active();
