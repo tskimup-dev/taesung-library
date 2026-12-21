@@ -464,7 +464,7 @@ function renderRequest(){
   const ps=periodState(),c=cfg();
   {const dOf=s=>{const [y,m,d]=s.split('-').map(Number);return Math.round((new Date(y,m-1,d)-new Date(today().replace(/-/g,'/')))/864e5)},t=today(),n=new Date(),cur=ps.cur,nx=periodOf(n.getFullYear(),n.getMonth()+1);
    const row=(title,P,isCur)=>{let tag,cls,sub;
-     if(isCur&&ps.open){const e=dOf(P.end);tag=e===0?'오늘 마감':'마감 D-'+e;cls='live';sub=`지금 신청할 수 있어요${ps.forced&&!ps.inP?' (관리자가 연 기간)':` · ${md(P.end)}(일)까지`}`}
+     if(isCur&&ps.open){const e=dOf(P.end);tag=e<0||dOf(P.start)>0?'신청 중':e===0?'오늘 마감':'마감 D-'+e;cls='live';sub=`지금 신청할 수 있어요${ps.forced&&!ps.inP?' (관리자가 연 기간)':` · ${md(P.end)}(일)까지`}`}
      else if(t>P.end){tag='마감';cls='done';sub=`${md(P.end)}에 신청이 끝났어요`}
      else{const s=dOf(P.start);tag=s===0?'오늘 시작':'D-'+s;cls='soon';sub=`${s}일 뒤 신청이 시작돼요`}
      return `<div class="prow ${cls}"><div class="muted">${title} · ${esc(P.label)}</div><div class="prng">${esc(md(P.start))}(월) ~ ${esc(md(P.end))}(일) <span class="pd">${esc(tag)}</span></div><div class="muted">${esc(sub)}</div></div>`};
