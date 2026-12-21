@@ -257,7 +257,7 @@ nav.sub button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-c
       <div class="row" style="justify-content:space-between;margin-bottom:10px"><div class="row"><h2>신청 · 구매확정</h2><button type="button" class="ghost sm xl" data-xl="reqs">⬇ 엑셀 다운로드</button></div>
         <div class="row"><select id="rp" style="width:auto"></select><select id="rf" style="width:auto"><option value="open">처리 대기</option><option value="all">전체</option></select></div></div>
       <div class="muted paras"><p><b>구매확정</b>을 누르면 신청자의 올해 <b>구매확정된 정가 합계</b>와 이 책의 정가를 더해 한도를 넘는지 확인해요.</p><p>정가는 구매확정 전에 고칠 수 있고, 실제 구입가는 주문할 때 따로 기록해요(한도 계산에는 쓰지 않아요).</p></div>
-      <div class="scroll"><table class="stack"><thead><tr><th>순서</th><th>도서</th><th>신청자 · 올해 구매확정 누계</th><th>1권 정가</th><th>구입가(합계)</th><th>상태</th><th>처리</th></tr></thead><tbody id="r-rows"></tbody></table></div>
+      <div class="scroll"><table class="stack"><thead><tr><th>순서</th><th>도서</th><th>신청자</th><th>올해 구매확정 누계</th><th>권수</th><th>정가(원)</th><th>실제 구입가</th><th>상태</th><th>처리</th></tr></thead><tbody id="r-rows"></tbody></table></div>
     </section>
 
     <section data-p="limit" hidden>
@@ -422,7 +422,7 @@ const buyBadge=s=>`<span class="badge ${({'승인':'b-out','주문완료':'b-out
 const linkOf=r=>safeUrl(r.link)||kyoSearch(r.isbn||[r.title,r.author].filter(Boolean).join(' '));
 const periodReqs=k=>S.reqs.filter(r=>r.period===k).sort((a,b)=>a.at-b.at);
 function periodOptions(sel,withAll){const ps=periodState(),keys=new Set([ps.cur.key,ps.recent.key,...S.reqs.map(r=>r.period).filter(Boolean)]);
-  const ks=[...keys].sort().reverse(),cur=sel.value||(ps.open?ps.cur.key:ps.recent.key);
+  const ks=[...keys].sort().reverse(),cur=sel.dataset.t?sel.value:(ps.open?ps.cur.key:ps.recent.key);
   sel.innerHTML=(withAll?'<option value="">전체 기간</option>':'')+ks.map(k=>`<option value="${esc(k)}">${esc(periodLabel(k))} 신청기간</option>`).join('');sel.value=ks.includes(cur)||cur===''?cur:ks[0]}
 function renderRequest(){
   const ps=periodState(),c=cfg();
@@ -472,7 +472,7 @@ $('#plist').addEventListener('click',async e=>{const a=e.target.dataset.also,c=e
     e.target.disabled=true;try{await api('cancelReq',{id:c,code:me.code})}catch(err){fail(err)}return}
   if(!a||needMe())return;const r=S.reqs.find(x=>x.id===a);if(!r)return;const also=(r.also||[]).filter(x=>x.code!==me.code);if(!(r.also||[]).some(isMe))also.push({name:me.name,code:me.code});
   });
-$('#pq').addEventListener('change',renderRequest);
+$('#pq').addEventListener('change',e=>{e.target.dataset.t=1;renderRequest()});
 $('#refresh').addEventListener('click',async e=>{const b=e.currentTarget;b.disabled=true;b.textContent='불러오는 중…';
   try{await reload();toast(`${hm(S.synced)} 기준 최신 목록이에요.`)}catch(err){console.error(err);toast('목록을 새로 불러오지 못했어요.')}
   b.disabled=false;b.textContent='↻ 새로고침'});
@@ -558,7 +558,7 @@ async function xlSave(fname,sheetName,rows,widths,merges){try{const X=await load
 document.addEventListener('click',e=>{const k=e.target.closest?.('[data-xl]')?.dataset.xl;if(!k)return;const t=today(),dd=s=>{const [y,m,d]=s.split('-').map(Number);return Math.round((new Date(y,m-1,d)-new Date(t.replace(/-/g,'/')))/864e5)};
   if(k==='loans')xlSave(`태성도서관_대출기록_${t}.xlsx`,'대출 기록',[['도서번호','도서명','대출자','대출일','반납 예정일','상태','반납일','반납 처리'],...(VW.loans||[]).map(l=>[noOf(l),l.bookTitle,l.name,ld(l.loanAt),l.due,l.returnAt?(isLate(l)?'연체 반납':'반납'):isLate(l)?`연체 ${-dd(l.due)}일`:'대출 중',l.returnAt?ld(l.returnAt):'',l.returnAt?(l.returnByName?l.returnByName+' (관리자)':l.returnBy||'본인'):''])],[9,40,10,12,12,12,12,16]);
   if(k==='books')xlSave(`태성도서관_장서목록_${t}.xlsx`,'장서 목록',[['도서번호','도서명','저자','출판사','비고','상태','대출자','반납 예정일'],...(VW.books||[]).map(b=>{const l=loanOf(b.id);return [+b.no||'',b.title,b.author||'',b.pub||'',b.note||'',l?(isLate(l)?'연체':'대출 중'):'비치',l?l.name:'',l?l.due:'']})],[9,44,18,16,12,8,10,12]);
-  if(k==='reqs')xlSave(`태성도서관_도서신청_${(VW.reqLabel||'').replace(/\s/g,'')}_${t}.xlsx`,'도서 신청',[['순서','신청일','신청기간','도서명','저자','출판사','권수','정가(1권)','정가 합계','실제 구입가','신청자','상태','교보문고 링크'],...(VW.reqs||[]).map((r,i)=>[i+1,ld(r.at),r.period?periodLabel(r.period):'',r.title,r.author||'',r.pub||'',+r.qty||1,+r.price||0,amt(r),r.paid??'',r.name,LBL[r.status]||r.status,linkOf(r)])],[6,12,14,36,16,14,6,11,11,11,10,10,40]);
+  if(k==='reqs')xlSave(`태성도서관_도서신청_${(VW.reqLabel||'').replace(/\s/g,'')}_${t}.xlsx`,'도서 신청',[['순서','신청일','신청기간','도서명','저자','출판사','신청자','올해 구매확정 누계(이 건까지)','권수','정가(원)','정가 합계','실제 구입가','상태','교보문고 링크'],...(VW.reqs||[]).map((r,i)=>{const cm=cumOf(r);return [i+1,ld(r.at),r.period?periodLabel(r.period):'',r.title,r.author||'',r.pub||'',r.name,APPROVED.includes(r.status)?num(cm.label):'',+r.qty||1,+r.price||0,amt(r),r.paid??'',LBL[r.status]||r.status,linkOf(r)]})],[6,12,14,36,16,14,10,18,6,11,11,11,10,40]);
   if(k==='limit')xlSave(`태성도서관_1인한도_${VW.limitYear}.xlsx`,'1인 한도',[[`${VW.limitYear}년 1인 신청 한도 (연 ${fmt(cfg().limit)}원, 정가 기준)`],['신청자','정가 기준 합계','','','합계',''],['성명','신청금액','구매확정','남은 한도','실구입가','권수'],...(VW.limit||[]).map(p=>[p.name,p.wait,p.ok,Math.max(0,cfg().limit-p.ok),p.paid,p.n])],[12,14,14,14,14,8],[{s:{r:1,c:1},e:{r:1,c:3}},{s:{r:1,c:4},e:{r:1,c:5}},{s:{r:0,c:0},e:{r:0,c:5}}]);
   if(k==='resets')xlSave(`태성도서관_초기화기록_${t}.xlsx`,'초기화 기록',[['일시','구분','초기화한 사람','이메일','삭제한 대출','삭제한 신청'],...S.resets.slice().sort((a,b)=>a.at-b.at).map(x=>[`${ld(x.at)} ${hm(x.at)}`,x.kind||'기록 전체 삭제',x.name||'',x.email||x.birthMasked||'',x.kind==='PIN 초기화'?'':x.loans,x.kind==='PIN 초기화'?'':x.reqs])],[18,14,14,26,10,10]);});
 function renderLoans(){const f=$('#lf').value,q=$('#lq').value.trim();
@@ -603,16 +603,23 @@ $('#b-rows').addEventListener('click',async e=>{const ed=e.target.dataset.edit,d
     const p=await askPin('도서 삭제',`[${b.no}] ${b.title} 을(를) 장서에서 삭제해요. 되돌릴 수 없어요. 관리자 PIN 번호를 입력하세요.`,'삭제하기');if(!p)return;
     try{await api('deleteBook',{id:del,pin:p})}catch(err){fail(err)}}});
 
+function cumOf(r){const y=yearOf(r.at),key=x=>x.at*1e3+(x.id<r.id?0:1);
+  if(r.status==='반려')return{label:'—',note:'반려'};
+  const mine=S.reqs.filter(x=>x.code===r.code&&yearOf(x.at)===y&&APPROVED.includes(x.status));
+  if(APPROVED.includes(r.status)){const s=mine.filter(x=>x.at<r.at||(x.at===r.at&&x.id<=r.id)).reduce((a,x)=>a+amt(x),0);return{label:`<b>${won(s)}</b>`,note:`이 건까지 누적`}}
+  const now=mine.reduce((a,x)=>a+amt(x),0);return{label:won(now+amt(r)),note:`구매확정 시 누적 (현재 ${won(now)})`}}
 function renderReqs(){if($('#r-rows').contains(document.activeElement)&&document.activeElement.tagName==='INPUT')return;periodOptions($('#rp'),true);const k=$('#rp').value,f=$('#rf').value,y=new Date().getFullYear(),c=cfg();
   const rows=S.reqs.filter(r=>(!k||r.period===k)&&(f==='all'||['신청','승인','주문완료'].includes(r.status))).sort((a,b)=>a.at-b.at);VW.reqs=rows;VW.reqLabel=k?periodLabel(k):'전체 기간';
-  $('#r-rows').innerHTML=rows.length?rows.map((r,i)=>{const u=usage(r.code,yearOf(r.at)),over=r.status==='신청'&&u.ok+amt(r)>c.limit,also=(r.also||[]).length;
-    return `<tr><td class="num">${i+1}</td><td><b>${esc(r.title)}</b> <span class="badge">${esc(+r.qty||1)}권</span><div class="muted">${esc([r.author,r.pub].filter(Boolean).join(' · '))}${also?` · 함께 원해요 ${also}명`:''}</div><a href="${esc(linkOf(r))}" target="_blank" rel="noopener">${safeUrl(r.link)?'교보문고 도서 링크':'교보문고에서 찾기'} ↗</a></td>
-    <td>${esc(r.name)}<div class="muted num">${esc(md(ld(r.at)))} 신청 · 구매확정 ${won(u.ok)}</div>${over?'<span class="badge b-late">한도 초과</span>':''}</td>
-    <td>${['신청','승인'].includes(r.status)?`<input class="pin num money" type="text" inputmode="numeric" value="${esc(fmt(r.price||0))}" data-price="${esc(r.id)}" aria-label="정가">`:`<span class="num">${won(r.price)}</span>`}</td>
-    <td>${['승인','주문완료','입고완료'].includes(r.status)?`<input class="pin num money" type="text" inputmode="numeric" value="${esc(r.paid==null?'':fmt(r.paid))}" placeholder="구입가" data-paid="${esc(r.id)}" aria-label="실제 구입가">`:'—'}</td>
+  $('#r-rows').innerHTML=rows.length?rows.map((r,i)=>{const u=usage(r.code,yearOf(r.at)),cum=cumOf(r),over=r.status==='신청'&&u.ok+amt(r)>c.limit,also=(r.also||[]).length;
+    return `<tr><td class="num">${i+1}</td><td><b>${esc(r.title)}</b><div class="muted">${esc([r.author,r.pub].filter(Boolean).join(' · '))}${also?` · 함께 원해요 ${also}명`:''}</div><a href="${esc(linkOf(r))}" target="_blank" rel="noopener">${safeUrl(r.link)?'교보문고 도서 링크':'교보문고에서 찾기'} ↗</a></td>
+    <td>${esc(r.name)}<div class="muted num">${esc(md(ld(r.at)))} 신청</div></td>
+    <td class="num">${cum.label}${cum.note?`<div class="muted">${cum.note}</div>`:''}${over?'<div><span class="badge b-late">한도 초과</span></div>':''}</td>
+    <td class="num">${esc(+r.qty||1)}권</td>
+    <td>${['신청','승인'].includes(r.status)?`<input class="pin num money" type="text" inputmode="numeric" value="${esc(fmt(r.price||0))}" data-price="${esc(r.id)}" aria-label="정가(원)">`:`<span class="num">${fmt(r.price)}</span>`}${(+r.qty||1)>1?`<div class="muted num">합계 ${won(amt(r))}</div>`:''}</td>
+    <td>${['승인','주문완료','입고완료'].includes(r.status)?`<input class="pin num money" type="text" inputmode="numeric" value="${esc(r.paid==null?'':fmt(r.paid))}" placeholder="실제 구입가" data-paid="${esc(r.id)}" aria-label="실제 구입가">`:'—'}</td>
     <td>${stBadge(r.status)}</td>
-    <td><div class="row">${r.status==='신청'?`<button class="sm acc" data-st="승인" data-id="${esc(r.id)}" ${over?'disabled':''}>구매확정</button><button class="sm ghost" data-st="반려" data-id="${esc(r.id)}">반려</button>`:''}${r.status==='승인'?`<button class="sm" data-st="주문완료" data-id="${esc(r.id)}">주문완료</button><button class="sm ghost" data-st="신청" data-id="${esc(r.id)}">구매확정 취소</button>`:''}${r.status==='주문완료'?`<button class="sm" data-st="입고완료" data-id="${esc(r.id)}">입고·장서 등록</button>`:''}</div></td></tr>`}).join(''):'<tr><td colspan="7" class="empty">처리할 신청이 없어요.</td></tr>'}
-$('#rp').addEventListener('change',renderReqs);$('#rf').addEventListener('change',renderReqs);
+    <td><div class="row">${r.status==='신청'?`<button class="sm acc" data-st="승인" data-id="${esc(r.id)}" ${over?'disabled':''}>구매확정</button><button class="sm ghost" data-st="반려" data-id="${esc(r.id)}">반려</button>`:''}${r.status==='승인'?`<button class="sm" data-st="주문완료" data-id="${esc(r.id)}">주문완료</button><button class="sm ghost" data-st="신청" data-id="${esc(r.id)}">구매확정 취소</button>`:''}${r.status==='주문완료'?`<button class="sm" data-st="입고완료" data-id="${esc(r.id)}">입고·장서 등록</button>`:''}</div></td></tr>`}).join(''):'<tr><td colspan="9" class="empty">처리할 신청이 없어요.</td></tr>'}
+$('#rp').addEventListener('change',e=>{e.target.dataset.t=1;renderReqs()});$('#rf').addEventListener('change',renderReqs);
 $('#r-rows').addEventListener('change',async e=>{const pid=e.target.dataset.price,qid=e.target.dataset.paid;if(!pid&&!qid)return;const v=e.target.value.trim()===''?null:num(e.target.value);
   e.target.blur();try{await(pid?api('reqPrice',{id:pid,price:v||0},true):api('reqPaid',{id:qid,paid:v},true))}catch(err){fail(err)}});
 $('#r-rows').addEventListener('click',async e=>{const st=e.target.dataset.st,id=e.target.dataset.id;if(!st)return;const r=S.reqs.find(x=>x.id===id);if(!r)return;
