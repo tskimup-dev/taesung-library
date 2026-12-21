@@ -10,13 +10,13 @@ const TZ = 'Asia/Seoul', LOAN_DAYS = 30, APPROVED = ['승인', '주문완료', '
 const SHEETS = {
   books:    ['id','no','title','author','pub','note','isbn','at'],
   loans:    ['id','bookId','bookNo','bookTitle','name','code','loanAt','due','returnAt','returnBy','returnByName'],
-  requests: ['id','title','author','pub','link','price','qty','name','code','at','period','status','paid','bookId','bookIds','at_승인','at_주문완료','at_입고완료','at_반려','at_신청'],
+  requests: ['id','title','author','pub','link','price','qty','name','code','at','period','status','paid','bookId','bookIds','at_승인','at_주문완료','at_입고완료','at_반려','at_신청','history'],
   resetlog: ['id','at','kind','name','email','loans','reqs']
 };
 const LABELS = {
   books:    ['ID','도서번호','도서명','저자','출판사','비고','ISBN','등록일시'],
   loans:    ['ID','도서ID','도서번호','도서명','대출자','본인코드','대출일시','반납예정일','반납일시','반납구분','반납처리 관리자'],
-  requests: ['ID','도서명','저자','출판사','교보문고 링크','정가(1권)','권수','신청자','본인코드','신청일시','신청기간','상태','실제 구입가','장서ID','장서ID 목록','구매확정일시','주문완료일시','입고완료일시','반려일시','검토중 복귀일시'],
+  requests: ['ID','도서명','저자','출판사','교보문고 링크','정가(1권)','권수','신청자','본인코드','신청일시','신청기간','상태','실제 구입가','장서ID','장서ID 목록','구매확정일시','주문완료일시','입고완료일시','반려일시','검토중 복귀일시','처리 이력'],
   resetlog: ['ID','일시','구분','초기화한 사람','이메일','삭제한 대출','삭제한 신청']
 };
 const TAB = { books:'장서', loans:'대출', requests:'신청', resetlog:'초기화기록', config:'설정' };
@@ -111,6 +111,8 @@ const amt = r => (+r.price || 0) * (+r.qty || 1);
 function approvedSum(code, y, reqs) { return (reqs || rows('requests')).filter(r => r.code === code && yearOf(r.at) === y && APPROVED.indexOf(r.status) >= 0).reduce((s, r) => s + amt(r), 0); }
 function nextNo() { return rows('books').reduce((m, b) => Math.max(m, +b.no || 0), 0) + 1; }
 const DOMAIN = '@rndhelp.co.kr';
+const LBL = { '신청': '검토 중', '승인': '구매확정', '주문완료': '주문완료', '입고완료': '입고완료', '반려': '반려', '신청취소': '신청취소' };
+const hist = (r, text, by) => (r.history ? r.history + '\n' : '') + fmtT(Date.now()).slice(0, 16) + ' ' + text + (by ? ' (' + by + ')' : '');
 function companyEmail(v) {
   const id = String(v || '').trim().toLowerCase().replace(/@.*$/, '').replace(/[^a-z0-9._-]/g, '');
   if (!id) throw new Error('회사 이메일 아이디를 입력하세요.');
@@ -156,13 +158,13 @@ const API = {
     if (q.link && !/^https:\/\//i.test(q.link)) throw new Error('교보문고 링크는 https:// 로 시작해야 해요.');
     const lim = cfgGet().annualLimit, ok = approvedSum(code, yearOf(Date.now()));
     if (ok + price * qty > lim) throw new Error('구매확정된 금액 ' + ok.toLocaleString() + '원에 더하면 연간 한도 ' + lim.toLocaleString() + '원을 넘어요.');
-    insert('requests', { id: uid(), title, author: q.author || '', pub: q.pub || '', link: q.link || '', price, qty, name, code, at: Date.now(), period: p.cur.key, status: '신청' });
+    insert('requests', { id: uid(), title, author: q.author || '', pub: q.pub || '', link: q.link || '', price, qty, name, code, at: Date.now(), period: p.cur.key, status: '신청', history: hist({}, '신청 접수 · 정가 ' + price.toLocaleString() + '원 × ' + qty + '권', name) });
     return { msg: '도서 신청이 접수됐어요.' };
   },
   cancelReq(q) {
     const r = rows('requests').find(x => x.id === q.id);
     if (!r || r.code !== q.code || r.status !== '신청') throw new Error('검토 중인 본인 신청만 취소할 수 있어요.');
-    remove('requests', r.id); return { msg: '신청을 취소했어요.' };
+    update('requests', r.id, { status: '신청취소', history: hist(r, '신청자 신청 취소', r.name) }); return { msg: '신청을 취소했어요. 기록은 신청취소로 남아요.' };
   },
   adminLogin: () => ({ msg: '관리자 화면을 열었어요.' }),
   adminReturn(q) {
@@ -182,8 +184,8 @@ const API = {
     const linked = rows('requests').find(r => (r.bookIds || []).indexOf(q.id) >= 0 || r.bookId === q.id);
     if (linked) {
       const left = (linked.bookIds || []).filter(id => id !== q.id);
-      if (left.length) update('requests', linked.id, { bookIds: left, bookId: left[0] });
-      else { update('requests', linked.id, { status: '주문완료', bookId: '', bookIds: [] }); return { msg: '삭제했어요. 연결된 신청 「' + linked.title + '」은 주문완료 상태로 되돌렸어요.' }; }
+      if (left.length) update('requests', linked.id, { bookIds: left, bookId: left[0], history: hist(linked, '등록 장서 1권 삭제', q.by) });
+      else { update('requests', linked.id, { status: '주문완료', bookId: '', bookIds: [], history: hist(linked, '등록 장서 삭제 → 주문완료로 복귀', q.by) }); return { msg: '삭제했어요. 연결된 신청 「' + linked.title + '」은 주문완료 상태로 되돌렸어요.' }; }
     }
     return { msg: '삭제했어요.' };
   },
@@ -193,23 +195,23 @@ const API = {
     const ids = (r.bookIds && r.bookIds.length ? r.bookIds : [r.bookId]).filter(Boolean), loans = rows('loans');
     if (ids.some(id => loans.some(l => l.bookId === id && !l.returnAt))) throw new Error('이 신청으로 등록된 도서가 대출 중이라 입고를 취소할 수 없어요.');
     ids.forEach(id => remove('books', id));
-    update('requests', r.id, { status: '주문완료', bookId: '', bookIds: [] });
+    update('requests', r.id, { status: '주문완료', bookId: '', bookIds: [], history: hist(r, '입고 취소 → 주문완료', q.by) });
     return { msg: '입고를 취소했어요. 장서에서 빼고 주문완료 상태로 되돌렸어요.' };
   },
   reqStatus(q) {
     const reqs = rows('requests'), r = reqs.find(x => x.id === q.id); if (!r) throw new Error('신청을 찾지 못했어요.');
     const st = q.status, patch = { status: st }; patch['at_' + st] = Date.now();
     if (st === '승인' && r.status === '신청') { const lim = cfgGet().annualLimit, ok = approvedSum(r.code, yearOf(r.at), reqs); if (ok + amt(r) > lim) throw new Error(r.name + '님은 구매확정 누계 ' + ok.toLocaleString() + '원에 더하면 한도를 넘어요.'); }
-    if (st === '입고완료') { const ids = []; let no = nextNo(); for (let i = 0; i < (+r.qty || 1); i++) { const id = 'b' + uid(); insert('books', { id, no: no++, title: r.title, author: r.author, pub: r.pub, note: '신청:' + r.name, at: Date.now() }); ids.push(id); } patch.bookId = ids[0]; patch.bookIds = ids; }
-    update('requests', r.id, patch); return { msg: '처리했어요.' };
+    if (st === '입고완료') { const ids = []; let no = nextNo(); for (let i = 0; i < (+r.qty || 1); i++) { const id = 'b' + uid(); insert('books', { id, no: no++, title: r.title, author: r.author, pub: r.pub, note: '신청:' + r.name, at: Date.now() }); ids.push(id); } patch.bookId = ids[0]; patch.bookIds = ids; patch._nos = no; }
+    delete patch._nos; patch.history = hist(r, LBL[r.status] + ' → ' + LBL[st], q.by); update('requests', r.id, patch); return { msg: '처리했어요.' };
   },
-  reqPrice(q) { update('requests', q.id, { price: Math.round(+q.price || 0) }); return { msg: '정가를 고쳤어요.' }; },
-  reqPaid(q) { update('requests', q.id, { paid: q.paid === null || q.paid === '' ? null : Math.round(+q.paid) }); return { msg: '구입가를 기록했어요.' }; },
+  reqPrice(q) { const r = rows('requests').find(x => x.id === q.id); if (!r) throw new Error('신청을 찾지 못했어요.'); const v = Math.round(+q.price || 0); update('requests', r.id, { price: v, history: hist(r, '정가 ' + (+r.price || 0).toLocaleString() + '원 → ' + v.toLocaleString() + '원', q.by) }); return { msg: '정가를 고쳤어요.' }; },
+  reqPaid(q) { const r = rows('requests').find(x => x.id === q.id); if (!r) throw new Error('신청을 찾지 못했어요.'); const v = q.paid === null || q.paid === '' ? null : Math.round(+q.paid); update('requests', r.id, { paid: v, history: hist(r, '실제 구입가 ' + (v == null ? '삭제' : v.toLocaleString() + '원'), q.by) }); return { msg: '구입가를 기록했어요.' }; },
   registerFromReq(q) {
     const r = rows('requests').find(x => x.id === q.id); if (!r || r.bookId) throw new Error('이미 등록된 신청이에요.');
     const title = need(q.title, '도서명을 입력하세요.'), ids = [], nos = []; let no = nextNo();
     for (let i = 0; i < (+r.qty || 1); i++) { const id = 'b' + uid(); insert('books', { id, no, title, author: q.author || '', pub: q.pub || '', note: q.note || '', at: Date.now() }); ids.push(id); nos.push(no++); }
-    update('requests', r.id, { status: '입고완료', at_입고완료: Date.now(), bookId: ids[0], bookIds: ids });
+    update('requests', r.id, { status: '입고완료', at_입고완료: Date.now(), bookId: ids[0], bookIds: ids, history: hist(r, LBL[r.status] + ' → 입고완료 (장서 ' + nos.join(', ') + '번)', q.by) });
     return { msg: '「' + title + '」 장서 등록 완료 (' + nos.join(', ') + '번)' };
   },
   saveCfg(q) { cfgSet({ maxLoans: Math.max(1, +q.maxLoans || 5), annualLimit: Math.max(0, +q.annualLimit || 0), reqOpen: ['auto','open','closed'].indexOf(q.reqOpen) >= 0 ? q.reqOpen : 'auto' }); return { msg: '운영 규칙을 저장했어요.' }; },
@@ -232,6 +234,7 @@ const API = {
 
 function fixHeaders() {
   const s = sh('resetlog'); if (s.getRange(1, 5).getValue() === '생년월일') s.getRange(1, 5).setValue('이메일');
+  const q = sh('requests'), c = SHEETS.requests.length; if (q.getRange(1, c).getValue() !== '처리 이력') q.getRange(1, c).setValue('처리 이력').setFontWeight('bold');
 }
 function loadAll() {
   fixHeaders();
