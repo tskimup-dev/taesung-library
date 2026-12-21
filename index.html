@@ -255,7 +255,7 @@ nav.sub button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-c
 
     <section data-p="reqs" hidden>
       <div class="row" style="justify-content:space-between;margin-bottom:10px"><div class="row"><h2>신청 · 구매확정</h2><button type="button" class="ghost sm xl" data-xl="reqs">⬇ 엑셀 다운로드</button></div>
-        <div class="row"><select id="rp" style="width:auto"></select><select id="rf" style="width:auto"><option value="open">처리 대기</option><option value="all">전체</option></select></div></div>
+        <div class="row"><select id="rp" style="width:auto"></select><select id="rf" style="width:auto"><option value="open">처리 대기</option><option value="all">전체 (입고완료·반려 포함)</option></select></div></div>
       <div class="muted paras"><p><b>구매확정</b>을 누르면 신청자의 올해 <b>구매확정된 정가 합계</b>와 이 책의 정가를 더해 한도를 넘는지 확인해요.</p><p>정가는 구매확정 전에 고칠 수 있고, 실제 구입가는 주문할 때 따로 기록해요(한도 계산에는 쓰지 않아요).</p></div>
       <div class="scroll"><table class="stack"><thead><tr><th>순서</th><th>도서</th><th>신청일</th><th>신청자</th><th>올해 구매확정 누계</th><th>권수</th><th>정가(원)</th><th>실제 구입가</th><th>상태</th><th>처리</th></tr></thead><tbody id="r-rows"></tbody></table></div>
     </section>
@@ -618,11 +618,14 @@ function renderReqs(){if($('#r-rows').contains(document.activeElement)&&document
     <td>${['신청','승인'].includes(r.status)?`<input class="pin num money" type="text" inputmode="numeric" value="${esc(fmt(r.price||0))}" data-price="${esc(r.id)}" aria-label="정가(원)">`:`<span class="num">${fmt(r.price)}</span>`}${(+r.qty||1)>1?`<div class="muted num">합계 ${won(amt(r))}</div>`:''}</td>
     <td>${['승인','주문완료','입고완료'].includes(r.status)?`<input class="pin num money" type="text" inputmode="numeric" value="${esc(r.paid==null?'':fmt(r.paid))}" placeholder="실제 구입가" data-paid="${esc(r.id)}" aria-label="실제 구입가">`:'—'}</td>
     <td>${stBadge(r.status)}</td>
-    <td><div class="row">${r.status==='신청'?`<button class="sm acc" data-st="승인" data-id="${esc(r.id)}" ${over?'disabled':''}>구매확정</button><button class="sm ghost" data-st="반려" data-id="${esc(r.id)}">반려</button>`:''}${r.status==='승인'?`<button class="sm" data-st="주문완료" data-id="${esc(r.id)}">주문완료</button><button class="sm ghost" data-st="신청" data-id="${esc(r.id)}">구매확정 취소</button>`:''}${r.status==='주문완료'?`<button class="sm" data-st="입고완료" data-id="${esc(r.id)}">입고 및 장서 등록</button><button class="sm ghost" data-st="승인" data-id="${esc(r.id)}">주문완료 취소</button>`:''}</div></td></tr>`}).join(''):'<tr><td colspan="10" class="empty">처리할 신청이 없어요.</td></tr>'}
+    <td><div class="row">${r.status==='신청'?`<button class="sm acc" data-st="승인" data-id="${esc(r.id)}" ${over?'disabled':''}>구매확정</button><button class="sm ghost" data-st="반려" data-id="${esc(r.id)}">반려</button>`:''}${r.status==='승인'?`<button class="sm" data-st="주문완료" data-id="${esc(r.id)}">주문완료</button><button class="sm ghost" data-st="신청" data-id="${esc(r.id)}">구매확정 취소</button>`:''}${r.status==='입고완료'?`<button class="sm ghost" data-undo="${esc(r.id)}">입고 취소</button>`:''}${r.status==='주문완료'?`<button class="sm" data-st="입고완료" data-id="${esc(r.id)}">입고 및 장서 등록</button><button class="sm ghost" data-st="승인" data-id="${esc(r.id)}">주문완료 취소</button>`:''}</div></td></tr>`}).join(''):'<tr><td colspan="10" class="empty">처리할 신청이 없어요.</td></tr>'}
 $('#rp').addEventListener('change',e=>{e.target.dataset.t=1;renderReqs()});$('#rf').addEventListener('change',renderReqs);
 $('#r-rows').addEventListener('change',async e=>{const pid=e.target.dataset.price,qid=e.target.dataset.paid;if(!pid&&!qid)return;const v=e.target.value.trim()===''?null:num(e.target.value);
   e.target.blur();try{await(pid?api('reqPrice',{id:pid,price:v||0},true):api('reqPaid',{id:qid,paid:v},true))}catch(err){fail(err)}});
-$('#r-rows').addEventListener('click',async e=>{const st=e.target.dataset.st,id=e.target.dataset.id;if(!st)return;const r=S.reqs.find(x=>x.id===id);if(!r)return;
+$('#r-rows').addEventListener('click',async e=>{const un=e.target.dataset.undo;if(un){const r=S.reqs.find(x=>x.id===un);if(!r)return;
+    const p=await askPin('입고 취소',`「${r.title}」을(를) 장서에서 빼고 주문완료 상태로 되돌려요. 관리자 PIN 번호를 입력하세요.`,'입고 취소');if(!p)return;
+    try{await api('undoReceive',{id:un,pin:p})}catch(err){fail(err)}return}
+  const st=e.target.dataset.st,id=e.target.dataset.id;if(!st)return;const r=S.reqs.find(x=>x.id===id);if(!r)return;
   if(st==='승인'&&r.status==='신청'){const u=usage(r.code,yearOf(r.at)),c=cfg();if(u.ok+amt(r)>c.limit)return toast(`${r.name}님은 구매확정 누계 ${won(u.ok)} + ${won(amt(r))}로 한도 ${won(c.limit)}를 넘어요.`)}
   e.target.disabled=true;
   try{await api('reqStatus',{id,status:st},true);if(st==='입고완료')toast('장서에 등록했어요. 신청자에게 대출 안내를 해 주세요.')}catch(err){fail(err);e.target.disabled=false}});

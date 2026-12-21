@@ -128,7 +128,7 @@ function checkPin(pin) {
 }
 
 /* ---------- 요청 처리 ---------- */
-const ADMIN = ['adminLogin','adminReturn','saveBook','deleteBook','reqStatus','reqPrice','reqPaid','registerFromReq','saveCfg','changePin','resetData'];
+const ADMIN = ['adminLogin','adminReturn','saveBook','deleteBook','undoReceive','reqStatus','reqPrice','reqPaid','registerFromReq','saveCfg','changePin','resetData'];
 const API = {
   load: () => ({}),
   borrow(q) {
@@ -178,7 +178,23 @@ const API = {
   },
   deleteBook(q) {
     if (rows('loans').some(l => l.bookId === q.id && !l.returnAt)) throw new Error('대출 중인 도서는 삭제할 수 없어요.');
-    remove('books', q.id); return { msg: '삭제했어요.' };
+    remove('books', q.id);
+    const linked = rows('requests').find(r => (r.bookIds || []).indexOf(q.id) >= 0 || r.bookId === q.id);
+    if (linked) {
+      const left = (linked.bookIds || []).filter(id => id !== q.id);
+      if (left.length) update('requests', linked.id, { bookIds: left, bookId: left[0] });
+      else { update('requests', linked.id, { status: '주문완료', bookId: '', bookIds: [] }); return { msg: '삭제했어요. 연결된 신청 「' + linked.title + '」은 주문완료 상태로 되돌렸어요.' }; }
+    }
+    return { msg: '삭제했어요.' };
+  },
+  undoReceive(q) {
+    const r = rows('requests').find(x => x.id === q.id);
+    if (!r || r.status !== '입고완료') throw new Error('입고완료된 신청만 입고를 취소할 수 있어요.');
+    const ids = (r.bookIds && r.bookIds.length ? r.bookIds : [r.bookId]).filter(Boolean), loans = rows('loans');
+    if (ids.some(id => loans.some(l => l.bookId === id && !l.returnAt))) throw new Error('이 신청으로 등록된 도서가 대출 중이라 입고를 취소할 수 없어요.');
+    ids.forEach(id => remove('books', id));
+    update('requests', r.id, { status: '주문완료', bookId: '', bookIds: [] });
+    return { msg: '입고를 취소했어요. 장서에서 빼고 주문완료 상태로 되돌렸어요.' };
   },
   reqStatus(q) {
     const reqs = rows('requests'), r = reqs.find(x => x.id === q.id); if (!r) throw new Error('신청을 찾지 못했어요.');
