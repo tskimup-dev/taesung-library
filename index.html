@@ -129,13 +129,14 @@ nav.main a[aria-current=page]{background:var(--bg)}
 .shared th{white-space:nowrap}.shared td:nth-child(n+3){white-space:nowrap}
 .shared-note{margin:0 0 10px;padding:10px 12px;border-radius:10px;background:var(--sea);font-size:14px;line-height:1.75}
 .mine-chip{background:var(--hi);border:1px solid var(--br);border-radius:6px;padding:0 6px;font-weight:700}
+.gp{margin:0 0 8px;line-height:1.55}.gp:last-child{margin-bottom:0}
 .step{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--mag);color:#fff;font-weight:800;font-size:15px;margin-inline-end:8px}
 </style>
 <main id="v-request" class="wrap" hidden>
   <section class="sec period">
     <div class="panel" id="pbox"></div>
     <div class="panel"><div class="muted">올해 내 신청 한도 (정가 기준)</div><div class="big num" id="u-left"></div><div class="meter" id="u-bar"></div><div class="muted" id="u-txt"></div></div>
-    <div class="panel muted" style="font-size:14px"><h3 style="display:flex;align-items:center;gap:8px;color:var(--ink);margin-bottom:8px"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" style="flex:none"><circle cx="12" cy="12" r="11" fill="var(--br)"/><rect x="10.8" y="10" width="2.4" height="8" rx="1.2" fill="#fff"/><circle cx="12" cy="6.8" r="1.5" fill="#fff"/></svg>안내사항</h3>매월 월요일로 시작하는 첫째 주 7일간(월~일) 신청해요. 관리자가 승인한 도서의 <b>정가</b> 합계가 1인당 연간 10만 원을 넘을 수 없어요. 구입은 신청기간 종료 후 7일 안에 일괄 진행돼요.</div>
+    <div class="panel muted" style="font-size:14px"><h3 style="display:flex;align-items:center;gap:8px;color:var(--ink);margin-bottom:8px"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" style="flex:none"><circle cx="12" cy="12" r="11" fill="var(--br)"/><rect x="10.8" y="10" width="2.4" height="8" rx="1.2" fill="#fff"/><circle cx="12" cy="6.8" r="1.5" fill="#fff"/></svg>안내사항</h3><p class="gp">매월 월요일로 시작하는 첫째 주 7일간(월~일) 신청해요.</p><p class="gp">관리자가 구매확정한 도서의 <b>정가</b> 합계가 1인당 연간 10만 원을 넘을 수 없어요.</p><p class="gp">구입은 신청기간 종료 후 7일 안에 일괄 진행돼요.</p></div>
   </section>
   <section class="sec grid2" style="padding-top:0">
     <div>
