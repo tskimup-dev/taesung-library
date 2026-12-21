@@ -119,6 +119,10 @@ nav.main a[aria-current=page]{background:var(--bg)}
 .meter i{display:block;background:var(--br)}.meter i.p{background:repeating-linear-gradient(45deg,var(--br) 0 4px,transparent 4px 8px)}
 .found h3{margin:18px 0 4px;font-size:15px}
 .warn{padding:10px 12px;border-radius:8px;background:var(--hi);border:1.5px solid var(--br);font-size:14px;margin-top:8px}
+.shared{border:2px solid var(--br);border-radius:16px;padding:0 18px 14px;background:var(--card);box-shadow:0 0 0 5px light-dark(#e3f1e4,#16302a);align-self:start}
+.shared-band{display:flex;align-items:center;gap:8px;margin:0 -18px 14px;padding:9px 18px;border-radius:13px 13px 0 0;background:var(--br);color:#fff;font-weight:800;font-size:15px}
+.shared-note{margin:0 0 10px;padding:10px 12px;border-radius:10px;background:var(--sea);font-size:14px;line-height:1.5}
+.mine-chip{background:var(--hi);border:1px solid var(--br);border-radius:6px;padding:0 6px;font-weight:700}
 .step{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--mag);color:#fff;font-weight:800;font-size:15px;margin-inline-end:8px}
 </style>
 <main id="v-request" class="wrap" hidden>
@@ -148,8 +152,10 @@ nav.main a[aria-current=page]{background:var(--bg)}
         <div class="row" style="margin-top:10px;justify-content:space-between"><span class="muted" id="r-hint"></span><button id="r-submit">신청하기</button></div>
       </form>
     </div>
-    <div>
-      <div class="row" style="justify-content:space-between;margin-bottom:12px"><h2>신청 목록</h2><div class="row"><select id="pq" style="width:auto"></select><button type="button" class="ghost" id="refresh" aria-label="신청 목록 새로고침">↻ 새로고침</button></div></div>
+    <div class="shared">
+      <div class="shared-band"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zm7 0a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM9 13c-4 0-7 2-7 4.5V20h14v-2.5C16 15 13 13 9 13zm7 0c-.6 0-1.2.1-1.7.2 1.6 1 2.7 2.5 2.7 4.3V20h5v-2.5c0-2.5-2.7-4.5-6-4.5z" fill="currentColor"/></svg>전 직원이 함께 보는 화면</div>
+      <div class="row" style="justify-content:space-between;margin-bottom:6px"><h2>신청 목록</h2><div class="row"><select id="pq" style="width:auto"></select><button type="button" class="ghost" id="refresh" aria-label="신청 목록 새로고침">↻ 새로고침</button></div></div>
+      <p class="shared-note">이번 신청기간에 들어온 신청을 모든 직원이 같이 봐요. 신청자 이름은 보이지 않고, 내가 신청한 도서만 <span class="mine-chip">노란색</span>으로 표시돼요. 신청하기 전에 이미 신청된 책인지 확인해 주세요.</p>
       <p class="muted" id="plist-sum" style="margin-top:0"></p>
       <div class="scroll"><table class="stack"><thead><tr><th>순서</th><th>도서명</th><th>권수</th><th>저자</th><th>출판사</th><th>신청 상태</th><th>구매 여부</th></tr></thead><tbody id="plist"></tbody></table></div>
     </div>
