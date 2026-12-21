@@ -273,9 +273,10 @@ nav.sub button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-c
         </form>
         <form class="panel" id="pinform">
           <h3 style="margin-bottom:10px">관리자 PIN 변경</h3>
-          <input id="newpin" type="password" inputmode="numeric" autocomplete="new-password" placeholder="새 PIN (4자리 이상)">
+          <label for="oldpin">원래 PIN 번호 입력</label><input id="oldpin" type="password" inputmode="numeric" autocomplete="current-password" placeholder="지금 쓰는 PIN">
+          <label for="newpin" style="display:block;margin-top:10px">변경 PIN 번호 입력</label><input id="newpin" type="password" inputmode="numeric" autocomplete="new-password" placeholder="새 PIN (4자리 이상)">
           <button style="margin-top:12px">변경</button>
-          <p class="muted">관리자 PIN이 맞아야 저장돼요.</p>
+          <p class="muted">원래 PIN이 맞아야 바뀌어요.</p>
         </form>
       </div>
       <form class="panel" id="resetform" style="margin-top:24px;border-color:var(--mag)">
@@ -611,8 +612,8 @@ $('#resetform').addEventListener('submit',async e=>{e.preventDefault();const n=$
   go.disabled=false});
 function renderCfg(){renderReset();const a=document.activeElement,c=cfg();if(a!==$('#c-max'))$('#c-max').value=c.max;if(a!==$('#c-limit'))$('#c-limit').value=fmt(c.limit);if(a!==$('#c-open'))$('#c-open').value=c.open}
 $('#cfgform').addEventListener('submit',async e=>{e.preventDefault();try{await api('saveCfg',{maxLoans:+$('#c-max').value||5,annualLimit:num($('#c-limit').value),reqOpen:$('#c-open').value},true)}catch(err){fail(err)}});
-$('#pinform').addEventListener('submit',async e=>{e.preventDefault();const p=$('#newpin').value.trim();if(p.length<4)return toast('PIN은 4자리 이상이어야 해요.');
-  try{await api('changePin',{newPin:p},true);PIN=p;try{sessionStorage.setItem('ts-pin',p)}catch{};$('#newpin').value=''}catch(err){fail(err)}});
+$('#pinform').addEventListener('submit',async e=>{e.preventDefault();const o=$('#oldpin').value.trim(),p=$('#newpin').value.trim();if(!o){toast('원래 PIN 번호를 입력하세요.');return $('#oldpin').focus()}if(p.length<4){toast('변경 PIN은 4자리 이상이어야 해요.');return $('#newpin').focus()}if(o===p)return toast('원래 PIN과 다른 번호를 입력하세요.');
+  try{await api('changePin',{newPin:p,pin:o});PIN=p;try{sessionStorage.setItem('ts-pin',p)}catch{};$('#oldpin').value='';$('#newpin').value=''}catch(err){fail(err.user&&/PIN이 맞지/.test(err.message)?Object.assign(err,{message:'원래 PIN 번호가 맞지 않아요.'}):err)}});
 
 function renderAll(){const v=view();if(v==='admin')renderAdmin();else if(v==='request')renderRequest();else renderBorrow()}
 
