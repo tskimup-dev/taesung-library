@@ -57,7 +57,7 @@ nav.main a{padding:12px 18px;border-radius:10px 10px 0 0;text-decoration:none;co
 nav.main a[aria-current=page]{background:var(--bg)}
 </style>
 <header><div class="wrap">
-  <div><h1>태성 도서관</h1><p class="sub" id="today" style="margin-bottom:6px"></p><p class="place"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z" fill="currentColor"/></svg>도서 비치 및 반납 장소: <b>소회의실</b></p></div>
+  <div><h1>태성 도서관</h1><p class="sub" id="today" style="margin-bottom:6px">사내 도서 대출·신청 관리</p><p class="place"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z" fill="currentColor"/></svg>도서 비치 및 반납 장소: <b>소회의실</b></p></div>
   <div class="hright">
     <form id="login" class="login" autocomplete="off"><input id="me-name" placeholder="이름" aria-label="이름" autocomplete="name"><input id="me-birth" inputmode="numeric" maxlength="6" placeholder="생년월일 6자리" aria-label="생년월일 6자리"><button>로그인</button></form>
     <div id="who" class="login" hidden><b id="who-n"></b><button type="button" class="ghost sm" id="logout-me">로그아웃</button></div>
@@ -607,7 +607,7 @@ $('#pinform').addEventListener('submit',async e=>{e.preventDefault();const p=$('
 function renderAll(){const v=view();if(v==='admin')renderAdmin();else if(v==='request')renderRequest();else renderBorrow()}
 
 /* ---- 데이터 ---- */
-const d0=new Date();$('#today').textContent=`${d0.getFullYear()}년 ${d0.getMonth()+1}월 ${d0.getDate()}일 · 사내 도서 대출·신청 관리`;
+
 route();(async()=>{if(me.name&&me.birth&&!me.code)await setMe(me.name,me.birth);showWho()})();
 const timer=setTimeout(()=>{$('#status').textContent='데이터 연결이 늦어지고 있어요. 잠시만 기다려 주세요.'},10000);
 (async()=>{
