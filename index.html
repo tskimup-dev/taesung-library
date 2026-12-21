@@ -231,14 +231,14 @@ nav.sub button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-c
       <div class="kpi" id="kpi"></div>
       <div class="panel" style="margin-bottom:24px"><h3>장서 상태</h3><div class="bar" id="bar"></div><p class="muted" id="barl"></p></div>
       <h3 style="margin-bottom:8px">오늘 출납 내역</h3>
-      <div class="scroll"><table class="stack"><thead><tr><th>일시</th><th>구분</th><th>번호</th><th>도서</th><th>대출자</th><th>반납 예정</th></tr></thead><tbody id="t-rows"></tbody></table></div>
+      <div class="scroll"><table class="stack"><thead><tr><th>일시</th><th>구분</th><th>도서번호</th><th>도서</th><th>대출자</th><th>반납 예정</th></tr></thead><tbody id="t-rows"></tbody></table></div>
     </section>
 
     <section data-p="loans" hidden>
       <div class="row" style="justify-content:space-between;margin-bottom:10px"><div class="row"><h2>대출 기록</h2><button type="button" class="ghost sm xl" data-xl="loans">⬇ 엑셀 다운로드</button></div>
         <select id="lf" style="width:auto"><option value="active">대출 중 전체</option><option value="late">연체 중</option><option value="lateret">연체 반납 기록</option><option value="all">전체 기록</option></select></div>
       <input id="lq" type="search" placeholder="도서번호, 도서명, 대출자 검색" style="margin-bottom:8px">
-      <div class="scroll"><table class="stack"><thead><tr><th>번호</th><th>도서</th><th>대출자</th><th>대출일</th><th>반납 예정</th><th>상태</th><th>반납 처리</th></tr></thead><tbody id="l-rows"></tbody></table></div>
+      <div class="scroll"><table class="stack"><thead><tr><th>도서번호</th><th>도서</th><th>대출자</th><th>대출일</th><th>반납 예정</th><th>상태</th><th>반납 처리</th></tr></thead><tbody id="l-rows"></tbody></table></div>
     </section>
 
     <section data-p="books" hidden>
@@ -253,7 +253,7 @@ nav.sub button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-c
       </form>
       <div class="row" style="margin-bottom:8px"><h2>장서 목록 <span class="muted" id="bcount"></span></h2><button type="button" class="ghost sm xl" data-xl="books">⬇ 엑셀 다운로드</button></div>
       <div class="row" style="margin-bottom:8px"><input id="bq" type="search" placeholder="장서 검색" style="flex:1 1 220px;width:auto"><select id="abf" style="width:auto" aria-label="상태 필터"><option value="">전체</option><option value="in">비치</option><option value="out">대출 중</option><option value="late">연체</option></select><select id="abs" style="width:auto" aria-label="정렬 기준"><option value="no">도서번호순</option><option value="title">제목순</option><option value="author">저자순</option><option value="pub">출판사순</option></select><button type="button" class="ghost" id="abd" aria-label="정렬 방향"></button></div>
-      <div class="scroll" id="bwrap"><table class="stack"><thead><tr><th>번호</th><th>도서명</th><th>저자</th><th>출판사</th><th>비고</th><th>상태</th><th></th></tr></thead><tbody id="b-rows"></tbody></table></div>
+      <div class="scroll" id="bwrap"><table class="stack"><thead><tr><th>도서번호</th><th>도서명</th><th>저자</th><th>출판사</th><th>비고</th><th>상태</th><th></th></tr></thead><tbody id="b-rows"></tbody></table></div>
     </section>
 
     <section data-p="reqs" hidden>
