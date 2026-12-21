@@ -11,15 +11,17 @@ const SHEETS = {
   books:    ['id','no','title','author','pub','note','isbn','at'],
   loans:    ['id','bookId','bookNo','bookTitle','name','code','loanAt','due','returnAt','returnBy','returnByName'],
   requests: ['id','title','author','pub','link','price','qty','name','code','at','period','status','paid','bookId','bookIds','at_승인','at_주문완료','at_입고완료','at_반려','at_신청','history'],
-  resetlog: ['id','at','kind','name','email','loans','reqs']
+  resetlog: ['id','at','kind','name','email','loans','reqs'],
+  staff:    ['id','name','email','at']
 };
 const LABELS = {
   books:    ['ID','도서번호','도서명','저자','출판사','비고','ISBN','등록일시'],
   loans:    ['ID','도서ID','도서번호','도서명','대출자','본인코드','대출일시','반납예정일','반납일시','반납구분','반납처리 관리자'],
   requests: ['ID','도서명','저자','출판사','교보문고 링크','정가(1권)','권수','신청자','본인코드','신청일시','신청기간','상태','실제 구입가','장서ID','장서ID 목록','구매확정일시','주문완료일시','입고완료일시','반려일시','검토중 복귀일시','처리 이력'],
-  resetlog: ['ID','일시','구분','초기화한 사람','이메일','삭제한 대출','삭제한 신청']
+  resetlog: ['ID','일시','구분','초기화한 사람','이메일','삭제한 대출','삭제한 신청'],
+  staff:    ['ID','이름','이메일','등록일시']
 };
-const TAB = { books:'장서', loans:'대출', requests:'신청', resetlog:'초기화기록', config:'설정' };
+const TAB = { books:'장서', loans:'대출', requests:'신청', resetlog:'초기화기록', staff:'임직원', config:'설정' };
 const TIME = new Set(['at','loanAt','returnAt','at_승인','at_주문완료','at_입고완료','at_반려','at_신청']);
 const NUM = new Set(['no','bookNo','price','qty','paid','loans','reqs']);
 
@@ -118,6 +120,13 @@ function companyEmail(v) {
   if (!id) throw new Error('회사 이메일 아이디를 입력하세요.');
   return id + DOMAIN;
 }
+/** 로그인한 사람 확인: 임직원 명단이 있으면 이름과 이메일이 일치해야 함 */
+function who(q) {
+  const name = need(q.me_name || q.name, '먼저 로그인하세요.'), email = companyEmail(q.me_email || '');
+  const staff = rows('staff');
+  if (staff.length && !staff.some(s => s.name.trim() === name && s.email.toLowerCase() === email)) throw new Error('등록된 임직원 정보와 이름·이메일이 일치하지 않아요. 관리자에게 문의하세요.');
+  return { name, email, code: sha('ts|' + name + '|' + email).slice(0, 16) };
+}
 function need(v, msg) { if (v === undefined || v === null || String(v).trim() === '') throw new Error(msg); return String(v).trim(); }
 
 /* ---------- 관리자 PIN (스크립트 속성에 해시로 저장) ---------- */
@@ -130,11 +139,11 @@ function checkPin(pin) {
 }
 
 /* ---------- 요청 처리 ---------- */
-const ADMIN = ['adminLogin','adminReturn','saveBook','deleteBook','undoReceive','reqStatus','reqPrice','reqPaid','registerFromReq','saveCfg','changePin','resetData'];
+const ADMIN = ['staffList','staffSave','staffDelete','adminLogin','adminReturn','saveBook','deleteBook','undoReceive','reqStatus','reqPrice','reqPaid','registerFromReq','saveCfg','changePin','resetData'];
 const API = {
   load: () => ({}),
   borrow(q) {
-    const name = need(q.name, '먼저 로그인하세요.'), code = need(q.code, '먼저 로그인하세요.');
+    const { name, code } = who(q);
     const b = rows('books').find(x => x.id === q.bookId); if (!b) throw new Error('없는 도서예요.');
     const loans = rows('loans'), act = loans.filter(l => !l.returnAt);
     if (act.some(l => l.bookId === b.id)) throw new Error('이미 대출 중인 도서예요.');
@@ -145,13 +154,13 @@ const API = {
   giveBack(q) {
     const l = rows('loans').find(x => x.id === q.loanId);
     if (!l || l.returnAt) throw new Error('이미 반납된 도서예요.');
-    if (l.code !== q.code) throw new Error('본인이 빌린 도서만 반납할 수 있어요.');
+    if (l.code !== who(q).code) throw new Error('본인이 빌린 도서만 반납할 수 있어요.');
     update('loans', l.id, { returnAt: Date.now(), returnBy: q.reloan ? '본인(재대출)' : '본인' });
     if (q.reloan) { insert('loans', { id: uid(), bookId: l.bookId, bookNo: l.bookNo, bookTitle: l.bookTitle, name: l.name, code: l.code, loanAt: Date.now(), due: plusDays(LOAN_DAYS) }); return { msg: '재대출했어요 · ' + plusDays(LOAN_DAYS) + '까지' }; }
     return { msg: '반납했어요. 소회의실에 비치해 주세요.' };
   },
   request(q) {
-    const name = need(q.name, '먼저 로그인하세요.'), code = need(q.code, '먼저 로그인하세요.'), title = need(q.title, '도서 제목을 입력하세요.');
+    const { name, code } = who(q), title = need(q.title, '도서 제목을 입력하세요.');
     const p = periodNow(); if (!p.open) throw new Error('지금은 신청기간이 아니에요.');
     const price = Math.round(+q.price || 0), qty = Math.max(1, Math.round(+q.qty || 1));
     if (price <= 0) throw new Error('정가를 입력하세요.');
@@ -163,9 +172,18 @@ const API = {
   },
   cancelReq(q) {
     const r = rows('requests').find(x => x.id === q.id);
-    if (!r || r.code !== q.code || r.status !== '신청') throw new Error('검토 중인 본인 신청만 취소할 수 있어요.');
+    if (!r || r.code !== who(q).code || r.status !== '신청') throw new Error('검토 중인 본인 신청만 취소할 수 있어요.');
     update('requests', r.id, { status: '신청취소', history: hist(r, '신청자 신청 취소', r.name) }); return { msg: '신청을 취소했어요. 기록은 신청취소로 남아요.' };
   },
+  login(q) { const w = who(q); return { msg: w.name + '님, 로그인했어요.', extra: { code: w.code } }; },
+  staffList: () => ({ extra: { staff: rows('staff').map(s => ({ id: s.id, name: s.name, email: s.email, at: s.at })) } }),
+  staffSave(q) {
+    const list = rows('staff'), add = (q.list || []).map(x => ({ name: String(x.name || '').trim(), email: companyEmail(x.email) })).filter(x => x.name);
+    let n = 0, up = 0;
+    add.forEach(x => { const ex = list.find(s => s.email.toLowerCase() === x.email); if (ex) { if (ex.name !== x.name) { update('staff', ex.id, { name: x.name }); up++; } } else { const o = { id: uid(), name: x.name, email: x.email, at: Date.now() }; insert('staff', o); list.push(o); n++; } });
+    return { msg: '임직원 ' + n + '명 추가' + (up ? ', ' + up + '명 이름 수정' : '') + '했어요.', extra: { staff: rows('staff').map(s => ({ id: s.id, name: s.name, email: s.email, at: s.at })) } };
+  },
+  staffDelete(q) { remove('staff', q.id); return { msg: '삭제했어요.', extra: { staff: rows('staff').map(s => ({ id: s.id, name: s.name, email: s.email, at: s.at })) } }; },
   adminLogin: () => ({ msg: '관리자 화면을 열었어요.' }),
   adminReturn(q) {
     const l = rows('loans').find(x => x.id === q.loanId); if (!l || l.returnAt) throw new Error('이미 반납된 도서예요.');
@@ -239,7 +257,7 @@ function fixHeaders() {
 function loadAll() {
   fixHeaders();
   const strip = a => a.map(o => { const c = Object.assign({}, o); delete c._row; return c; });
-  return { books: strip(rows('books')), loans: strip(rows('loans')), requests: strip(rows('requests')), resetlog: strip(rows('resetlog')), cfg: Object.assign(cfgGet(), { hasPin: !!props().getProperty('pinHash') }), now: Date.now() };
+  return { books: strip(rows('books')), loans: strip(rows('loans')), requests: strip(rows('requests')), resetlog: strip(rows('resetlog')), cfg: Object.assign(cfgGet(), { hasPin: !!props().getProperty('pinHash'), hasStaff: rows('staff').length > 0 }), now: Date.now() };
 }
 const json = o => ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON);
 function doGet() { return json({ ok: true, data: loadAll() }); }
@@ -251,7 +269,7 @@ function doPost(e) {
     if (ADMIN.indexOf(q.action) >= 0) checkPin(q.pin);
     const r = fn(q) || {};
     SpreadsheetApp.flush();
-    return json({ ok: true, msg: r.msg || '', data: loadAll() });
+    return json({ ok: true, msg: r.msg || '', extra: r.extra || null, data: loadAll() });
   } catch (err) { return json({ ok: false, error: String(err && err.message || err) }); }
   finally { lock.releaseLock(); }
 }

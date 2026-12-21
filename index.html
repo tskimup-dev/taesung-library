@@ -222,7 +222,7 @@ nav.sub button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-c
   </div>
   <div id="admin" hidden>
     <nav class="sub" id="atabs">
-      <button data-t="today">오늘 출납 현황</button><button data-t="loans">대출 · 반납</button><button data-t="books">도서 관리</button><button data-t="reqs">신청 · 구매확정</button><button data-t="limit">1인 한도 현황</button><button data-t="cfg">설정</button>
+      <button data-t="today">오늘 출납 현황</button><button data-t="loans">대출 · 반납</button><button data-t="books">도서 관리</button><button data-t="reqs">신청 · 구매확정</button><button data-t="limit">1인 한도 현황</button><button data-t="staff">임직원</button><button data-t="cfg">설정</button>
       <button class="ghost" id="logout" style="margin-inline-start:auto">관리자 페이지 잠그기</button>
     </nav>
 
@@ -275,6 +275,19 @@ nav.sub button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-c
       <div class="scroll"><table class="stack lim"><thead>
         <tr class="grp"><th>신청자</th><th colspan="3">정가 기준 합계</th><th colspan="2">합계</th></tr>
         <tr><th>성명</th><th>신청금액</th><th>구매확정</th><th>남은 한도</th><th>실구입가</th><th>권수</th></tr></thead><tbody id="lim-rows"></tbody></table></div>
+    </section>
+
+    <section data-p="staff" hidden>
+      <div class="row" style="justify-content:space-between;margin-bottom:6px"><div class="row"><h2>임직원 명단 <span class="muted" id="st-count"></span></h2><button type="button" class="ghost sm xl" data-xl="staff">⬇ 엑셀 다운로드</button></div></div>
+      <div class="muted paras"><p>여기 등록된 임직원만 로그인할 수 있어요. 로그인할 때 이름과 이메일 아이디가 명단과 정확히 일치해야 해요.</p><p>명단이 비어 있으면 누구나 로그인할 수 있어요.</p></div>
+      <form class="panel" id="staffform" style="margin-bottom:18px">
+        <h3 style="margin-bottom:6px">임직원 추가</h3>
+        <p class="muted" style="margin:0 0 8px">한 줄에 한 명씩 <b>이름</b>과 <b>이메일 아이디</b>를 적어요. 엑셀에서 이름·아이디 두 열을 복사해 그대로 붙여넣어도 돼요. 이미 있는 이메일이면 이름만 고쳐요.</p>
+        <textarea id="st-bulk" rows="4" placeholder="홍길동 hong&#10;김다운 kimdw@rndhelp.co.kr"></textarea>
+        <div class="row" style="justify-content:space-between;margin-top:8px"><span class="muted" id="st-preview"></span><button id="st-add">명단에 추가</button></div>
+      </form>
+      <input id="st-q" type="search" placeholder="이름, 이메일 검색" style="margin-bottom:8px">
+      <div class="scroll"><table class="stack"><thead><tr><th>이름</th><th>이메일</th><th>등록일</th><th></th></tr></thead><tbody id="st-rows"></tbody></table></div>
     </section>
 
     <section data-p="cfg" hidden>
@@ -347,7 +360,7 @@ let db=true,toastT;
 const API_URL='https://script.google.com/macros/s/AKfycbzk8QQnkS7qwvJOFRim4u9r8GosMB2OIGdlKjpKn46ECUkhk7wFQieqxzGceYmKic07/exec';
 let PIN='';try{PIN=sessionStorage.getItem('ts-pin')||''}catch{}
 function applyData(d){if(!d)return;S.books=d.books||[];S.loans=d.loans||[];S.reqs=d.requests||[];S.resets=d.resetlog||[];S.cfg=d.cfg||{};S.synced=Date.now();$('#status').hidden=true;renderAll()}
-async function api(action,payload={},admin){const r=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action,by:me.name||'',...payload,...(admin?{pin:PIN}:{})})});
+async function api(action,payload={},admin){const r=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action,by:me.name||'',me_name:me.name||'',me_email:me.birth?me.birth+DOMAIN:'',...payload,...(admin?{pin:PIN}:{})})});
   const j=await r.json();if(!j.ok){const e=new Error(j.error||'처리하지 못했어요.');e.user=true;throw e}applyData(j.data);if(j.msg)toast(j.msg);return j}
 async function reload(){const r=await fetch(API_URL);const j=await r.json();if(!j.ok)throw new Error(j.error||'load');applyData(j.data)}
 const toast=m=>{const t=$('#toast');t.textContent=m;t.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>t.hidden=true,2800)};
@@ -378,14 +391,16 @@ async function setMe(n,b){me.name=n;me.birth=b;me.code=n&&b?(await sha('ts|'+n+'
 function showWho(){$('#login').hidden=!!me.code;$('#who').hidden=!me.code;$('#who-n').textContent=me.name+'님';if(!me.code){$('#me-name').value=me.name;$('#me-birth').value=me.birth}}
 $('#login').addEventListener('submit',async e=>{e.preventDefault();const n=$('#me-name').value.trim(),b=idOf($('#me-birth').value);
   if(!n)return $('#me-name').focus();if(!b){toast('회사 이메일 아이디를 입력하세요. 예: hong');return $('#me-birth').focus()}
-  await setMe(n,b);toast(`${n}님, 로그인했어요.`)});
+  const btn=e.target.querySelector('button');btn.disabled=true;btn.textContent='확인 중…';
+  try{await api('login',{me_name:n,me_email:b+DOMAIN});await setMe(n,b)}catch(err){fail(err)}
+  btn.disabled=false;btn.textContent='로그인'});
 $('#logout-me').addEventListener('click',()=>{setMe('','');toast('로그아웃했어요.')});
 const isMe=x=>!!me.code&&x.code===me.code;
 const needMe=()=>{if(!me.code){toast('먼저 맨 위에서 이름과 이메일로 로그인하세요.');scrollTo({top:0});$('#me-name').focus();return true}return false};
 
 /* ---- 라우팅 ---- */
 const view=()=>['#admin','#request'].includes(location.hash)?location.hash.slice(1):'borrow';
-function route(){const v=view();if(v!=='admin'&&S.admin){S.admin=false;PIN='';try{sessionStorage.removeItem('ts-pin')}catch{}}$('#v-borrow').hidden=v!=='borrow';$('#v-request').hidden=v!=='request';$('#v-admin').hidden=v!=='admin';
+function route(){const v=view();if(v!=='admin'&&S.admin){S.admin=false;PIN='';STAFF=null;try{sessionStorage.removeItem('ts-pin')}catch{}}$('#v-borrow').hidden=v!=='borrow';$('#v-request').hidden=v!=='request';$('#v-admin').hidden=v!=='admin';
   [['nb','borrow'],['nr','request'],['na','admin']].forEach(([i,k])=>k===v?$('#'+i).setAttribute('aria-current','page'):$('#'+i).removeAttribute('aria-current'));renderAll()}
 addEventListener('hashchange',route);
 
@@ -506,7 +521,7 @@ $('#atabs').addEventListener('click',e=>{const t=e.target.dataset.t;if(t){S.tab=
 function renderAdmin(){renderGate();if(!S.admin)return;
   $$('#atabs [data-t]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===S.tab));
   $$('#admin [data-p]').forEach(p=>p.hidden=p.dataset.p!==S.tab);
-  ({today:renderToday,loans:renderLoans,books:renderBooks,reqs:renderReqs,limit:renderLimit,cfg:renderCfg})[S.tab]()}
+  ({today:renderToday,loans:renderLoans,books:renderBooks,reqs:renderReqs,limit:renderLimit,staff:renderStaff,cfg:renderCfg})[S.tab]()}
 
 function todayEvents(){const t=today(),ev=[];
   for(const l of S.loans){if(ld(l.loanAt)===t)ev.push({at:l.loanAt,k:'대출',l});if(l.returnAt&&ld(l.returnAt)===t)ev.push({at:l.returnAt,k:'반납',l})}
@@ -570,7 +585,23 @@ document.addEventListener('click',e=>{const k=e.target.closest?.('[data-xl]')?.d
   if(k==='books')xlSave(`태성도서관_장서목록_${t}.xlsx`,'장서 목록',[['도서번호','도서명','저자','출판사','비고','상태','대출자','반납 예정일'],...(VW.books||[]).map(b=>{const l=loanOf(b.id);return [+b.no||'',b.title,b.author||'',b.pub||'',b.note||'',l?(isLate(l)?'연체':'대출 중'):'비치',l?l.name:'',l?l.due:'']})],[9,44,18,16,12,8,10,12]);
   if(k==='reqs')xlSave(`태성도서관_도서신청_${(VW.reqLabel||'').replace(/\s/g,'')}_${t}.xlsx`,'도서 신청',[['순서','신청일','신청기간','도서명','저자','출판사','신청자','권수','정가(원)','정가 합계','실제 구입가','상태','올해 구매확정 누계(이 건까지)','교보문고 링크','처리 이력'],...(VW.reqs||[]).map((r,i)=>{const cm=cumOf(r);return [i+1,ld(r.at),r.period?periodLabel(r.period):'',r.title,r.author||'',r.pub||'',r.name,+r.qty||1,+r.price||0,amt(r),r.paid??'',LBL[r.status]||r.status,APPROVED.includes(r.status)?num(cm.label):'',linkOf(r),String(r.history||'')]})],[6,12,14,36,16,14,10,6,11,11,11,10,18,40,60]);
   if(k==='limit')xlSave(`태성도서관_1인한도_${VW.limitYear}.xlsx`,'1인 한도',[[`${VW.limitYear}년 1인 신청 한도 (연 ${fmt(cfg().limit)}원, 정가 기준)`],['신청자','정가 기준 합계','','','합계',''],['성명','신청금액','구매확정','남은 한도','실구입가','권수'],...(VW.limit||[]).map(p=>[p.name,p.wait,p.ok,Math.max(0,cfg().limit-p.ok),p.paid,p.n])],[12,14,14,14,14,8],[{s:{r:1,c:1},e:{r:1,c:3}},{s:{r:1,c:4},e:{r:1,c:5}},{s:{r:0,c:0},e:{r:0,c:5}}]);
+  if(k==='staff')xlSave(`태성도서관_임직원명단_${t}.xlsx`,'임직원',[['이름','이메일','등록일'],...(STAFF||[]).slice().sort((a,b)=>a.name.localeCompare(b.name,'ko')).map(s=>[s.name,s.email,s.at?ld(s.at):''])],[12,28,12]);
   if(k==='resets')xlSave(`태성도서관_초기화기록_${t}.xlsx`,'초기화 기록',[['일시','구분','초기화한 사람','이메일','삭제한 대출','삭제한 신청'],...S.resets.slice().sort((a,b)=>a.at-b.at).map(x=>[`${ld(x.at)} ${hm(x.at)}`,x.kind||'기록 전체 삭제',x.name||'',x.email||x.birthMasked||'',x.kind==='PIN 초기화'?'':x.loans,x.kind==='PIN 초기화'?'':x.reqs])],[18,14,14,26,10,10]);});
+let STAFF=null;
+const parseStaff=t=>t.split(/\n/).map(l=>l.trim()).filter(Boolean).map(l=>{const p=l.split(/[\t,;]+|\s+/).filter(Boolean);const e=p.find(x=>/^[a-z0-9._-]+(@.*)?$/i.test(x)&&!/[가-힣]/.test(x));const n=p.filter(x=>x!==e).join(' ');return{name:n,email:e?idOf(e):''}});
+let STL=false;async function loadStaff(){if(STL)return;STL=true;try{const r=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'staffList',pin:PIN})}),j=await r.json();if(!j.ok)throw Object.assign(new Error(j.error),{user:true});STAFF=j.extra?.staff||[]}catch(err){fail(err);STAFF=[]}STL=false;renderStaff()}
+function renderStaff(){if(STAFF===null){$('#st-rows').innerHTML='<tr><td colspan="4" class="empty">명단을 불러오는 중…</td></tr>';loadStaff();return}
+  const q=$('#st-q').value.trim(),L=STAFF.filter(s=>match(q,s.name,s.email)).sort((a,b)=>a.name.localeCompare(b.name,'ko'));
+  $('#st-count').textContent=`${STAFF.length}명`;
+  $('#st-rows').innerHTML=L.length?L.map(s=>`<tr><td>${esc(s.name)}</td><td>${esc(s.email)}</td><td class="num">${s.at?esc(ld(s.at)):''}</td><td><button type="button" class="sm ghost" data-stdel="${esc(s.id)}">삭제</button></td></tr>`).join(''):`<tr><td colspan="4" class="empty">${STAFF.length?'검색 결과가 없어요.':'아직 등록된 임직원이 없어요. 지금은 누구나 로그인할 수 있어요.'}</td></tr>`}
+$('#st-q').addEventListener('input',renderStaff);
+$('#st-bulk').addEventListener('input',()=>{const L=parseStaff($('#st-bulk').value),bad=L.filter(x=>!x.name||!x.email).length;$('#st-preview').textContent=L.length?`${L.length}명 인식${bad?` · 이름이나 아이디가 빠진 줄 ${bad}개`:''}`:''});
+$('#staffform').addEventListener('submit',async e=>{e.preventDefault();const L=parseStaff($('#st-bulk').value);
+  if(!L.length)return toast('추가할 임직원을 입력하세요.');if(L.some(x=>!x.name||!x.email))return toast('이름이나 이메일 아이디가 빠진 줄이 있어요.');
+  const b=$('#st-add');b.disabled=true;try{const j=await api('staffSave',{list:L.map(x=>({name:x.name,email:x.email+DOMAIN}))},true);STAFF=j.extra?.staff||STAFF;$('#st-bulk').value='';$('#st-preview').textContent='';renderStaff()}catch(err){fail(err)}b.disabled=false});
+$('#st-rows').addEventListener('click',async e=>{const id=e.target.dataset.stdel;if(!id)return;const s=STAFF.find(x=>x.id===id);
+  const p=await askPin('임직원 삭제',`${s?s.name+' ('+s.email+')':''}을(를) 명단에서 빼요. 이 사람은 더 이상 로그인할 수 없어요. 관리자 PIN 번호를 입력하세요.`,'삭제하기');if(!p)return;
+  try{const j=await api('staffDelete',{id,pin:p});STAFF=j.extra?.staff||STAFF;renderStaff()}catch(err){fail(err)}});
 function renderLoans(){const f=$('#lf').value,q=$('#lq').value.trim();
   let rows=f==='all'?S.loans.slice():f==='late'?active().filter(isLate):f==='lateret'?S.loans.filter(l=>l.returnAt&&isLate(l)):active();
   rows=rows.filter(l=>String(noOf(l))===q||match(q,l.bookTitle,l.name)).sort((a,b)=>(!a.returnAt&&!b.returnAt)?a.due.localeCompare(b.due):b.loanAt-a.loanAt);VW.loans=rows;
