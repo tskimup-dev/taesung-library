@@ -183,7 +183,7 @@ const API = {
   reqStatus(q) {
     const reqs = rows('requests'), r = reqs.find(x => x.id === q.id); if (!r) throw new Error('신청을 찾지 못했어요.');
     const st = q.status, patch = { status: st }; patch['at_' + st] = Date.now();
-    if (st === '승인') { const lim = cfgGet().annualLimit, ok = approvedSum(r.code, yearOf(r.at), reqs); if (ok + amt(r) > lim) throw new Error(r.name + '님은 구매확정 누계 ' + ok.toLocaleString() + '원에 더하면 한도를 넘어요.'); }
+    if (st === '승인' && r.status === '신청') { const lim = cfgGet().annualLimit, ok = approvedSum(r.code, yearOf(r.at), reqs); if (ok + amt(r) > lim) throw new Error(r.name + '님은 구매확정 누계 ' + ok.toLocaleString() + '원에 더하면 한도를 넘어요.'); }
     if (st === '입고완료') { const ids = []; let no = nextNo(); for (let i = 0; i < (+r.qty || 1); i++) { const id = 'b' + uid(); insert('books', { id, no: no++, title: r.title, author: r.author, pub: r.pub, note: '신청:' + r.name, at: Date.now() }); ids.push(id); } patch.bookId = ids[0]; patch.bookIds = ids; }
     update('requests', r.id, patch); return { msg: '처리했어요.' };
   },
