@@ -124,7 +124,7 @@ function companyEmail(v) {
 function who(q) {
   const name = need(q.me_name || q.name, '먼저 로그인하세요.'), email = companyEmail(q.me_email || '');
   const staff = rows('staff');
-  if (staff.length && !staff.some(s => s.name.trim() === name && s.email.toLowerCase() === email)) throw new Error('등록된 임직원 정보와 이름·이메일이 일치하지 않아요. 관리자에게 문의하세요.');
+  if (staff.length && !staff.some(s => s.name.trim() === name && s.email.toLowerCase() === email)) throw new Error('로그인 명단과 이름·이메일이 일치하지 않아요. 관리자에게 문의하세요.');
   return { name, email, code: sha('ts|' + name + '|' + email).slice(0, 16) };
 }
 function need(v, msg) { if (v === undefined || v === null || String(v).trim() === '') throw new Error(msg); return String(v).trim(); }
@@ -181,7 +181,7 @@ const API = {
     const list = rows('staff'), add = (q.list || []).map(x => ({ name: String(x.name || '').trim(), email: companyEmail(x.email) })).filter(x => x.name);
     let n = 0, up = 0;
     add.forEach(x => { const ex = list.find(s => s.email.toLowerCase() === x.email); if (ex) { if (ex.name !== x.name) { update('staff', ex.id, { name: x.name }); up++; } } else { const o = { id: uid(), name: x.name, email: x.email, at: Date.now() }; insert('staff', o); list.push(o); n++; } });
-    return { msg: '임직원 ' + n + '명 추가' + (up ? ', ' + up + '명 이름 수정' : '') + '했어요.', extra: { staff: rows('staff').map(s => ({ id: s.id, name: s.name, email: s.email, at: s.at })) } };
+    return { msg: '로그인 명단에 ' + n + '명 추가' + (up ? ', ' + up + '명 이름 수정' : '') + '했어요.', extra: { staff: rows('staff').map(s => ({ id: s.id, name: s.name, email: s.email, at: s.at })) } };
   },
   staffDelete(q) { remove('staff', q.id); return { msg: '삭제했어요.', extra: { staff: rows('staff').map(s => ({ id: s.id, name: s.name, email: s.email, at: s.at })) } }; },
   adminLogin: () => ({ msg: '관리자 화면을 열었어요.' }),
