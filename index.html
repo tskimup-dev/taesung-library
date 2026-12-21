@@ -49,9 +49,14 @@ header .sub{margin:6px 0 16px;color:var(--soft)}
 .place{display:inline-flex;align-items:center;gap:6px;margin:0 0 14px;padding:4px 12px;border-radius:99px;background:var(--bg);color:var(--ink);font-size:15px}.place svg{color:var(--br)}.place b{color:var(--br)}
 .hright{display:flex;flex-direction:column;align-items:flex-end;gap:12px}
 .login{display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
-.login input{width:150px;min-height:40px;padding:4px 10px}.login button{min-height:40px}
+.login input{width:150px;min-height:40px;padding:4px 10px}
+.mail{display:inline-flex;align-items:center;border:1.5px solid var(--line);border-radius:8px;background:var(--card);overflow:hidden}
+.mail:focus-within{outline:3px solid var(--mag);outline-offset:2px}
+.mail input{border:0!important;border-radius:0;outline:none;min-width:0}.login .mail input{width:125px}
+.mail span{padding:0 10px 0 2px;color:var(--soft);font-size:15px;white-space:nowrap}
+.mail.wide{display:flex;width:100%}.mail.wide input{flex:1}.login button{min-height:40px}
 .login b{font-size:16px}
-@media(max-width:600px){.hright{align-items:stretch;width:100%}.login input{flex:1 1 120px;width:auto}}
+@media(max-width:600px){.hright{align-items:stretch;width:100%}.login input{flex:1 1 120px;width:auto}.login .mail{flex:1 1 200px}.login .mail input{width:auto;flex:1}}
 nav.main{display:flex;gap:4px;flex-wrap:wrap}
 nav.main a{padding:12px 18px;border-radius:10px 10px 0 0;text-decoration:none;color:var(--ink);font-weight:800}
 nav.main a[aria-current=page]{background:var(--bg)}
@@ -59,7 +64,7 @@ nav.main a[aria-current=page]{background:var(--bg)}
 <header><div class="wrap">
   <div><h1>태성 도서관</h1><p class="sub" id="today" style="margin-bottom:6px">사내 도서 대출·신청 관리</p><p class="place"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z" fill="currentColor"/></svg>도서 비치 및 반납 장소: <b>소회의실</b></p></div>
   <div class="hright">
-    <form id="login" class="login" autocomplete="off"><input id="me-name" placeholder="이름" aria-label="이름" autocomplete="name"><input id="me-birth" inputmode="numeric" maxlength="6" placeholder="생년월일 6자리" aria-label="생년월일 6자리"><button>로그인</button></form>
+    <form id="login" class="login" autocomplete="off"><input id="me-name" placeholder="이름" aria-label="이름" autocomplete="name"><span class="mail"><input id="me-birth" inputmode="email" autocapitalize="off" spellcheck="false" placeholder="이메일 아이디" aria-label="이메일 아이디"><span>@rndhelp.co.kr</span></span><button>로그인</button></form>
     <div id="who" class="login" hidden><b id="who-n"></b><button type="button" class="ghost sm" id="logout-me">로그아웃</button></div>
   <nav class="main"><a href="#borrow" id="nb">대출 · 반납</a><a href="#request" id="nr">도서 신청</a><a href="#admin" id="na">관리자</a></nav></div>
 </div></header>
@@ -122,7 +127,7 @@ nav.main a[aria-current=page]{background:var(--bg)}
 .shared{border:2px solid var(--br);border-radius:16px;padding:0 18px 14px;background:var(--card);box-shadow:0 0 0 5px light-dark(#e3f1e4,#16302a);align-self:start}
 .shared-band{display:flex;align-items:center;gap:8px;margin:0 -18px 14px;padding:9px 18px;border-radius:13px 13px 0 0;background:var(--br);color:#fff;font-weight:800;font-size:15px}
 .shared th{white-space:nowrap}.shared td:nth-child(n+3){white-space:nowrap}
-.shared-note{margin:0 0 10px;padding:10px 12px;border-radius:10px;background:var(--sea);font-size:14px;line-height:1.5}
+.shared-note{margin:0 0 10px;padding:10px 12px;border-radius:10px;background:var(--sea);font-size:14px;line-height:1.75}
 .mine-chip{background:var(--hi);border:1px solid var(--br);border-radius:6px;padding:0 6px;font-weight:700}
 .step{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--mag);color:#fff;font-weight:800;font-size:15px;margin-inline-end:8px}
 </style>
@@ -156,7 +161,7 @@ nav.main a[aria-current=page]{background:var(--bg)}
     <div class="shared">
       <div class="shared-band"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zm7 0a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM9 13c-4 0-7 2-7 4.5V20h14v-2.5C16 15 13 13 9 13zm7 0c-.6 0-1.2.1-1.7.2 1.6 1 2.7 2.5 2.7 4.3V20h5v-2.5c0-2.5-2.7-4.5-6-4.5z" fill="currentColor"/></svg>전 직원이 함께 보는 화면</div>
       <div class="row" style="justify-content:space-between;margin-bottom:6px"><h2>신청 목록</h2><div class="row"><select id="pq" style="width:auto"></select><button type="button" class="ghost" id="refresh" aria-label="신청 목록 새로고침">↻ 새로고침</button></div></div>
-      <p class="shared-note">이번 신청기간에 들어온 신청을 모든 직원이 같이 봐요. 신청자 이름은 보이지 않고, 내가 신청한 도서만 <span class="mine-chip">노란색</span>으로 표시돼요. 신청하기 전에 이미 신청된 책인지 확인해 주세요.</p>
+      <p class="shared-note">이번 신청기간에 들어온 신청을 모든 직원이 같이 봐요.<br>신청자 이름은 보이지 않고, 내가 신청한 도서만 <span class="mine-chip">노란색</span>으로 표시돼요.<br>신청하기 전에 이미 신청된 책인지 확인해 주세요.</p>
       <p class="muted" id="plist-sum" style="margin-top:0"></p>
       <div class="scroll"><table class="stack"><thead><tr><th>순서</th><th>도서명</th><th>권수</th><th>저자</th><th>출판사</th><th>신청 상태</th><th>구매 여부</th></tr></thead><tbody id="plist"></tbody></table></div>
     </div>
@@ -195,7 +200,7 @@ nav.sub button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-c
     <details id="pinreset" style="border-top:1px solid var(--line);margin-top:14px;padding-top:12px"><summary class="muted" style="cursor:pointer">PIN을 잊었어요 · PIN 초기화</summary>
       <form id="pinresetform" style="display:grid;gap:8px;margin-top:10px">
         <input id="pr-name" placeholder="초기화하는 사람 이름" autocomplete="off" aria-label="초기화하는 사람 이름">
-        <input id="pr-birth" inputmode="numeric" maxlength="6" placeholder="생년월일 6자리" autocomplete="off" aria-label="생년월일 6자리">
+        <span class="mail wide"><input id="pr-birth" autocapitalize="off" spellcheck="false" placeholder="이메일 아이디" autocomplete="off" aria-label="이메일 아이디"><span>@rndhelp.co.kr</span></span>
         <input id="pr-pin" type="password" inputmode="numeric" autocomplete="new-password" placeholder="새 PIN (4자리 이상)" aria-label="새 PIN">
         <button class="acc">PIN 초기화</button>
         <p class="muted" style="margin:0">초기화한 사람 이름은 설정 탭 초기화 기록에 남아요.</p>
@@ -278,12 +283,12 @@ nav.sub button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-c
         <div class="row" style="margin-bottom:12px"><button type="button" class="ghost sm" id="backup">삭제 전 기록 복사 (엑셀 붙여넣기용)</button><span class="muted" id="rs-count"></span></div>
         <div class="form">
           <div><label for="rs-name">초기화하는 사람 이름</label><input id="rs-name" autocomplete="off"></div>
-          <div><label for="rs-birth">생년월일 6자리</label><input id="rs-birth" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="예: 900315"></div>
+          <div><label for="rs-birth">이메일 아이디</label><span class="mail wide"><input id="rs-birth" autocapitalize="off" spellcheck="false" autocomplete="off" placeholder="예: hong"><span>@rndhelp.co.kr</span></span></div>
           <div><label for="rs-ok">확인을 위해 ‘초기화’라고 입력</label><input id="rs-ok" autocomplete="off" placeholder="초기화"></div>
         </div>
         <div class="row" style="margin-top:12px;justify-content:space-between"><span class="muted" id="rs-msg" aria-live="polite"></span><button class="acc" id="rs-go">기록 전체 삭제</button></div>
         <h3 style="margin:20px 0 6px">초기화 기록</h3>
-        <div class="scroll"><table class="stack"><thead><tr><th>일시</th><th>구분</th><th>초기화한 사람</th><th>생년월일</th><th>삭제한 대출 기록</th><th>삭제한 신청 내역</th></tr></thead><tbody id="rs-rows"></tbody></table></div>
+        <div class="scroll"><table class="stack"><thead><tr><th>일시</th><th>구분</th><th>초기화한 사람</th><th>이메일</th><th>삭제한 대출 기록</th><th>삭제한 신청 내역</th></tr></thead><tbody id="rs-rows"></tbody></table></div>
       </form>
     </section>
   </div>
@@ -338,18 +343,19 @@ function periodState(){const n=new Date(),t=today(),y=n.getFullYear(),m=n.getMon
 const periodKeyNow=()=>periodState().cur.key;
 const periodLabel=k=>{const [y,m]=k.split('-');return `${y}년 ${+m}월`};
 
-/* ---- 본인 식별: 이름 + 생년월일 → 해시 코드 (생년월일 원문은 저장하지 않음) ---- */
+/* ---- 본인 식별: 이름 + 회사 이메일 → 해시 코드 ---- */
+const DOMAIN='@rndhelp.co.kr',idOf=v=>String(v||'').trim().toLowerCase().replace(/@.*$/,'').replace(/[^a-z0-9._-]/g,'');
 const sha=async s=>{const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')};
-let me={name:'',birth:'',code:''};try{Object.assign(me,JSON.parse(localStorage.getItem('ts-me2')||'{}'))}catch{}
-async function setMe(n,b){me.name=n;me.birth=b;me.code=n&&b.length===6?(await sha('ts|'+n+'|'+b)).slice(0,16):'';
-  try{localStorage.setItem('ts-me2',JSON.stringify(me))}catch{};showWho();renderAll()}
+let me={name:'',birth:'',code:''};try{Object.assign(me,JSON.parse(localStorage.getItem('ts-me3')||'{}'))}catch{}
+async function setMe(n,b){me.name=n;me.birth=b;me.code=n&&b?(await sha('ts|'+n+'|'+b+DOMAIN)).slice(0,16):'';
+  try{localStorage.setItem('ts-me3',JSON.stringify(me))}catch{};showWho();renderAll()}
 function showWho(){$('#login').hidden=!!me.code;$('#who').hidden=!me.code;$('#who-n').textContent=me.name+'님';if(!me.code){$('#me-name').value=me.name;$('#me-birth').value=me.birth}}
-$('#login').addEventListener('submit',async e=>{e.preventDefault();const n=$('#me-name').value.trim(),b=$('#me-birth').value.replace(/\D/g,'');
-  if(!n)return $('#me-name').focus();if(b.length!==6){toast('생년월일 6자리를 입력하세요. 예: 900315');return $('#me-birth').focus()}
+$('#login').addEventListener('submit',async e=>{e.preventDefault();const n=$('#me-name').value.trim(),b=idOf($('#me-birth').value);
+  if(!n)return $('#me-name').focus();if(!b){toast('회사 이메일 아이디를 입력하세요. 예: hong');return $('#me-birth').focus()}
   await setMe(n,b);toast(`${n}님, 로그인했어요.`)});
 $('#logout-me').addEventListener('click',()=>{setMe('','');toast('로그아웃했어요.')});
 const isMe=x=>!!me.code&&x.code===me.code;
-const needMe=()=>{if(!me.code){toast('먼저 맨 위에서 이름과 생년월일로 로그인하세요.');scrollTo({top:0});$('#me-name').focus();return true}return false};
+const needMe=()=>{if(!me.code){toast('먼저 맨 위에서 이름과 이메일로 로그인하세요.');scrollTo({top:0});$('#me-name').focus();return true}return false};
 
 /* ---- 라우팅 ---- */
 const view=()=>['#admin','#request'].includes(location.hash)?location.hash.slice(1):'borrow';
@@ -463,10 +469,10 @@ $('#gateform').addEventListener('submit',async e=>{e.preventDefault();const p=$(
   if(p.length<4)return $('#gate-err').textContent='PIN은 4자리 이상이어야 해요.';
   const old=PIN;PIN=p;try{await api('adminLogin',{},true);S.admin=true;try{sessionStorage.setItem('ts-pin',p)}catch{};$('#pin').value='';renderAll()}
   catch(err){PIN=old;$('#gate-err').textContent=err.user?err.message:'서버에 연결하지 못했어요.'}});
-$('#pinresetform').addEventListener('submit',async e=>{e.preventDefault();const n=$('#pr-name').value.trim(),b=$('#pr-birth').value.replace(/\D/g,''),p=$('#pr-pin').value.trim();$('#gate-err').textContent='';
-  if(!n)return $('#pr-name').focus();if(b.length!==6){$('#gate-err').textContent='생년월일 6자리를 입력하세요.';return $('#pr-birth').focus()}if(p.length<4){$('#gate-err').textContent='새 PIN은 4자리 이상이어야 해요.';return $('#pr-pin').focus()}
+$('#pinresetform').addEventListener('submit',async e=>{e.preventDefault();const n=$('#pr-name').value.trim(),b=idOf($('#pr-birth').value),p=$('#pr-pin').value.trim();$('#gate-err').textContent='';
+  if(!n)return $('#pr-name').focus();if(!b){$('#gate-err').textContent='이메일 아이디를 입력하세요.';return $('#pr-birth').focus()}if(p.length<4){$('#gate-err').textContent='새 PIN은 4자리 이상이어야 해요.';return $('#pr-pin').focus()}
   const btn=e.target.querySelector('button');btn.disabled=true;
-  try{await api('resetPinPage',{name:n,birth:b,newPin:p});PIN=p;S.admin=true;try{sessionStorage.setItem('ts-pin',p)}catch{};e.target.reset();$('#pinreset').open=false;renderAll()}
+  try{await api('resetPinPage',{name:n,email:b+DOMAIN,newPin:p});PIN=p;S.admin=true;try{sessionStorage.setItem('ts-pin',p)}catch{};e.target.reset();$('#pinreset').open=false;renderAll()}
   catch(err){$('#gate-err').textContent=err.user?err.message:'서버에 연결하지 못했어요.'}btn.disabled=false});
 $('#logout').addEventListener('click',()=>{S.admin=false;PIN='';try{sessionStorage.removeItem('ts-pin')}catch{};renderAll()});
 $('#atabs').addEventListener('click',e=>{const t=e.target.dataset.t;if(t){S.tab=t;renderAdmin()}});
@@ -587,17 +593,17 @@ $('#ly').addEventListener('change',renderLimit);
 
 function renderReset(){$('#rs-count').textContent=`지금 대출 기록 ${S.loans.length}건 · 신청 내역 ${S.reqs.length}건`;
   const L=S.resets.slice().sort((a,b)=>b.at-a.at);
-  $('#rs-rows').innerHTML=L.length?L.map(x=>`<tr><td class="num">${esc(ld(x.at))} ${hm(x.at)}</td><td>${esc(x.kind||'기록 전체 삭제')}</td><td>${esc(x.name)}</td><td class="num">${esc(x.birthMasked)}</td><td class="num">${x.kind?'—':esc(x.loans)+'건'}</td><td class="num">${x.kind?'—':esc(x.reqs)+'건'}</td></tr>`).join(''):'<tr><td colspan="6" class="empty">아직 초기화한 적이 없어요.</td></tr>'}
+  $('#rs-rows').innerHTML=L.length?L.map(x=>`<tr><td class="num">${esc(ld(x.at))} ${hm(x.at)}</td><td>${esc(x.kind||'기록 전체 삭제')}</td><td>${esc(x.name)}</td><td>${esc(x.email||x.birthMasked||'—')}</td><td class="num">${x.kind?'—':esc(x.loans)+'건'}</td><td class="num">${x.kind?'—':esc(x.reqs)+'건'}</td></tr>`).join(''):'<tr><td colspan="6" class="empty">아직 초기화한 적이 없어요.</td></tr>'}
 $('#backup').addEventListener('click',async()=>{const t=s=>String(s??'').replace(/[\t\n]/g,' ');
   const a=['[대출 기록]',['도서번호','도서명','대출자','대출일','반납 예정','반납일','반납 처리'].join('\t'),...S.loans.slice().sort((x,y)=>x.loanAt-y.loanAt).map(l=>[noOf(l),l.bookTitle,l.name,ld(l.loanAt),l.due,l.returnAt?ld(l.returnAt)+(isLate(l)?' (연체)':''):'대출 중',l.returnByName?l.returnByName+' (관리자)':l.returnBy||''].map(t).join('\t')),'',
     '[신청 내역]',['신청일','신청기간','도서명','저자','출판사','권수','정가','실제 구입가','신청자','상태'].join('\t'),...S.reqs.slice().sort((x,y)=>x.at-y.at).map(r=>[ld(r.at),r.period?periodLabel(r.period):'',r.title,r.author,r.pub,+r.qty||1,+r.price||0,r.paid??'',r.name,LBL[r.status]||r.status].map(t).join('\t'))].join('\n');
   try{await navigator.clipboard.writeText(a);toast('기록을 복사했어요. 엑셀에 붙여넣어 보관하세요.')}catch{toast('복사하지 못했어요.')}});
-$('#resetform').addEventListener('submit',async e=>{e.preventDefault();const n=$('#rs-name').value.trim(),b=$('#rs-birth').value.replace(/\D/g,''),msg=$('#rs-msg');
+$('#resetform').addEventListener('submit',async e=>{e.preventDefault();const n=$('#rs-name').value.trim(),b=idOf($('#rs-birth').value),msg=$('#rs-msg');
   if(!n){msg.textContent='초기화하는 사람 이름을 입력하세요.';return $('#rs-name').focus()}
-  if(b.length!==6){msg.textContent='생년월일 6자리를 입력하세요.';return $('#rs-birth').focus()}
+  if(!b){msg.textContent='이메일 아이디를 입력하세요.';return $('#rs-birth').focus()}
   if($('#rs-ok').value.trim()!=='초기화'){msg.textContent='확인 칸에 ‘초기화’라고 입력하세요.';return $('#rs-ok').focus()}
   const go=$('#rs-go');go.disabled=true;msg.textContent='삭제 중…';
-  try{await api('resetData',{name:n,birth:b},true);e.target.reset();msg.textContent=''}catch(err){msg.textContent=err.user?err.message:'서버에 연결하지 못했어요.'}
+  try{await api('resetData',{name:n,email:b+DOMAIN},true);e.target.reset();msg.textContent=''}catch(err){msg.textContent=err.user?err.message:'서버에 연결하지 못했어요.'}
   go.disabled=false});
 function renderCfg(){renderReset();const a=document.activeElement,c=cfg();if(a!==$('#c-max'))$('#c-max').value=c.max;if(a!==$('#c-limit'))$('#c-limit').value=fmt(c.limit);if(a!==$('#c-open'))$('#c-open').value=c.open}
 $('#cfgform').addEventListener('submit',async e=>{e.preventDefault();try{await api('saveCfg',{maxLoans:+$('#c-max').value||5,annualLimit:num($('#c-limit').value),reqOpen:$('#c-open').value},true)}catch(err){fail(err)}});

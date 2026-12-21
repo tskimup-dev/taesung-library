@@ -11,13 +11,13 @@ const SHEETS = {
   books:    ['id','no','title','author','pub','note','isbn','at'],
   loans:    ['id','bookId','bookNo','bookTitle','name','code','loanAt','due','returnAt','returnBy','returnByName'],
   requests: ['id','title','author','pub','link','price','qty','name','code','at','period','status','paid','bookId','bookIds','at_승인','at_주문완료','at_입고완료','at_반려','at_신청'],
-  resetlog: ['id','at','kind','name','birthMasked','loans','reqs']
+  resetlog: ['id','at','kind','name','email','loans','reqs']
 };
 const LABELS = {
   books:    ['ID','도서번호','도서명','저자','출판사','비고','ISBN','등록일시'],
   loans:    ['ID','도서ID','도서번호','도서명','대출자','본인코드','대출일시','반납예정일','반납일시','반납구분','반납처리 관리자'],
   requests: ['ID','도서명','저자','출판사','교보문고 링크','정가(1권)','권수','신청자','본인코드','신청일시','신청기간','상태','실제 구입가','장서ID','장서ID 목록','구매확정일시','주문완료일시','입고완료일시','반려일시','검토중 복귀일시'],
-  resetlog: ['ID','일시','구분','초기화한 사람','생년월일','삭제한 대출','삭제한 신청']
+  resetlog: ['ID','일시','구분','초기화한 사람','이메일','삭제한 대출','삭제한 신청']
 };
 const TAB = { books:'장서', loans:'대출', requests:'신청', resetlog:'초기화기록', config:'설정' };
 const TIME = new Set(['at','loanAt','returnAt','at_승인','at_주문완료','at_입고완료','at_반려','at_신청']);
@@ -110,6 +110,12 @@ function periodNow() {
 const amt = r => (+r.price || 0) * (+r.qty || 1);
 function approvedSum(code, y, reqs) { return (reqs || rows('requests')).filter(r => r.code === code && yearOf(r.at) === y && APPROVED.indexOf(r.status) >= 0).reduce((s, r) => s + amt(r), 0); }
 function nextNo() { return rows('books').reduce((m, b) => Math.max(m, +b.no || 0), 0) + 1; }
+const DOMAIN = '@rndhelp.co.kr';
+function companyEmail(v) {
+  const id = String(v || '').trim().toLowerCase().replace(/@.*$/, '').replace(/[^a-z0-9._-]/g, '');
+  if (!id) throw new Error('회사 이메일 아이디를 입력하세요.');
+  return id + DOMAIN;
+}
 function need(v, msg) { if (v === undefined || v === null || String(v).trim() === '') throw new Error(msg); return String(v).trim(); }
 
 /* ---------- 관리자 PIN (스크립트 속성에 해시로 저장) ---------- */
@@ -192,25 +198,27 @@ const API = {
   },
   saveCfg(q) { cfgSet({ maxLoans: Math.max(1, +q.maxLoans || 5), annualLimit: Math.max(0, +q.annualLimit || 0), reqOpen: ['auto','open','closed'].indexOf(q.reqOpen) >= 0 ? q.reqOpen : 'auto' }); return { msg: '운영 규칙을 저장했어요.' }; },
   resetPinPage(q) {
-    const name = need(q.name, '초기화하는 사람 이름을 입력하세요.'), birth = need(q.birth, '생년월일을 입력하세요.'), p = need(q.newPin, '새 PIN을 입력하세요.');
-    if (!/^\d{6}$/.test(birth)) throw new Error('생년월일 6자리를 입력하세요.');
+    const name = need(q.name, '초기화하는 사람 이름을 입력하세요.'), email = companyEmail(q.email), p = need(q.newPin, '새 PIN을 입력하세요.');
     if (p.length < 4) throw new Error('PIN은 4자리 이상이어야 해요.');
     setPinValue(p);
-    insert('resetlog', { id: uid(), at: Date.now(), kind: 'PIN 초기화', name, birthMasked: birth.slice(0, 2) + '****' });
+    insert('resetlog', { id: uid(), at: Date.now(), kind: 'PIN 초기화', name, email });
     return { msg: '관리자 PIN을 새로 정했어요.' };
   },
   changePin(q) { const p = need(q.newPin, '새 PIN을 입력하세요.'); if (p.length < 4) throw new Error('PIN은 4자리 이상이어야 해요.'); setPinValue(p); return { msg: 'PIN을 변경했어요.' }; },
   resetData(q) {
-    const name = need(q.name, '초기화하는 사람 이름을 입력하세요.'), birth = need(q.birth, '생년월일을 입력하세요.');
-    if (!/^\d{6}$/.test(birth)) throw new Error('생년월일 6자리를 입력하세요.');
+    const name = need(q.name, '초기화하는 사람 이름을 입력하세요.'), email = companyEmail(q.email);
     const counts = {};
     ['loans', 'requests'].forEach(n => { const s = sh(n), last = s.getLastRow(); counts[n] = Math.max(0, last - 1); if (last > 1) s.deleteRows(2, last - 1); });
-    insert('resetlog', { id: uid(), at: Date.now(), kind: '기록 전체 삭제', name, birthMasked: birth.slice(0, 2) + '****', loans: counts.loans, reqs: counts.requests });
+    insert('resetlog', { id: uid(), at: Date.now(), kind: '기록 전체 삭제', name, email, loans: counts.loans, reqs: counts.requests });
     return { msg: '초기화했어요. 대출 기록 ' + counts.loans + '건, 신청 내역 ' + counts.requests + '건을 삭제했어요.' };
   }
 };
 
+function fixHeaders() {
+  const s = sh('resetlog'); if (s.getRange(1, 5).getValue() === '생년월일') s.getRange(1, 5).setValue('이메일');
+}
 function loadAll() {
+  fixHeaders();
   const strip = a => a.map(o => { const c = Object.assign({}, o); delete c._row; return c; });
   return { books: strip(rows('books')), loans: strip(rows('loans')), requests: strip(rows('requests')), resetlog: strip(rows('resetlog')), cfg: Object.assign(cfgGet(), { hasPin: !!props().getProperty('pinHash') }), now: Date.now() };
 }
@@ -247,7 +255,7 @@ function setup() {
 /** PIN을 잊었을 때: 위의 INITIAL_PIN 을 새 PIN으로 바꾼 뒤 이 함수를 실행 */
 function resetPin() {
   setPinValue(INITIAL_PIN);
-  insert('resetlog', { id: uid(), at: Date.now(), kind: 'PIN 초기화', name: Session.getEffectiveUser().getEmail() || '스크립트 소유자', birthMasked: '—' });
+  insert('resetlog', { id: uid(), at: Date.now(), kind: 'PIN 초기화', name: '스크립트 소유자', email: Session.getEffectiveUser().getEmail() || '' });
   Logger.log('관리자 PIN을 INITIAL_PIN 값으로 바꿨어요.');
 }
 
