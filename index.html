@@ -197,6 +197,13 @@ nav.sub button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-c
 #stage[hidden]{display:none}
 .frow{display:flex;align-items:center;gap:8px;padding:6px 8px;border:1px solid var(--line);border-radius:8px;margin-bottom:6px}.frow .bt{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.frow.on{border-color:var(--br);background:var(--hi)}.frow .badge,.frow button{flex:none}.famt{flex:none;text-align:right;font-size:13px;line-height:1.35;color:var(--soft);font-variant-numeric:tabular-nums}.famt b{color:var(--ink)}
 .hist{margin-top:4px;font-size:13px;color:var(--soft)}.hist summary{cursor:pointer}.hist div{margin-top:4px;line-height:1.5;padding:6px 8px;border-left:3px solid var(--line)}
+.badge.s-req{background:light-dark(#fff,#16303b);color:var(--ink);border:1.5px solid var(--line)}
+.badge.s-wait{background:light-dark(#fff1c2,#4a3c10);color:light-dark(#7a5600,#ffd666)}
+.badge.s-ok{background:#2e7d32;color:#fff}
+.badge.s-order{background:light-dark(#6a3fb5,#9d7be0);color:#fff}
+.badge.s-in{background:light-dark(#1565c0,#5aa2f0);color:#fff}
+.badge.s-no{background:var(--mag);color:#fff}
+.badge.s-cancel{background:var(--line);color:var(--soft)}
 .b-gray{background:var(--line);color:var(--soft)}tr.dead td{opacity:.6}
 .rq th{white-space:nowrap}.rq td:nth-child(1),.rq td:nth-child(3),.rq td:nth-child(4),.rq td:nth-child(5),.rq td:nth-child(8),.rq td:nth-child(10){white-space:nowrap}.rq td:nth-child(9) .row{flex-wrap:nowrap}.rq button{white-space:nowrap}.rq .pin{width:96px}.rq td:nth-child(2){min-width:180px}
 .stsplit{display:grid;grid-template-columns:minmax(0,320px) minmax(0,1fr);gap:18px;align-items:start}
@@ -462,8 +469,9 @@ const amt=r=>(+r.price||0)*(+r.qty||1);
 const usage=(code,y)=>{let ok=0,wait=0,paid=0,n=0;for(const r of S.reqs){if(r.code!==code||yearOf(r.at)!==y)continue;if(APPROVED.includes(r.status)){ok+=amt(r);paid+=+r.paid||0;n+=(+r.qty||1)}else if(r.status==='신청')wait+=amt(r)}return{ok,wait,paid,n}};
 const LBL={'신청':'검토 중','승인':'구매확정','주문완료':'주문완료','입고완료':'입고완료','반려':'반려','신청취소':'신청취소'};
 const DEAD=s=>s==='반려'||s==='신청취소';
-const stBadge=s=>`<span class="badge ${({'승인':'b-out','주문완료':'b-out','입고완료':'b-ok','반려':'b-late','신청취소':'b-gray'})[s]||''}">${esc(LBL[s]||s)}</span>`;
-const buyBadge=s=>`<span class="badge ${({'승인':'b-out','주문완료':'b-out','입고완료':'b-ok','반려':'b-late','신청취소':'b-gray'})[s]||''}">${esc(({'신청':'검토 중','승인':'구매확정','주문완료':'구매확정 · 주문완료','입고완료':'입고완료 · 대출 가능','반려':'구매 불가','신청취소':'신청 취소'})[s]||s)}</span>`;
+const SCLS={'신청':'s-wait','승인':'s-ok','주문완료':'s-order','입고완료':'s-in','반려':'s-no','신청취소':'s-cancel'};
+const stBadge=s=>`<span class="badge ${SCLS[s]||''}">${esc(LBL[s]||s)}</span>`;
+const buyBadge=s=>`<span class="badge ${SCLS[s]||''}">${esc(({'신청':'검토 중','승인':'구매확정','주문완료':'구매확정 · 주문완료','입고완료':'입고완료 · 대출 가능','반려':'구매 불가','신청취소':'신청 취소'})[s]||s)}</span>`;
 const linkOf=r=>safeUrl(r.link)||kyoSearch(r.isbn||[r.title,r.author].filter(Boolean).join(' '));
 const periodReqs=k=>S.reqs.filter(r=>r.period===k).sort((a,b)=>a.at-b.at);
 function periodOptions(sel,withAll){const ps=periodState(),keys=new Set([ps.cur.key,ps.recent.key,...S.reqs.map(r=>r.period).filter(Boolean)]);
@@ -491,7 +499,7 @@ function renderRequest(){
   $('#plist').innerHTML=rows.length?rows.map((r,i)=>`<div class="pi${isMe(r)?' mine':''}"><span class="pn">${i+1}</span>
     <div class="pm"><div class="pt">${esc(r.title)}${isMe(r)?' <span class="badge">내 신청</span>':''}</div>
       <div class="muted">${esc([r.author,r.pub].filter(Boolean).join(' · '))} · ${esc(+r.qty||1)}권 · <a href="${esc(linkOf(r))}" target="_blank" rel="noopener">교보문고 ↗</a></div></div>
-    <div class="ps"><span class="badge">신청완료</span>${buyBadge(r.status)}${isMe(r)&&r.status==='신청'?`<button class="sm ghost" data-cancel="${esc(r.id)}">취소</button>`:''}</div></div>`).join(''):'<p class="empty">이 기간 신청이 아직 없어요.</p>';
+    <div class="ps"><span class="badge s-req">신청완료</span>${buyBadge(r.status)}${isMe(r)&&r.status==='신청'?`<button class="sm ghost" data-cancel="${esc(r.id)}">취소</button>`:''}</div></div>`).join(''):'<p class="empty">이 기간 신청이 아직 없어요.</p>';
 }
 function renderFound(){const q=$('#fq').value.trim();
   if(norm(q).length<2){$('#found').innerHTML='<p class="muted">회사에 이미 있는 책인지, 이번 기간에 누가 먼저 신청했는지 함께 보여줘요.</p>';return}
