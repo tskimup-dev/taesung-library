@@ -266,7 +266,7 @@ function doPost(e) {
   const lock = LockService.getScriptLock(); lock.waitLock(20000);
   try {
     const fn = API[q.action]; if (!fn) throw new Error('알 수 없는 요청이에요.');
-    if (ADMIN.indexOf(q.action) >= 0) checkPin(q.pin);
+    if (ADMIN.indexOf(q.action) >= 0) { who(q); checkPin(q.pin); }
     const r = fn(q) || {};
     SpreadsheetApp.flush();
     return json({ ok: true, msg: r.msg || '', extra: r.extra || null, data: loadAll() });
