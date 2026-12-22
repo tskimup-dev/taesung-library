@@ -76,6 +76,7 @@ nav.main a[aria-current=page]{background:var(--bg)}
 <style>
 .book{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;padding:14px 0;border-bottom:1px solid var(--line);align-items:center}
 .book b{font-size:17px}
+.rules{list-style:none;margin:0 0 14px;padding:0;display:grid;gap:4px}.rules li{display:flex;align-items:center;gap:8px;font-size:15px;color:var(--soft)}.rules b{color:var(--ink)}.rules .ri{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:8px;background:var(--sea);color:var(--br);flex:none}.rules li.w .ri{background:light-dark(#fdeaf3,#3a1830);color:var(--mag)}
 .cnt{display:flex;align-items:center;gap:8px;color:var(--br);font-size:15px;padding-bottom:6px;border-bottom:1px solid var(--line)}.cnt b{font-size:22px}
 .loan{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:14px;align-items:center;padding:14px 0;border-bottom:1px solid var(--line)}
 .loan .lt{font-weight:700;font-size:16px;line-height:1.3}
@@ -109,7 +110,12 @@ nav.main a[aria-current=page]{background:var(--bg)}
   <section class="sec grid2 borrowgrid">
     <div>
       <h2 style="margin-bottom:6px">도서 검색 · 대출</h2>
-      <p class="muted" style="margin:0 0 12px">대여기간은 30일이에요. 30일을 넘겨 반납하면 연체로 기록되고, 더 읽고 싶으면 반납 후 다시 대출하세요. 도서는 소회의실에 있어요.</p>
+      <ul class="rules">
+        <li><span class="ri"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3 10h18M8 3v4M16 3v4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span>대여기간은 <b>30일</b>이에요.</li>
+        <li class="w"><span class="ri"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 3 2 20h20L12 3z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M12 10v4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="17" r="1.2" fill="currentColor"/></svg></span>30일을 넘겨 반납하면 <b>연체</b>로 기록돼요.</li>
+        <li><span class="ri"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M4 12a8 8 0 0 1 14-5.3M20 12a8 8 0 0 1-14 5.3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M18 3v4h-4M6 21v-4h4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>더 읽고 싶으면 <b>반납 후 다시 대출</b>하세요.</li>
+        <li><span class="ri"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z" fill="currentColor"/></svg></span>도서는 <b>소회의실</b>에 있어요.</li>
+      </ul>
       <input id="q" type="search" placeholder="도서번호, 제목, 저자, 출판사로 검색">
       <div class="row" style="margin-top:8px"><select id="bs" style="width:auto" aria-label="정렬 기준"><option value="no">도서번호순</option><option value="title">제목순</option><option value="author">저자순</option><option value="pub">출판사순</option></select><button type="button" class="ghost" id="bd" aria-label="정렬 방향"></button><span class="muted" id="qcount"></span></div>
       <div class="bhead" aria-hidden="true"><span class="no">도서번호</span><span class="bt">도서명 · 저자</span><span class="kyo">설명</span><span class="st">현황</span></div>
