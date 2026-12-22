@@ -95,7 +95,12 @@ nav.main a[aria-current=page]{background:var(--bg)}
 .brow .bt{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .brow .bt b{font-size:15px}.brow .bt span{color:var(--soft);font-size:14px;margin-inline-start:8px}
 .brow .badge,.brow button{flex:none}
-.brow .kyo{flex:none;font-size:13px;font-weight:700;white-space:nowrap}
+.brow .kyo,.bhead .kyo{flex:none;width:84px;text-align:center;font-size:13px;font-weight:700;white-space:nowrap}
+.brow .st,.bhead .st{flex:none;width:118px;display:flex;justify-content:center}
+.bhead{display:flex;align-items:center;gap:10px;padding:8px 8px 6px 2px;margin-top:6px;border-bottom:2px solid var(--ink);font-size:13px;font-weight:700;color:var(--soft)}
+.bhead .bt{flex:1}.bhead .no{color:var(--soft);font-size:13px}.bhead .st{justify-content:center}
+#booklist{margin-top:0;border-top:0;scrollbar-gutter:stable}.bhead{overflow:hidden;scrollbar-gutter:stable}
+.brow .no,.bhead .no{width:60px;min-width:0}
 @media(min-width:900px){.borrowgrid{grid-template-columns:minmax(0,3fr) minmax(0,2fr)}}
 @media(max-width:520px){.brow .kyo{font-size:12px}}
 .no{flex:none;min-width:3.2em;color:var(--br);font-weight:700;font-size:14px;font-variant-numeric:tabular-nums}
@@ -107,6 +112,7 @@ nav.main a[aria-current=page]{background:var(--bg)}
       <p class="muted" style="margin:0 0 12px">대여기간은 30일이에요. 30일을 넘겨 반납하면 연체로 기록되고, 더 읽고 싶으면 반납 후 다시 대출하세요. 도서는 소회의실에 있어요.</p>
       <input id="q" type="search" placeholder="도서번호, 제목, 저자, 출판사로 검색">
       <div class="row" style="margin-top:8px"><select id="bs" style="width:auto" aria-label="정렬 기준"><option value="no">도서번호순</option><option value="title">제목순</option><option value="author">저자순</option><option value="pub">출판사순</option></select><button type="button" class="ghost" id="bd" aria-label="정렬 방향"></button><span class="muted" id="qcount"></span></div>
+      <div class="bhead" aria-hidden="true"><span class="no">도서번호</span><span class="bt">도서명 · 저자</span><span class="kyo">설명</span><span class="st">현황</span></div>
       <div id="booklist"></div>
     </div>
     <div>
@@ -442,7 +448,7 @@ function renderBorrow(){
   const list=sortBooks(S.books.filter(b=>String(b.no)===q||match(q,b.title,b.author,b.pub)),SORT,'#bs','#bd');
   $('#qcount').textContent=q?`${list.length}권 찾음`:`보유 도서 ${S.books.length}권`;
   $('#booklist').innerHTML=list.length?list.slice(0,300).map(b=>{const l=loanOf(b.id);const mine=l&&isMe(l);
-    return `<div class="brow" title="${esc(['No.'+(b.no||''),b.title,b.author,b.pub].filter(Boolean).join(' · '))}"><span class="no">${esc(b.no||'—')}</span><div class="bt"><b>${esc(b.title)}</b><span>${esc(b.author)}</span></div><a class="kyo" href="${esc(bookLink(b))}" target="_blank" rel="noopener" title="교보문고에서 「${esc(b.title)}」 보기">교보문고 ↗</a>${l?`<span class="badge ${mine?'b-mine':'b-lent'}">${mine?'내가 대출 중':'대출 중 ~'+esc(md(l.due))}</span>`:`<button class="sm" data-borrow="${esc(b.id)}">대출</button>`}</div>`}).join('')
+    return `<div class="brow" title="${esc(['No.'+(b.no||''),b.title,b.author,b.pub].filter(Boolean).join(' · '))}"><span class="no">${esc(b.no||'—')}</span><div class="bt"><b>${esc(b.title)}</b><span>${esc(b.author)}</span></div><a class="kyo" href="${esc(bookLink(b))}" target="_blank" rel="noopener" title="교보문고에서 「${esc(b.title)}」 보기">교보문고 ↗</a><span class="st">${l?`<span class="badge ${mine?'b-mine':'b-lent'}">${mine?'내가 대출 중':'대출 중 ~'+esc(md(l.due))}</span>`:`<button class="sm" data-borrow="${esc(b.id)}">대출</button>`}</span></div>`}).join('')
     :`<p class="empty">${S.books.length?'회사에 없는 책이에요. 도서 신청 탭에서 신청할 수 있어요.':'아직 등록된 장서가 없어요.'}</p>`;
   const mine=active().filter(isMe).sort((a,b)=>a.due.localeCompare(b.due));
   const dd=s=>{const [y,m,d]=s.split('-').map(Number);return Math.round((new Date(y,m-1,d)-new Date(today().replace(/-/g,'/')))/864e5)};
