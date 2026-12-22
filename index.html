@@ -478,7 +478,7 @@ function renderRequest(){
   renderFound();renderDup();
   periodOptions($('#pq'));const k=$('#pq').value,rows=periodReqs(k);
   const live=rows.filter(r=>!DEAD(r.status));
-  $('#plist-sum').textContent=`${periodLabel(k)} 신청 ${live.length}건 · ${live.reduce((s,r)=>s+(+r.qty||1),0)}권 · ${S.synced?hm(S.synced)+' 기준':''} · 30초마다 자동으로 새로 불러와요`;
+  $('#plist-sum').textContent=`${periodLabel(k)} 신청 ${live.length}건 · ${live.reduce((s,r)=>s+(+r.qty||1),0)}권 · ${S.synced?hm(S.synced)+' 기준':''} · 15초마다 자동으로 새로 불러와요`;
   $('#plist').innerHTML=rows.length?rows.map((r,i)=>`<tr class="${isMe(r)?'mine':''}"><td class="num">${i+1}</td><td><b>${esc(r.title)}</b>${isMe(r)?' <span class="badge">내 신청</span>':''}<div><a href="${esc(linkOf(r))}" target="_blank" rel="noopener">교보문고 ↗</a></div></td><td class="num">${esc(+r.qty||1)}권</td><td>${esc(r.author)}</td><td>${esc(r.pub)}</td><td>${r.status==='신청취소'?'<span class="badge b-gray">신청취소</span>':'<span class="badge">신청완료</span>'}${isMe(r)&&r.status==='신청'?` <button class="sm ghost" data-cancel="${esc(r.id)}">취소</button>`:''}</td><td>${buyBadge(r.status)}</td></tr>`).join(''):'<tr><td colspan="7" class="empty">이 기간 신청이 아직 없어요.</td></tr>';
 }
 function renderFound(){const q=$('#fq').value.trim();
@@ -729,11 +729,12 @@ function renderAll(){const v=view();if(v==='admin')renderAdmin();else if(v==='re
 
 /* ---- 데이터 ---- */
 
+if(location.hash!=='#borrow'){try{history.replaceState(null,'',location.pathname+location.search+'#borrow')}catch{location.hash='#borrow'}}
 route();(async()=>{if(me.name&&me.birth&&!me.code)await setMe(me.name,me.birth);showWho()})();
 const timer=setTimeout(()=>{$('#status').textContent='데이터 연결이 늦어지고 있어요. 잠시만 기다려 주세요.'},10000);
 (async()=>{
   try{await reload();clearTimeout(timer)}catch(e){console.error(e);clearTimeout(timer);$('#status').hidden=false;$('#status').textContent='데이터를 불러오지 못했어요. 인터넷 연결을 확인하고 새로고침해 주세요.'}
-  setInterval(()=>{if(!document.hidden&&!document.querySelector('input:focus,textarea:focus'))reload().catch(()=>{})},30000);
+  setInterval(()=>{if(!document.hidden&&!document.querySelector('input:focus,textarea:focus'))reload().catch(()=>{})},15000);
   addEventListener('visibilitychange',()=>{if(!document.hidden)reload().catch(()=>{})});
 })();
 }
