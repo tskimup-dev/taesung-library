@@ -199,6 +199,7 @@ nav.sub button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-c
 .stx{min-height:28px;width:28px;padding:0;border-radius:6px;background:transparent;color:var(--soft);border:1px solid transparent;font-size:13px}.stx:hover{border-color:var(--mag);color:var(--mag)}
 @media(max-width:760px){.stsplit{grid-template-columns:1fr}.stsplit .panel{position:static}}
 .lim th,.lim td{text-align:center}.lim td:first-child,.lim th:first-child{text-align:start}
+.lim tr.tot td{font-weight:800;border-top:2px solid var(--ink);background:var(--sea)}
 .lim tr.grp th{font-size:14px;color:var(--ink);font-weight:800;border-bottom:1px solid var(--line);padding-bottom:6px}
 .lim tr.grp th:nth-child(2){background:var(--sea);border-radius:8px 8px 0 0}.lim tr.grp th:nth-child(3){background:light-dark(#eef0e4,#1a3440);border-radius:8px 8px 0 0}
 .lim td.g1{background:light-dark(#eef7fa,#12303c)}
@@ -281,7 +282,7 @@ nav.sub button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-c
       <div class="muted paras"><p><b>신청금액</b>은 아직 구매확정 전인 신청의 정가 합계예요(참고용).</p><p><b>구매확정</b>은 구매확정, 주문완료, 입고완료된 도서의 정가 합계예요.</p><p>한도는 구매확정 금액으로 계산해요.</p></div>
       <div class="scroll"><table class="stack lim"><thead>
         <tr class="grp"><th>신청자</th><th colspan="3">정가 기준 합계</th><th colspan="2">합계</th></tr>
-        <tr><th>성명</th><th>신청금액</th><th>구매확정</th><th>남은 한도</th><th>실구입가</th><th>권수</th></tr></thead><tbody id="lim-rows"></tbody></table></div>
+        <tr><th>성명</th><th>신청금액</th><th>구매확정</th><th>남은 한도</th><th>실구입가</th><th>권수</th></tr></thead><tbody id="lim-rows"></tbody><tfoot id="lim-foot"></tfoot></table></div>
     </section>
 
     <section data-p="staff" hidden>
@@ -579,7 +580,7 @@ $('#rep-go').addEventListener('click',async e=>{const btn=e.currentTarget,rg=$('
     X.utils.book_append_sheet(wb,sheet([['도서번호','도서명','대출자','대출일','반납 예정일','상태','남은 일 / 연체 일'],...out.slice().sort((a,b)=>a.due.localeCompare(b.due)).map(l=>{const d=dd(l.due);return [noOf(l),l.bookTitle,l.name,ld(l.loanAt),l.due,d<0?'연체':'대출 중',d<0?`${-d}일 연체`:`${d}일 남음`]})],[9,40,10,12,12,9,16]),'대출 중·연체');
     X.utils.book_append_sheet(wb,sheet([['신청일','신청기간','도서명','저자','출판사','권수','정가(1권)','정가 합계','실제 구입가','신청자','상태'],...rq.map(r=>[ld(r.at),r.period?periodLabel(r.period):'',r.title,r.author||'',r.pub||'',+r.qty||1,+r.price||0,amt(r),r.paid??'',r.name,LBL[r.status]||r.status])],[12,14,36,16,14,6,11,11,11,10,10]),'도서 신청');
     const ppl={};for(const r of S.reqs)if(yearOf(r.at)===y)ppl[r.code]=r.name;
-    X.utils.book_append_sheet(wb,sheet([[`${y}년 1인 신청 한도 (연 ${fmt(c.limit)}원, 정가 기준)`],['신청자','정가 기준 합계','','','합계',''],['성명','신청금액','구매확정','남은 한도','실구입가','권수'],...Object.entries(ppl).map(([code,name])=>{const u=usage(code,y);return [name,u.wait,u.ok,Math.max(0,c.limit-u.ok),u.paid,u.n]}).sort((a,b)=>b[1]-a[1])],[12,14,14,14,14,8]),'1인 한도');wb.Sheets['1인 한도']['!merges']=[{s:{r:0,c:0},e:{r:0,c:5}},{s:{r:1,c:1},e:{r:1,c:3}},{s:{r:1,c:4},e:{r:1,c:5}}];
+    X.utils.book_append_sheet(wb,sheet([[`${y}년 1인 신청 한도 (연 ${fmt(c.limit)}원, 정가 기준)`],['신청자','정가 기준 합계','','','합계',''],['성명','신청금액','구매확정','남은 한도','실구입가','권수'],...Object.entries(ppl).map(([code,name])=>{const u=usage(code,y);return [name,u.wait,u.ok,Math.max(0,c.limit-u.ok),u.paid,u.n]}).sort((a,b)=>b[1]-a[1]),...(()=>{const L=Object.entries(ppl).map(([code])=>usage(code,y));return L.length?[['합계',L.reduce((a,u)=>a+u.wait,0),L.reduce((a,u)=>a+u.ok,0),'',L.reduce((a,u)=>a+u.paid,0),L.reduce((a,u)=>a+u.n,0)]]:[]})()],[12,14,14,14,14,8]),'1인 한도');wb.Sheets['1인 한도']['!merges']=[{s:{r:0,c:0},e:{r:0,c:5}},{s:{r:1,c:1},e:{r:1,c:3}},{s:{r:1,c:4},e:{r:1,c:5}}];
     X.utils.book_append_sheet(wb,sheet([['도서번호','도서명','저자','출판사','비고','상태','대출자','반납 예정일'],...S.books.slice().sort((a,b)=>(+a.no||0)-(+b.no||0)).map(b=>{const l=loanOf(b.id);return [+b.no||'',b.title,b.author||'',b.pub||'',b.note||'',l?(isLate(l)?'연체':'대출 중'):'비치',l?l.name:'',l?l.due:'']})],[9,44,18,16,12,8,10,12]),'장서 목록');
     X.utils.book_append_sheet(wb,sheet([['일시','구분','초기화한 사람','이메일','삭제한 대출','삭제한 신청'],...S.resets.slice().sort((a,b)=>a.at-b.at).map(x=>[`${ld(x.at)} ${hm(x.at)}`,x.kind||'기록 전체 삭제',x.name||'',x.email||x.birthMasked||'',x.kind==='PIN 초기화'?'':x.loans,x.kind==='PIN 초기화'?'':x.reqs])],[18,14,14,26,10,10]),'초기화 기록');
     for(const n of wb.SheetNames){const ws=wb.Sheets[n];for(const k in ws){const cell=ws[k];if(k[0]!=='!'&&cell.t==='n')cell.z='#,##0'}}
@@ -597,7 +598,7 @@ document.addEventListener('click',e=>{const k=e.target.closest?.('[data-xl]')?.d
   if(k==='loans')xlSave(`태성도서관_대출기록_${t}.xlsx`,'대출 기록',[['도서번호','도서명','대출자','대출일','반납 예정일','상태','반납일','반납 처리'],...(VW.loans||[]).map(l=>[noOf(l),l.bookTitle,l.name,ld(l.loanAt),l.due,l.returnAt?(isLate(l)?'연체 반납':'반납'):isLate(l)?`연체 ${-dd(l.due)}일`:'대출 중',l.returnAt?ld(l.returnAt):'',l.returnAt?(l.returnByName?l.returnByName+' (관리자)':l.returnBy||'본인'):''])],[9,40,10,12,12,12,12,16]);
   if(k==='books')xlSave(`태성도서관_장서목록_${t}.xlsx`,'장서 목록',[['도서번호','도서명','저자','출판사','비고','상태','대출자','반납 예정일'],...(VW.books||[]).map(b=>{const l=loanOf(b.id);return [+b.no||'',b.title,b.author||'',b.pub||'',b.note||'',l?(isLate(l)?'연체':'대출 중'):'비치',l?l.name:'',l?l.due:'']})],[9,44,18,16,12,8,10,12]);
   if(k==='reqs')xlSave(`태성도서관_도서신청_${(VW.reqLabel||'').replace(/\s/g,'')}_${t}.xlsx`,'도서 신청',[['순서','신청일','신청기간','도서명','저자','출판사','신청자','권수','정가(원)','정가 합계','실제 구입가','상태','올해 구매확정 누계(이 건까지)','교보문고 링크','처리 이력'],...(VW.reqs||[]).map((r,i)=>{const cm=cumOf(r);return [i+1,ld(r.at),r.period?periodLabel(r.period):'',r.title,r.author||'',r.pub||'',r.name,+r.qty||1,+r.price||0,amt(r),r.paid??'',LBL[r.status]||r.status,APPROVED.includes(r.status)?num(cm.label):'',linkOf(r),String(r.history||'')]})],[6,12,14,36,16,14,10,6,11,11,11,10,18,40,60]);
-  if(k==='limit')xlSave(`태성도서관_1인한도_${VW.limitYear}.xlsx`,'1인 한도',[[`${VW.limitYear}년 1인 신청 한도 (연 ${fmt(cfg().limit)}원, 정가 기준)`],['신청자','정가 기준 합계','','','합계',''],['성명','신청금액','구매확정','남은 한도','실구입가','권수'],...(VW.limit||[]).map(p=>[p.name,p.wait,p.ok,Math.max(0,cfg().limit-p.ok),p.paid,p.n])],[12,14,14,14,14,8],[{s:{r:1,c:1},e:{r:1,c:3}},{s:{r:1,c:4},e:{r:1,c:5}},{s:{r:0,c:0},e:{r:0,c:5}}]);
+  if(k==='limit')xlSave(`태성도서관_1인한도_${VW.limitYear}.xlsx`,'1인 한도',[[`${VW.limitYear}년 1인 신청 한도 (연 ${fmt(cfg().limit)}원, 정가 기준)`],['신청자','정가 기준 합계','','','합계',''],['성명','신청금액','구매확정','남은 한도','실구입가','권수'],...(VW.limit||[]).map(p=>[p.name,p.wait,p.ok,Math.max(0,cfg().limit-p.ok),p.paid,p.n]),...((VW.limit||[]).length?[['합계',...['wait','ok'].map(k=>VW.limit.reduce((a,p)=>a+p[k],0)),'',VW.limit.reduce((a,p)=>a+p.paid,0),VW.limit.reduce((a,p)=>a+p.n,0)]]:[])],[12,14,14,14,14,8],[{s:{r:1,c:1},e:{r:1,c:3}},{s:{r:1,c:4},e:{r:1,c:5}},{s:{r:0,c:0},e:{r:0,c:5}}]);
   if(k==='staff')xlSave(`태성도서관_로그인명단_${t}.xlsx`,'로그인 명단',[['이름','이메일','등록일'],...(STAFF||[]).slice().sort((a,b)=>a.name.localeCompare(b.name,'ko')).map(s=>[s.name,s.email,s.at?ld(s.at):''])],[12,28,12]);
   if(k==='resets')xlSave(`태성도서관_초기화기록_${t}.xlsx`,'초기화 기록',[['일시','구분','초기화한 사람','이메일','삭제한 대출','삭제한 신청'],...S.resets.slice().sort((a,b)=>a.at-b.at).map(x=>[`${ld(x.at)} ${hm(x.at)}`,x.kind||'기록 전체 삭제',x.name||'',x.email||x.birthMasked||'',x.kind==='PIN 초기화'?'':x.loans,x.kind==='PIN 초기화'?'':x.reqs])],[18,14,14,26,10,10]);});
 let STAFF=null;
@@ -704,9 +705,11 @@ function renderLimit(){const ys=[...new Set([new Date().getFullYear(),...S.reqs.
   sel.innerHTML=ys.map(y=>`<option value="${y}">${y}년</option>`).join('');sel.value=cur;const c=cfg();
   $('#lim-h').textContent=`${cur}년 1인 신청 한도 현황 (연 ${won(c.limit)}, 정가 기준)`;
   const ppl={};for(const r of S.reqs)if(yearOf(r.at)===cur)ppl[r.code]=r.name;
-  const rows=Object.entries(ppl).map(([code,name])=>({name,...usage(code,cur)})).sort((a,b)=>b.ok-a.ok);VW.limit=rows;VW.limitYear=cur;
+  const rows=Object.entries(ppl).map(([code,name])=>({name,...usage(code,cur)})).sort((a,b)=>b.ok-a.ok);VW.limit=rows;VW.limitYear=cur;limFoot(rows);
   $('#lim-rows').innerHTML=rows.length?rows.map(p=>`<tr><td data-l="성명">${esc(p.name)}</td><td class="num g1" data-l="신청금액">${won(p.wait)}</td><td class="num g1" data-l="구매확정"><b>${won(p.ok)}</b></td><td class="num g1" data-l="남은 한도">${p.ok>c.limit?'<span class="badge b-late">초과</span> ':''}${won(Math.max(0,c.limit-p.ok))}</td><td class="num" data-l="실구입가">${won(p.paid)}</td><td class="num" data-l="권수">${p.n}권</td></tr>`).join(''):'<tr><td colspan="6" class="empty">이 해에는 신청이 없어요.</td></tr>'}
 $('#ly').addEventListener('change',renderLimit);
+function limFoot(rows){const T=rows.reduce((a,p)=>({wait:a.wait+p.wait,ok:a.ok+p.ok,paid:a.paid+p.paid,n:a.n+p.n}),{wait:0,ok:0,paid:0,n:0});
+   $('#lim-foot').innerHTML=rows.length?`<tr class="tot"><td data-l="성명">합계 (${rows.length}명)</td><td class="num g1" data-l="신청금액">${won(T.wait)}</td><td class="num g1" data-l="구매확정">${won(T.ok)}</td><td class="num g1" data-l="남은 한도">—</td><td class="num" data-l="실구입가">${won(T.paid)}</td><td class="num" data-l="권수">${T.n}권</td></tr>`:''}
 
 function renderReset(){$('#rs-count').textContent=`지금 대출 기록 ${S.loans.length}건 · 신청 내역 ${S.reqs.length}건`;
   const L=S.resets.slice().sort((a,b)=>b.at-a.at);
