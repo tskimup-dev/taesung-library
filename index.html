@@ -95,10 +95,13 @@ nav.main a[aria-current=page]{background:var(--bg)}
 .brow .bt{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .brow .bt b{font-size:15px}.brow .bt span{color:var(--soft);font-size:14px;margin-inline-start:8px}
 .brow .badge,.brow button{flex:none}
+.brow .kyo{flex:none;font-size:13px;font-weight:700;white-space:nowrap}
+@media(min-width:900px){.borrowgrid{grid-template-columns:minmax(0,3fr) minmax(0,2fr)}}
+@media(max-width:520px){.brow .kyo{font-size:12px}}
 .no{flex:none;min-width:3.2em;color:var(--br);font-weight:700;font-size:14px;font-variant-numeric:tabular-nums}
 </style>
 <main id="v-borrow" class="wrap" hidden>
-  <section class="sec grid2">
+  <section class="sec grid2 borrowgrid">
     <div>
       <h2 style="margin-bottom:6px">도서 검색 · 대출</h2>
       <p class="muted" style="margin:0 0 12px">대여기간은 30일이에요. 30일을 넘겨 반납하면 연체로 기록되고, 더 읽고 싶으면 반납 후 다시 대출하세요. 도서는 소회의실에 있어요.</p>
@@ -395,6 +398,7 @@ const fail=e=>{console.error(e);toast(e&&e.user?e.message:'서버에 연결하�
 const cfg=()=>({max:+S.cfg.maxLoans||5,limit:S.cfg.annualLimit!=null?+S.cfg.annualLimit:100000,open:S.cfg.reqOpen||'auto'});
 const active=()=>S.loans.filter(l=>!l.returnAt);
 const isLate=l=>l.returnAt?ld(l.returnAt)>l.due:l.due<today();
+const bookLink=b=>{const r=S.reqs.find(x=>x.bookId===b.id||(x.bookIds||[]).includes(b.id));return (r&&safeUrl(r.link))||kyoSearch([b.title,b.author].filter(Boolean).join(' '))};
 const noOf=l=>S.books.find(b=>b.id===l.bookId)?.no??l.bookNo??'';
 const loanOf=id=>S.loans.find(l=>l.bookId===id&&!l.returnAt);
 const match=(q,...f)=>!q||norm(f.join(' ')).includes(norm(q));
@@ -438,7 +442,7 @@ function renderBorrow(){
   const list=sortBooks(S.books.filter(b=>String(b.no)===q||match(q,b.title,b.author,b.pub)),SORT,'#bs','#bd');
   $('#qcount').textContent=q?`${list.length}권 찾음`:`보유 도서 ${S.books.length}권`;
   $('#booklist').innerHTML=list.length?list.slice(0,300).map(b=>{const l=loanOf(b.id);const mine=l&&isMe(l);
-    return `<div class="brow" title="${esc(['No.'+(b.no||''),b.title,b.author,b.pub].filter(Boolean).join(' · '))}"><span class="no">${esc(b.no||'—')}</span><div class="bt"><b>${esc(b.title)}</b><span>${esc(b.author)}</span></div>${l?`<span class="badge ${mine?'b-ok':'b-out'}">${mine?'내가 대출 중':'대출 중 ~'+esc(md(l.due))}</span>`:`<button class="sm" data-borrow="${esc(b.id)}">대출</button>`}</div>`}).join('')
+    return `<div class="brow" title="${esc(['No.'+(b.no||''),b.title,b.author,b.pub].filter(Boolean).join(' · '))}"><span class="no">${esc(b.no||'—')}</span><div class="bt"><b>${esc(b.title)}</b><span>${esc(b.author)}</span></div><a class="kyo" href="${esc(bookLink(b))}" target="_blank" rel="noopener" title="교보문고에서 「${esc(b.title)}」 보기">교보문고 ↗</a>${l?`<span class="badge ${mine?'b-ok':'b-out'}">${mine?'내가 대출 중':'대출 중 ~'+esc(md(l.due))}</span>`:`<button class="sm" data-borrow="${esc(b.id)}">대출</button>`}</div>`}).join('')
     :`<p class="empty">${S.books.length?'회사에 없는 책이에요. 도서 신청 탭에서 신청할 수 있어요.':'아직 등록된 장서가 없어요.'}</p>`;
   const mine=active().filter(isMe).sort((a,b)=>a.due.localeCompare(b.due));
   const dd=s=>{const [y,m,d]=s.split('-').map(Number);return Math.round((new Date(y,m-1,d)-new Date(today().replace(/-/g,'/')))/864e5)};
