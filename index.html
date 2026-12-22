@@ -476,7 +476,7 @@ function renderRequest(){
   $('#u-txt').textContent=me.code?`구매확정 ${won(u.ok)} · 신청 중 도서가격 ${won(u.wait)} / 연간 ${won(c.limit)}`:'로그인하면 내 한도가 보여요.';
   $('#r-submit').disabled=!ps.open;$('#r-hint').textContent=ps.open?'':'신청기간에만 신청할 수 있어요.';
   renderFound();renderDup();
-  periodOptions($('#pq'));const k=$('#pq').value,rows=periodReqs(k);
+  periodOptions($('#pq'));const k=$('#pq').value,rows=periodReqs(k).filter(r=>r.status!=='신청취소');
   const live=rows.filter(r=>!DEAD(r.status));
   $('#plist-sum').textContent=`${periodLabel(k)} 신청 ${live.length}건 · ${live.reduce((s,r)=>s+(+r.qty||1),0)}권 · ${S.synced?hm(S.synced)+' 기준':''} · 15초마다 자동으로 새로 불러와요`;
   $('#plist').innerHTML=rows.length?rows.map((r,i)=>`<tr class="${isMe(r)?'mine':''}"><td class="num">${i+1}</td><td><b>${esc(r.title)}</b>${isMe(r)?' <span class="badge">내 신청</span>':''}<div><a href="${esc(linkOf(r))}" target="_blank" rel="noopener">교보문고 ↗</a></div></td><td class="num">${esc(+r.qty||1)}권</td><td>${esc(r.author)}</td><td>${esc(r.pub)}</td><td>${r.status==='신청취소'?'<span class="badge b-gray">신청취소</span>':'<span class="badge">신청완료</span>'}${isMe(r)&&r.status==='신청'?` <button class="sm ghost" data-cancel="${esc(r.id)}">취소</button>`:''}</td><td>${buyBadge(r.status)}</td></tr>`).join(''):'<tr><td colspan="7" class="empty">이 기간 신청이 아직 없어요.</td></tr>';
