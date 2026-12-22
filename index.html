@@ -126,6 +126,13 @@ nav.main a[aria-current=page]{background:var(--bg)}
 .warn{padding:10px 12px;border-radius:8px;background:var(--hi);border:1.5px solid var(--br);font-size:14px;margin-top:8px}
 .shared{border:2px solid var(--br);border-radius:16px;padding:0 18px 14px;background:var(--card);box-shadow:0 0 0 5px light-dark(#e3f1e4,#16302a);align-self:start}
 .shared-band{display:flex;align-items:center;gap:8px;margin:0 -18px 14px;padding:9px 18px;border-radius:13px 13px 0 0;background:var(--br);color:#fff;font-weight:800;font-size:15px}
+.plist{border-top:1px solid var(--line)}
+.pi{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:4px 10px;align-items:center;padding:10px 4px;border-bottom:1px solid var(--line)}
+.pi.mine{background:var(--hi);border-radius:8px}
+.pn{font-weight:800;color:var(--br);text-align:center;font-variant-numeric:tabular-nums}
+.pt{font-weight:700;line-height:1.35}.pm .muted{font-size:13px;margin-top:2px}
+.ps{display:flex;flex-direction:column;align-items:flex-end;gap:4px}
+@media(max-width:520px){.pi{grid-template-columns:24px minmax(0,1fr)}.ps{grid-column:2;flex-direction:row;flex-wrap:wrap;justify-content:flex-start}}
 .shared th{white-space:nowrap}.shared td:nth-child(n+3){white-space:nowrap}
 .shared-note{margin:0 0 10px;padding:10px 12px;border-radius:10px;background:var(--sea);font-size:14px;line-height:1.75}
 .mine-chip{background:var(--hi);border:1px solid var(--br);border-radius:6px;padding:0 6px;font-weight:700}
@@ -165,7 +172,7 @@ nav.main a[aria-current=page]{background:var(--bg)}
       <div class="row" style="justify-content:space-between;margin-bottom:6px"><h2>신청 목록</h2><div class="row"><select id="pq" style="width:auto"></select><button type="button" class="ghost" id="refresh" aria-label="신청 목록 새로고침">↻ 새로고침</button></div></div>
       <p class="shared-note">이번 신청기간에 들어온 신청을 모든 직원이 같이 봐요.<br>신청자 이름은 보이지 않고, 내가 신청한 도서만 <span class="mine-chip">노란색</span>으로 표시돼요.<br>신청하기 전에 이미 신청이 완료된 책인지 확인해주세요.</p>
       <p class="muted" id="plist-sum" style="margin-top:0"></p>
-      <div class="scroll"><table class="stack"><thead><tr><th>순서</th><th>도서명</th><th>권수</th><th>저자</th><th>출판사</th><th>신청 상태</th><th>구매 여부</th></tr></thead><tbody id="plist"></tbody></table></div>
+      <div id="plist" class="plist"></div>
     </div>
   </section>
 </main>
@@ -480,7 +487,10 @@ function renderRequest(){
   periodOptions($('#pq'));const k=$('#pq').value,rows=periodReqs(k).filter(r=>r.status!=='신청취소');
   const live=rows.filter(r=>!DEAD(r.status));
   $('#plist-sum').textContent=`${periodLabel(k)} 신청 ${live.length}건 · ${live.reduce((s,r)=>s+(+r.qty||1),0)}권 · ${S.synced?hm(S.synced)+' 기준':''} · 15초마다 자동으로 새로 불러와요`;
-  $('#plist').innerHTML=rows.length?rows.map((r,i)=>`<tr class="${isMe(r)?'mine':''}"><td class="num">${i+1}</td><td><b>${esc(r.title)}</b>${isMe(r)?' <span class="badge">내 신청</span>':''}<div><a href="${esc(linkOf(r))}" target="_blank" rel="noopener">교보문고 ↗</a></div></td><td class="num">${esc(+r.qty||1)}권</td><td>${esc(r.author)}</td><td>${esc(r.pub)}</td><td>${r.status==='신청취소'?'<span class="badge b-gray">신청취소</span>':'<span class="badge">신청완료</span>'}${isMe(r)&&r.status==='신청'?` <button class="sm ghost" data-cancel="${esc(r.id)}">취소</button>`:''}</td><td>${buyBadge(r.status)}</td></tr>`).join(''):'<tr><td colspan="7" class="empty">이 기간 신청이 아직 없어요.</td></tr>';
+  $('#plist').innerHTML=rows.length?rows.map((r,i)=>`<div class="pi${isMe(r)?' mine':''}"><span class="pn">${i+1}</span>
+    <div class="pm"><div class="pt">${esc(r.title)}${isMe(r)?' <span class="badge">내 신청</span>':''}</div>
+      <div class="muted">${esc([r.author,r.pub].filter(Boolean).join(' · '))} · ${esc(+r.qty||1)}권 · <a href="${esc(linkOf(r))}" target="_blank" rel="noopener">교보문고 ↗</a></div></div>
+    <div class="ps"><span class="badge">신청완료</span>${buyBadge(r.status)}${isMe(r)&&r.status==='신청'?`<button class="sm ghost" data-cancel="${esc(r.id)}">취소</button>`:''}</div></div>`).join(''):'<p class="empty">이 기간 신청이 아직 없어요.</p>';
 }
 function renderFound(){const q=$('#fq').value.trim();
   if(norm(q).length<2){$('#found').innerHTML='<p class="muted">회사에 이미 있는 책인지, 이번 기간에 누가 먼저 신청했는지 함께 보여줘요.</p>';return}
