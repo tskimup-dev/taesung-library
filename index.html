@@ -520,8 +520,10 @@ function renderGate(){const nopin=S.cfg.hasPin===false;
   $('#gate-p').textContent=nopin?'관리자 PIN이 아직 없어요. 구글 Apps Script 편집기에서 setup 을 실행하세요.':'관리자 PIN을 입력하세요.'}
 $('#gateform').addEventListener('submit',async e=>{e.preventDefault();const p=$('#pin').value.trim();$('#gate-err').textContent='';
   if(p.length<4)return $('#gate-err').textContent='PIN은 4자리 이상이어야 해요.';
+  const gb=e.target.querySelector('button');if(gb.disabled)return;gb.disabled=true;gb.textContent='확인 중…';
   const old=PIN;PIN=p;try{await api('adminLogin',{},true);S.admin=true;try{sessionStorage.setItem('ts-pin',p)}catch{};$('#pin').value='';renderAll()}
-  catch(err){PIN=old;$('#gate-err').textContent=err.user?err.message:'서버에 연결하지 못했어요.'}});
+  catch(err){PIN=old;$('#gate-err').textContent=err.user?err.message:'서버에 연결하지 못했어요.'}
+  gb.disabled=false;gb.textContent='들어가기'});
 $('#pinresetform').addEventListener('submit',async e=>{e.preventDefault();const n=$('#pr-name').value.trim(),b=idOf($('#pr-birth').value),p=$('#pr-pin').value.trim();$('#gate-err').textContent='';
   if(!n)return $('#pr-name').focus();if(!b){$('#gate-err').textContent='이메일 아이디를 입력하세요.';return $('#pr-birth').focus()}if(p.length<4){$('#gate-err').textContent='새 PIN은 4자리 이상이어야 해요.';return $('#pr-pin').focus()}
   const btn=e.target.querySelector('button');btn.disabled=true;
