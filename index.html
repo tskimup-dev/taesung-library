@@ -206,7 +206,7 @@ nav.sub button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-c
 .kpi div{padding:16px;border-radius:12px;background:var(--card);border:1.5px solid var(--line)}
 .kpi b{display:block;font-size:44px;line-height:1;font-weight:800}
 .kpi span{font-size:14px;color:var(--soft);font-weight:600}
-.kpi .late b{color:var(--mag)}.kpi .req b{color:light-dark(#c2410c,#fb923c)}.kpi b small{font-size:14px;font-weight:700;color:var(--soft);margin-left:4px}.kpi .in b{color:var(--ok)}.kpi .out b{color:var(--br)}
+.kpi .late b{color:var(--mag)}.kpi .lent b{color:#ffc400;-webkit-text-stroke:.6px #e0a800}.kpi .req b{color:light-dark(#c2410c,#fb923c)}.kpi b small{font-size:14px;font-weight:700;color:var(--soft);margin-left:4px}.kpi .in b{color:var(--ok)}.kpi .out b{color:var(--br)}
 .bar{display:flex;height:16px;border-radius:99px;overflow:hidden;background:var(--sea);margin:8px 0 4px}
 .bar i{display:block;background:var(--br)}.bar i.l{background:var(--mag)}
 .stage-h{margin:2px 0 8px}.srow{display:grid;grid-template-columns:28px repeat(4,minmax(0,1fr)) auto auto;gap:8px;align-items:center;margin-bottom:8px;padding:8px;border:1.5px solid var(--br);border-radius:10px;background:var(--hi)}
@@ -591,7 +591,7 @@ function repOptions(){const sel=$('#rep-range'),cur=sel.value,n=new Date(),ts=[.
 function renderToday(){if(document.activeElement!==$('#rep-range'))repOptions();const ev=todayEvents(),out=active(),late=out.filter(isLate),total=S.books.length;
   const nL=ev.filter(x=>x.k==='대출').length,nR=ev.filter(x=>x.k==='반납').length,d=new Date();
   $('#t-h').textContent=`${d.getMonth()+1}월 ${d.getDate()}일 출납 현황 — 대출 ${nL}건, 반납 ${nR}건`;
-  const kp=[['out','오늘 대출',nL],['in','오늘 반납',nR],['','현재 대출 중',out.length],['late','연체 중',late.length],['','구매확정 대기',S.reqs.filter(r=>r.status==='신청').length]];
+  const kp=[['out','오늘 대출',nL],['in','오늘 반납',nR],['lent','현재 대출 중',out.length],['late','연체 중',late.length],['','구매확정 대기',S.reqs.filter(r=>r.status==='신청').length]];
   {const ps=periodState(),k=ps.open?ps.cur.key:ps.recent.key,pr=S.reqs.filter(r=>r.period===k&&!DEAD(r.status)),wait=S.reqs.filter(r=>['승인','주문완료'].includes(r.status)&&!r.bookId);
    kp.push(['req',`신청 도서 (${periodLabel(k).replace(/^\d+년 /,'')})`,pr.length,`${pr.reduce((s,r)=>s+(+r.qty||1),0)}권`],['','입고 대기',wait.length,`${wait.reduce((s,r)=>s+(+r.qty||1),0)}권`]);}
   $('#kpi').innerHTML=kp.map(([c,l,v,x])=>`<div class="${c}"><b>${v}${x?`<small>건 · ${x}</small>`:''}</b><span>${l}</span></div>`).join('');
