@@ -103,13 +103,13 @@ nav.main a[aria-current=page]{background:var(--bg)}
 .bhead .bt{flex:1}.bhead .no{color:var(--soft);font-size:13px}.bhead .st{justify-content:center}
 #booklist{margin-top:0;border-top:0;scrollbar-gutter:stable}.bhead{overflow:hidden;scrollbar-gutter:stable}
 .brow .no,.bhead .no{width:60px;min-width:0}
-@media(min-width:900px){.borrowgrid{grid-template-columns:minmax(0,3fr) minmax(0,2fr)}}
+@media(min-width:900px){.borrowgrid{grid-template-columns:minmax(0,2fr) minmax(0,3fr)}}
 @media(max-width:520px){.brow .kyo{font-size:12px}}
 .no{flex:none;min-width:3.2em;color:var(--br);font-weight:700;font-size:14px;font-variant-numeric:tabular-nums}
 </style>
 <main id="v-borrow" class="wrap" hidden>
   <section class="sec grid2 borrowgrid">
-    <div>
+    <div class="bleft">
       <h2 style="margin-bottom:6px">도서 검색 · 대출</h2>
       <ul class="rules">
         <li><span class="ri"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3 10h18M8 3v4M16 3v4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span><span>대여기간은 <b>30일</b>이에요.</span></li>
@@ -117,14 +117,14 @@ nav.main a[aria-current=page]{background:var(--bg)}
         <li><span class="ri"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M4 12a8 8 0 0 1 14-5.3M20 12a8 8 0 0 1-14 5.3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M18 3v4h-4M6 21v-4h4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span>더 읽고 싶으면 <b>반납 후 다시 대출</b>하세요.</span></li>
         <li><span class="ri"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z" fill="currentColor"/></svg></span><span>도서는 <b>소회의실</b>에 있어요.</span></li>
       </ul>
+      <h2 style="margin:22px 0 12px">내 대출 현황</h2>
+      <div class="panel" id="myloans"></div>
+    </div>
+    <div class="bright">
       <input id="q" type="search" placeholder="도서번호, 제목, 저자, 출판사로 검색">
       <div class="row" style="margin-top:8px"><select id="bs" style="width:auto" aria-label="정렬 기준"><option value="no">도서번호순</option><option value="title">제목순</option><option value="author">저자순</option><option value="pub">출판사순</option></select><button type="button" class="ghost" id="bd" aria-label="정렬 방향"></button><span class="muted" id="qcount"></span></div>
       <div class="bhead" aria-hidden="true"><span class="no">도서번호</span><span class="bt">도서명 · 저자</span><span class="kyo">설명</span><span class="st">현황</span></div>
       <div id="booklist"></div>
-    </div>
-    <div>
-      <h2 style="margin-bottom:12px">내 대출 현황</h2>
-      <div class="panel" id="myloans"></div>
     </div>
   </section>
 </main>
