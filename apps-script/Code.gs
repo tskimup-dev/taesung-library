@@ -12,16 +12,18 @@ const SHEETS = {
   loans:    ['id','bookId','bookNo','bookTitle','name','code','loanAt','due','returnAt','returnBy','returnByName'],
   requests: ['id','title','author','pub','link','price','qty','name','code','at','period','status','paid','bookId','bookIds','at_승인','at_주문완료','at_입고완료','at_반려','at_신청','history'],
   resetlog: ['id','at','kind','name','email','loans','reqs'],
-  staff:    ['id','name','email','at']
+  staff:    ['id','name','email','at'],
+  boards:   ['id','code','name','seed','at']
 };
 const LABELS = {
   books:    ['ID','도서번호','도서명','저자','출판사','비고','ISBN','등록일시'],
   loans:    ['ID','도서ID','도서번호','도서명','대출자','본인코드','대출일시','반납예정일','반납일시','반납구분','반납처리 관리자'],
   requests: ['ID','도서명','저자','출판사','교보문고 링크','정가(1권)','권수','신청자','본인코드','신청일시','신청기간','상태','실제 구입가','장서ID','장서ID 목록','구매확정일시','주문완료일시','입고완료일시','반려일시','검토중 복귀일시','처리 이력'],
   resetlog: ['ID','일시','구분','초기화한 사람','이메일','삭제한 대출','삭제한 신청'],
-  staff:    ['ID','이름','이메일','등록일시']
+  staff:    ['ID','이름','이메일','등록일시'],
+  boards:   ['ID','본인코드','이름','배치값','재조합일시']
 };
-const TAB = { books:'장서', loans:'대출', requests:'신청', resetlog:'초기화기록', staff:'임직원', config:'설정' };
+const TAB = { books:'장서', loans:'대출', requests:'신청', resetlog:'초기화기록', staff:'임직원', boards:'빙고판', config:'설정' };
 const TIME = new Set(['at','loanAt','returnAt','at_승인','at_주문완료','at_입고완료','at_반려','at_신청']);
 const NUM = new Set(['no','bookNo','price','qty','paid','loans','reqs']);
 
@@ -142,6 +144,18 @@ function checkPin(pin) {
 const ADMIN = ['staffList','staffSave','staffDelete','adminLogin','adminReturn','saveBook','deleteBook','undoReceive','reqStatus','reqPrice','reqPaid','registerFromReq','saveCfg','saveBingo','changePin','resetData'];
 const API = {
   load: () => ({}),
+  bingoShuffle(q) {
+    const { name, code } = who(q);
+    let b = {}; try { b = JSON.parse(cfgGet().bingo || '{}'); } catch (e) {}
+    const today = Utilities.formatDate(new Date(), TZ, 'yyyy-MM-dd');
+    if (b.end && today > b.end) throw new Error('이벤트가 끝나서 빙고판을 섞을 수 없어요.');
+    const cur = rows('boards').find(x => x.code === code);
+    if (cur && cur.at && Utilities.formatDate(new Date(cur.at), TZ, 'yyyy-MM-dd') === today) throw new Error('빙고판은 하루에 한 번만 다시 섞을 수 있어요. 내일 다시 해 주세요.');
+    const seed = uid();
+    if (cur) update('boards', cur.id, { name, seed, at: Date.now() });
+    else insert('boards', { id: uid(), code, name, seed, at: Date.now() });
+    return { msg: '빙고판을 새로 섞었어요.' };
+  },
   borrow(q) {
     const { name, code } = who(q);
     const b = rows('books').find(x => x.id === q.bookId); if (!b) throw new Error('없는 도서예요.');
@@ -266,7 +280,7 @@ function fixHeaders() {
 function loadAll() {
   fixHeaders();
   const strip = a => a.map(o => { const c = Object.assign({}, o); delete c._row; return c; });
-  return { books: strip(rows('books')), loans: strip(rows('loans')), requests: strip(rows('requests')), resetlog: strip(rows('resetlog')), cfg: Object.assign(cfgGet(), { hasPin: !!props().getProperty('pinHash'), hasStaff: rows('staff').length > 0 }), now: Date.now() };
+  return { books: strip(rows('books')), loans: strip(rows('loans')), requests: strip(rows('requests')), resetlog: strip(rows('resetlog')), boards: strip(rows('boards')), cfg: Object.assign(cfgGet(), { hasPin: !!props().getProperty('pinHash'), hasStaff: rows('staff').length > 0 }), now: Date.now() };
 }
 const json = o => ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON);
 function doGet() { return json({ ok: true, data: loadAll() }); }
