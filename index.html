@@ -414,7 +414,7 @@ nav.sub button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-c
       <div class="kpi" id="kpi"></div>
       <div class="panel" style="margin-bottom:24px"><h3>장서 상태</h3><div class="bar" id="bar"></div><p class="muted" id="barl"></p></div>
       <h3 style="margin-bottom:8px">오늘 출납 내역</h3>
-      <div class="scroll"><table class="stack"><thead><tr><th>일시</th><th>구분</th><th class="nw">도서번호</th><th>도서</th><th>대출자</th><th>반납 예정</th></tr></thead><tbody id="t-rows"></tbody></table></div>
+      <div class="scroll"><table class="stack"><thead><tr><th class="nw">도서번호</th><th>도서</th><th>구분</th><th>대출자</th><th>일시</th><th>반납 예정</th></tr></thead><tbody id="t-rows"></tbody></table></div>
     </section>
 
     <section data-p="loans" hidden>
@@ -758,7 +758,7 @@ function renderToday(){if(document.activeElement!==$('#rep-range'))repOptions();
   const pct=n=>total?(n/total*100).toFixed(1):0;
   $('#bar').innerHTML=`<i style="width:${pct(out.length-late.length)}%"></i><i class="l" style="width:${pct(late.length)}%"></i>`;
   $('#barl').textContent=`전체 ${total}권 중 비치 ${total-out.length}권 · 대출 ${out.length-late.length}권 · 연체 ${late.length}권`;
-  $('#t-rows').innerHTML=ev.length?ev.map(x=>`<tr><td class="num">${ld(x.at)} ${hm(x.at)}</td><td><span class="badge ${x.k==='대출'?'k-out':x.l.returnAt&&isLate(x.l)?'b-late':'k-in'}">${x.k}${x.k==='반납'&&isLate(x.l)?'(연체)':''}</span></td><td class="no">${esc(noOf(x.l))}</td><td>${esc(x.l.bookTitle)}</td><td>${esc(x.l.name)}${x.k==='반납'&&x.l.returnByName?`<div class="muted">관리자 반납 처리: ${esc(x.l.returnByName)}</div>`:''}</td><td>${x.k==='대출'?esc(x.l.due):'—'}</td></tr>`).join(''):'<tr><td colspan="6" class="empty">오늘은 아직 출납 내역이 없어요.</td></tr>'}
+  $('#t-rows').innerHTML=ev.length?ev.map(x=>`<tr><td class="no">${esc(noOf(x.l))}</td><td>${esc(x.l.bookTitle)}</td><td><span class="badge ${x.k==='대출'?'k-out':x.l.returnAt&&isLate(x.l)?'b-late':'k-in'}">${x.k}${x.k==='반납'&&isLate(x.l)?'(연체)':''}</span></td><td>${esc(x.l.name)}${x.k==='반납'&&x.l.returnByName?`<div class="muted">관리자 반납 처리: ${esc(x.l.returnByName)}</div>`:''}</td><td class="num">${ld(x.at)} ${hm(x.at)}</td><td>${x.k==='대출'?esc(x.l.due):'—'}</td></tr>`).join(''):'<tr><td colspan="6" class="empty">오늘은 아직 출납 내역이 없어요.</td></tr>'}
 let XL=null;const loadXL=()=>XL||(XL=new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';s.onload=()=>ok(window.XLSX);s.onerror=()=>{XL=null;no(new Error('xlsx'))};document.head.appendChild(s)}));
 $('#rep-go').addEventListener('click',async e=>{const btn=e.currentTarget,rg=$('#rep-range').value||'day',now=new Date(),t=today();
   let from,to,rangeLabel,tag;
