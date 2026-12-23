@@ -13,8 +13,8 @@ const SHEETS = {
   requests: ['id','title','author','pub','link','price','qty','name','code','at','period','status','paid','bookId','bookIds','at_승인','at_주문완료','at_입고완료','at_반려','at_신청','history'],
   resetlog: ['id','at','kind','name','email','loans','reqs'],
   staff:    ['id','name','email','at'],
-  boards:   ['id','code','name','seed','at','cat','cells'],
-  submits:  ['id','code','name','at','title','lines','filled','prize','board','paid','paidAt','paidBy']
+  boards:   ['id','code','name','seed','at','cat','cells','ev'],
+  submits:  ['id','code','name','at','title','lines','filled','prize','board','paid','paidAt','paidBy','ev']
 };
 const LABELS = {
   books:    ['ID','도서번호','도서명','저자','출판사','비고','ISBN','등록일시'],
@@ -22,10 +22,22 @@ const LABELS = {
   requests: ['ID','도서명','저자','출판사','교보문고 링크','정가(1권)','권수','신청자','본인코드','신청일시','신청기간','상태','실제 구입가','장서ID','장서ID 목록','구매확정일시','주문완료일시','입고완료일시','반려일시','검토중 복귀일시','처리 이력'],
   resetlog: ['ID','일시','구분','초기화한 사람','이메일','삭제한 대출','삭제한 신청'],
   staff:    ['ID','이름','이메일','등록일시'],
-  boards:   ['ID','본인코드','이름','배치값','재조합일시','분야','칸(도서번호)'],
-  submits:  ['ID','본인코드','이름','제출일시','이벤트','빙고 줄','채운 칸','상품(원)','빙고판','지급','지급일시','지급 처리']
+  boards:   ['ID','본인코드','이름','배치값','재조합일시','분야','칸(도서번호)','이벤트'],
+  submits:  ['ID','본인코드','이름','제출일시','이벤트 이름','빙고 줄','채운 칸','상품(원)','빙고판','지급','지급일시','지급 처리','이벤트']
 };
 const TAB = { books:'장서', loans:'대출', requests:'신청', resetlog:'초기화기록', staff:'임직원', boards:'빙고판', submits:'빙고제출', config:'설정' };
+/* 빙고 이벤트: 반기 단위 (예: 2027H1 = 2027 상반기). 예전 기록(이벤트 칸이 빈 것)은 2027H1로 봐요. */
+const LEG_EV = '2027H1';
+const evOk = id => /^\d{4}H[12]$/.test(String(id || ''));
+function evConf(id) {
+  const y = +String(id).slice(0, 4), h = String(id).slice(-1);
+  const d = { title: y + ' ' + (h === '1' ? '상반기' : '하반기') + ' 독서 빙고', start: y + (h === '1' ? '-01-01' : '-07-01'), end: y + (h === '1' ? '-06-30' : '-12-31') };
+  let m = {}; try { m = JSON.parse(cfgGet().bingoEvents || '{}'); } catch (e) {}
+  if (m[id]) return Object.assign(d, m[id]);
+  if (id === LEG_EV) { try { const b = JSON.parse(cfgGet().bingo || '{}'); if (b.start) return Object.assign(d, b); } catch (e) {} }
+  return d;
+}
+const evOf = r => r.ev || LEG_EV;
 /* 빙고 분야 (도서번호 기준). 새로 등록한 책은 분야 없음 → 무작위 섞기에만 들어가요. */
 const CATS = {"소설": [1, 11, 12, 13, 16, 17, 34, 38, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 52, 53, 56, 61, 63, 64, 66, 68, 73, 74, 76, 77, 80, 81, 83, 84, 85, 86, 92, 95, 96, 97, 98, 100, 101, 105, 109, 111, 112, 116, 117, 118, 122, 125, 126, 127, 128, 129, 130, 132, 133, 134, 135, 136, 137, 138, 139, 140], "에세이": [30, 36, 39, 70, 79, 91, 93, 102, 108], "인문": [10, 18, 23, 24, 25, 29, 31, 51, 58, 59, 62, 110, 131], "역사": [3, 54, 55, 57, 94, 99], "경제": [2, 4, 6, 7, 15, 27, 75, 82, 114, 120], "과학기술": [5, 14, 26, 32, 35, 37, 60, 65, 71, 78, 106, 107, 115, 119], "자기계발": [8, 9, 19, 20, 21, 22, 28, 33, 67, 69, 72, 87, 88, 89, 90, 103, 104, 113, 121, 123, 124]};
 const CAT_OF = (() => { const m = {}; Object.keys(CATS).forEach(k => CATS[k].forEach(n => m[n] = k)); return m; })();
@@ -89,7 +101,7 @@ function remove(name, id) { const o = rows(name).find(x => x.id === id); if (o) 
 function cfgGet() {
   const s = sh('config'), n = s.getLastRow(), o = {};
   if (n >= 2) s.getRange(2, 1, n - 1, 2).getValues().forEach(([k, v]) => { if (k) o[k] = String(v); });
-  return { maxLoans: +o.maxLoans || 5, annualLimit: o.annualLimit !== undefined && o.annualLimit !== '' ? +o.annualLimit : 100000, reqOpen: o.reqOpen || 'auto', bingo: o.bingo || '' };
+  return { maxLoans: +o.maxLoans || 5, annualLimit: o.annualLimit !== undefined && o.annualLimit !== '' ? +o.annualLimit : 100000, reqOpen: o.reqOpen || 'auto', bingo: o.bingo || '', bingoEvents: o.bingoEvents || '' };
 }
 function cfgSet(patch) {
   const s = sh('config'), n = s.getLastRow(), vals = n >= 2 ? s.getRange(2, 1, n - 1, 1).getValues().map(r => r[0]) : [];
@@ -151,15 +163,16 @@ const API = {
   load: () => ({}),
   bingoSubmit(q) {
     const { name, code } = who(q);
-    let b = {}; try { b = JSON.parse(cfgGet().bingo || '{}'); } catch (e) {}
+    if (!evOk(q.ev)) throw new Error('이벤트를 확인하지 못했어요. 새로고침해 주세요.');
+    const ev = q.ev, b = evConf(ev);
     const today = Utilities.formatDate(new Date(), TZ, 'yyyy-MM-dd');
     if (b.end) { const last = Utilities.formatDate(new Date(parseT(b.end) + 7 * 864e5), TZ, 'yyyy-MM-dd'); if (today > last) throw new Error('제출 기간이 지났어요. (종료일로부터 7일까지)'); }
     let board; try { board = JSON.parse(q.board || ''); } catch (e) { throw new Error('빙고판을 읽지 못했어요.'); }
     if (!Array.isArray(board) || board.length !== 25) throw new Error('빙고판을 읽지 못했어요.');
     const rec = { name, at: Date.now(), title: String(q.title || b.title || '').slice(0, 40), lines: Math.max(0, Math.min(12, +q.lines || 0)), filled: Math.max(0, Math.min(25, +q.filled || 0)), prize: Math.max(0, +q.prize || 0), board: JSON.stringify(board).slice(0, 5000) };
-    const cur = rows('submits').find(x => x.code === code);
+    const cur = rows('submits').find(x => x.code === code && evOf(x) === ev);
     if (cur && cur.paid === '지급') throw new Error('이미 상품을 받아서 다시 제출할 수 없어요.');
-    if (cur) update('submits', cur.id, rec); else insert('submits', Object.assign({ id: uid(), code, paid: '' }, rec));
+    if (cur) update('submits', cur.id, Object.assign(rec, { ev })); else insert('submits', Object.assign({ id: uid(), code, paid: '', ev }, rec));
     return { msg: '빙고판을 관리자에게 제출했어요. (' + rec.lines + '빙고)' };
   },
   bingoPaid(q) {
@@ -170,10 +183,11 @@ const API = {
   },
   bingoShuffle(q) {
     const { name, code } = who(q);
-    let b = {}; try { b = JSON.parse(cfgGet().bingo || '{}'); } catch (e) {}
+    if (!evOk(q.ev)) throw new Error('이벤트를 확인하지 못했어요. 새로고침해 주세요.');
+    const ev = q.ev, b = evConf(ev);
     const today = Utilities.formatDate(new Date(), TZ, 'yyyy-MM-dd');
     if (b.end && today > b.end) throw new Error('이벤트가 끝나서 빙고판을 섞을 수 없어요.');
-    const cur = rows('boards').find(x => x.code === code);
+    const cur = rows('boards').find(x => x.code === code && evOf(x) === ev);
     if (cur && cur.at && Utilities.formatDate(new Date(cur.at), TZ, 'yyyy-MM-dd') === today) throw new Error('빙고판은 하루에 한 번만 다시 섞을 수 있어요. 내일 다시 해 주세요.');
     const cat = CATS[q.cat] ? q.cat : '';
     const mix = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); const t = a[i]; a[i] = a[j]; a[j] = t; } return a; };
@@ -181,7 +195,7 @@ const API = {
     const mine = mix(nos.filter(n => cat && CAT_OF[n] === cat)), rest = mix(nos.filter(n => !(cat && CAT_OF[n] === cat)));
     if (nos.length < 25) throw new Error('장서가 25권보다 적어서 빙고판을 만들 수 없어요.');
     const cells = mix(mine.slice(0, 25).concat(rest.slice(0, 25 - Math.min(25, mine.length))));
-    const patch = { name, seed: uid(), at: Date.now(), cat: cat || '무작위', cells: cells.join(',') };
+    const patch = { name, seed: uid(), at: Date.now(), cat: cat || '무작위', cells: cells.join(','), ev };
     if (cur) update('boards', cur.id, patch); else insert('boards', Object.assign({ id: uid(), code }, patch));
     const fill = cat && mine.length < 25 ? ' ' + cat + ' 분야가 ' + mine.length + '권뿐이라 나머지 ' + (25 - mine.length) + '칸은 무작위로 채웠어요.' : '';
     return { msg: (cat ? cat + ' 분야로' : '무작위로') + ' 빙고판을 새로 만들었어요.' + fill };
@@ -283,7 +297,10 @@ const API = {
     if (cells.length !== 25 || new Set(cells.map(x => x[0])).size !== 25 || cells.some(x => !(x[0] > 0))) throw new Error('빙고 칸은 서로 다른 도서번호 25개여야 해요.');
     const d = /^\d{4}-\d{2}-\d{2}$/;
     if (!d.test(b.start) || !d.test(b.end) || b.start > b.end) throw new Error('이벤트 기간을 확인하세요.');
-    cfgSet({ bingo: JSON.stringify({ title: String(b.title || '독서 빙고').slice(0, 40), start: b.start, end: b.end, prize: String(b.prize || '').slice(0, 60), cells }) });
+    if (!evOk(q.ev)) throw new Error('이벤트를 확인하지 못했어요.');
+    let m = {}; try { m = JSON.parse(cfgGet().bingoEvents || '{}'); } catch (e) {}
+    m[q.ev] = { title: String(b.title || '독서 빙고').slice(0, 40), start: b.start, end: b.end, prize: String(b.prize || '').slice(0, 60), cells };
+    cfgSet({ bingoEvents: JSON.stringify(m) });
     return { msg: '독서 빙고 설정을 저장했어요.' };
   },
   saveCfg(q) { cfgSet({ maxLoans: Math.max(1, +q.maxLoans || 5), annualLimit: Math.max(0, +q.annualLimit || 0), reqOpen: ['auto','open','closed'].indexOf(q.reqOpen) >= 0 ? q.reqOpen : 'auto' }); return { msg: '운영 규칙을 저장했어요.' }; },
@@ -305,7 +322,7 @@ const API = {
 };
 
 function fixHeaders() {
-  const bs = SpreadsheetApp.getActive().getSheetByName(TAB.boards); if (bs && bs.getRange(1, SHEETS.boards.length).getValue() !== LABELS.boards[SHEETS.boards.length - 1]) bs.getRange(1, 1, 1, LABELS.boards.length).setValues([LABELS.boards]).setFontWeight('bold');
+  ['boards', 'submits'].forEach(k => { const bs = SpreadsheetApp.getActive().getSheetByName(TAB[k]); if (bs && bs.getRange(1, SHEETS[k].length).getValue() !== LABELS[k][SHEETS[k].length - 1]) bs.getRange(1, 1, 1, LABELS[k].length).setValues([LABELS[k]]).setFontWeight('bold'); });
   const s = sh('resetlog'); if (s.getRange(1, 5).getValue() === '생년월일') s.getRange(1, 5).setValue('이메일');
   const q = sh('requests'), c = SHEETS.requests.length; if (q.getRange(1, c).getValue() !== '처리 이력') q.getRange(1, c).setValue('처리 이력').setFontWeight('bold');
 }

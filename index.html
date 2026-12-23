@@ -215,8 +215,9 @@ nav.main a.evt[aria-current=page]{background:#ff3b1f;color:#fff;box-shadow:0 -2p
 
 <!-- ===== 관리자 ===== -->
 <style>
+.ev-title{font-size:19px;font-weight:800;color:#ff1493}
 .evkpi{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}.evkpi .panel{display:flex;flex-direction:column;gap:2px;padding:12px 16px}.evkpi b{font-size:28px;font-weight:800}.evkpi b small{font-size:14px;margin-left:2px}.evkpi span{font-size:13px;color:var(--soft)}@media(max-width:700px){.evkpi{grid-template-columns:repeat(2,1fr)}}
-.evd summary{list-style:none;display:inline-flex;align-items:center;gap:6px;padding:5px 12px;border:1.5px solid var(--br);border-radius:99px;background:light-dark(#e3f4e5,#17402a);color:var(--br);font-weight:800;font-size:14px;cursor:pointer;white-space:nowrap;user-select:none}.evd summary::-webkit-details-marker{display:none}.evd summary:hover{background:var(--br);color:#fff}.evd summary i{font-style:normal;transition:transform .15s}.evd[open] summary i{transform:rotate(180deg)}.evd:not([open]) summary span{animation:evtap 1.4s ease-in-out infinite}@keyframes evtap{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}@media(prefers-reduced-motion:reduce){.evd summary span{animation:none}}
+.evd summary{list-style:none;display:inline-flex;align-items:center;gap:6px;padding:5px 12px;border:1.5px solid #1e6fd9;border-radius:99px;background:light-dark(#e3efff,#12304f);color:light-dark(#1557b0,#8ec2ff);font-weight:800;font-size:14px;cursor:pointer;white-space:nowrap;user-select:none}.evd summary::-webkit-details-marker{display:none}.evd summary:hover{background:#1e6fd9;color:#fff}.evd summary i{font-style:normal;transition:transform .15s}.evd[open] summary i{transform:rotate(180deg)}.evd .ck{display:inline-grid;place-items:center;width:16px;height:16px;border:2px solid #1e6fd9;border-radius:4px;background:#fff}.evd[open] .ck{background:#1e6fd9}.evd[open] .ck::after{content:'';width:4px;height:8px;margin-top:-2px;border:solid #fff;border-width:0 2.4px 2.4px 0;transform:rotate(45deg)}.evd summary:hover .ck{border-color:#fff}
 #ev-rows td{font-size:15px;vertical-align:middle}#ev-rows td .muted{font-size:inherit}#ev-rows td b{font-size:inherit}
 .evb{display:grid;grid-template-columns:repeat(5,92px);gap:4px;margin-top:8px}.evc{display:flex;flex-direction:column;gap:1px;height:82px;padding:5px;border:1.5px solid var(--line);border-radius:8px;background:var(--card);overflow:hidden;font-size:11px}.evc b{font-size:11.5px;line-height:1.25;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}.evc .f{color:var(--br);font-weight:800;font-size:10px}.evc .n{margin-top:auto;color:var(--soft);font-size:10px}.evc.on{background:light-dark(#e3f4e5,#17402a);border-color:var(--br)}.evc.ln{background:light-dark(#fff1b8,#4a3d00);border-color:#ffc400}
 .gate{max-width:420px;margin:48px auto}
@@ -344,7 +345,7 @@ nav.sub button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-c
     <div class="panel bg-head">
       <div>
         <h2><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M9 3v18M15 3v18M3 9h18M3 15h18" stroke="currentColor" stroke-width="1.6"/><path d="M4.5 4.5l15 15" stroke="#d6127e" stroke-width="2.4" stroke-linecap="round"/></svg><span id="bg-title"></span></h2>
-        <div id="bg-period" class="bg-period"></div>
+        <div id="bg-period" class="bg-period"></div><div class="row" style="margin:6px 0 2px;gap:8px"><label for="bg-evpick" class="muted" style="margin:0;font-size:13px">다른 이벤트 보기</label><select id="bg-evpick" style="width:auto;min-height:34px;padding:3px 28px 3px 10px;font-size:14px;font-weight:700"></select></div>
         <span class="bg-prize"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><rect x="3" y="9" width="18" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3 13h18M12 9v12" stroke="currentColor" stroke-width="2"/><path d="M12 9c-2-4-6-4-6-1.5S10 9 12 9c2 0 6-.5 6-1.5S14 5 12 9z" fill="none" stroke="currentColor" stroke-width="1.8"/></svg><span id="bg-prize"></span></span>
       </div>
       <div class="bg-when" id="bg-when"></div>
@@ -454,7 +455,7 @@ nav.sub button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-c
 
     <section data-p="event" hidden>
       <div class="row" style="justify-content:space-between;margin-bottom:6px"><div class="row"><h2>독서 빙고 제출 현황</h2><button type="button" class="ghost sm xl" data-xl="event">⬇ 엑셀 다운로드</button></div><input id="ev-q" type="search" placeholder="이름 검색" style="width:200px"></div>
-      <p class="muted" id="ev-title" style="margin:0 0 8px"></p>
+      <div class="row" style="gap:12px;margin:0 0 10px"><select id="ev-sel" style="width:auto;font-weight:800" aria-label="이벤트 선택"></select><span id="ev-title" class="ev-title"></span></div>
       <p class="muted" style="margin:0 0 4px">직원이 내 빙고판에서 <b>관리자에게 제출</b>을 누르면 여기에 쌓여요.</p>
       <p class="muted" style="margin:0 0 12px">'기록과 일치'는 지금의 대출과 반납 기록으로 다시 계산한 빙고 수가 제출 내용과 같다는 뜻이에요.</p>
       <div class="evkpi" id="ev-kpi" style="margin-bottom:14px"></div>
@@ -511,7 +512,7 @@ nav.sub button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-c
         <div class="scroll"><table class="stack"><thead><tr><th>일시</th><th>구분</th><th>초기화한 사람</th><th>이메일</th><th>삭제한 대출 기록</th><th>삭제한 신청 내역</th></tr></thead><tbody id="rs-rows"></tbody></table></div>
       </form>
           <form class="panel" id="bgform" style="margin-top:16px">
-        <h3 style="margin-bottom:4px">독서 빙고 이벤트</h3>
+        <h3 style="margin-bottom:4px">독서 빙고 이벤트</h3><div class="row" style="margin:6px 0 8px"><label for="bg-evsel" style="margin:0">설정할 이벤트</label><select id="bg-evsel" style="width:auto;font-weight:800"></select></div><p class="muted" style="margin:0 0 4px">상반기(1~6월)와 하반기(7~12월) 이벤트가 반기마다 자동으로 생겨요.</p><p class="muted" style="margin:0 0 8px">저장하지 않은 이벤트는 기본 기간과 기본 빙고판으로 진행돼요.</p>
         <p class="muted" style="margin:0 0 10px">제목이나 칸을 바꾸면 모든 사람의 칸 배치가 새로 섞여요. 이미 반납한 책은 그대로 인정돼요.</p>
         <div class="form">
           <div><label for="bg-t">이벤트 이름</label><input id="bg-t" maxlength="40"></div>
@@ -936,13 +937,26 @@ const BINGO_DEF={title:'2027 상반기 독서 빙고',start:'2027-01-01',end:'20
 const TIERS=[[1,10000,'#e53935'],[2,20000,'#ff6d00'],[3,30000,'#43a047'],[4,40000,'#00a37a'],[5,50000,'#00acc1'],[6,60000,'#1e88e5'],[7,70000,'#3949ab'],[8,80000,'#7c3aed'],[9,90000,'#b23cd6'],[10,100000,'#e91e8c'],[11,150000,'#4a5560'],[12,200000,'#ffc400']];
 const tierOf=n=>{let t=null;for(const x of TIERS)if(n>=x[0])t=x;return t};
 const ball=(n,c,sm)=>`<span class="ball${sm?' sm':''}${n>=12?' all':''}" style="--bc:${c}"><b>${n>=12?'ALL':n}</b></span>`;
-const bingo=()=>{try{const c=S.cfg.bingo?JSON.parse(S.cfg.bingo):null;if(c&&Array.isArray(c.cells)&&c.cells.length===25)return c}catch{}return BINGO_DEF};
+const LEG_EV='2027H1',evOf=r=>r.ev||LEG_EV;
+const evIdOf=s=>{const[y,m]=String(s).split('-').map(Number);return y+'H'+(m<=6?1:2)};
+function evConf(id){const y=id.slice(0,4),f=id.endsWith('1'),d={id,title:`${y} ${f?'상반기':'하반기'} 독서 빙고`,start:y+(f?'-01-01':'-07-01'),end:y+(f?'-06-30':'-12-31'),prize:BINGO_DEF.prize,cells:BINGO_DEF.cells};
+  let m={};try{m=JSON.parse(S.cfg.bingoEvents||'{}')}catch{}let o=m[id];
+  if(!o&&id===LEG_EV){try{const b=S.cfg.bingo?JSON.parse(S.cfg.bingo):null;if(b&&b.start)o=b}catch{}}
+  if(o&&Array.isArray(o.cells)&&o.cells.length===25)return{...d,...o,id};if(o)return{...d,...o,cells:d.cells,id};return d}
+function evList(){const ids=new Set([LEG_EV]),cur=evIdOf(ymd(Date.now()));ids.add(cur);ids.add(cur.endsWith('1')?cur.slice(0,4)+'H2':(+cur.slice(0,4)+1)+'H1');
+  try{Object.keys(JSON.parse(S.cfg.bingoEvents||'{}')).forEach(k=>ids.add(k))}catch{}S.boards.concat(S.subs).forEach(r=>ids.add(evOf(r)));
+  const a=[...ids].filter(x=>/^\d{4}H[12]$/.test(x)&&x>=LEG_EV).sort(),nx=id=>id.endsWith('1')?id.slice(0,4)+'H2':(+id.slice(0,4)+1)+'H1',hi=nx(nx(a[a.length-1])),out=[];let y=+a[0].slice(0,4),hh=+a[0].slice(-1);
+  for(let g=0;g<200;g++){const id=y+'H'+hh;out.push(id);if(id===hi)break;if(hh===1)hh=2;else{hh=1;y++}}return out}
+function curEv(){const t=ymd(Date.now()),L=evList().map(evConf);const on=L.find(e=>e.start<=t&&t<=e.end);if(on)return on.id;const up=L.find(e=>e.start>t);return(up||L[L.length-1]).id}
+const BG={ev:''},AD={ev:'',cfg:''};
+const bingo=()=>evConf(BG.ev||curEv());
+const evOpts=v=>evList().map(id=>{const c=evConf(id),t=ymd(Date.now()),st=t<c.start?'예정':t>c.end?'종료':'진행 중';return`<option value="${id}"${id===v?' selected':''}>${esc(c.title)} (${st})</option>`}).join('');
 const dayMs=s=>new Date(s+'T00:00:00').getTime();
 const shortT=t=>{t=String(t||'');const p=t.split(' - ');return p.length>1&&/(장편소설|소설|에세이)$/.test(p[0].trim())?p[1]:p[0]};
 const LINES=(()=>{const L=[];for(let i=0;i<5;i++){L.push([0,1,2,3,4].map(j=>i*5+j));L.push([0,1,2,3,4].map(j=>j*5+i))}L.push([0,6,12,18,24]);L.push([4,8,12,16,20]);return L})();
 function seeded(str){let h=2166136261;for(const c of str){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}return()=>{h+=0x6D2B79F5;let t=h;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296}}
-function boardOf(code,c){const o=[...Array(25).keys()];if(!code)return o;const sd=(S.boards.find(x=>x.code===code)||{}).seed||'';const r=seeded(code+'|'+sd+'|'+c.title+'|'+c.cells.map(x=>x[0]).join(','));for(let i=24;i>0;i--){const j=Math.floor(r()*(i+1));[o[i],o[j]]=[o[j],o[i]]}return o}
-function boardFor(code,c){const r=code&&S.boards.find(x=>x.code===code);if(r&&r.cells){const ns=String(r.cells).split(',').filter(Boolean);if(ns.length===25)return ns.map(n=>{const b=S.books.find(x=>String(x.no)===n);return[n,b&&b.cat||'']})}
+function boardOf(code,c){const o=[...Array(25).keys()];if(!code)return o;const sd=(S.boards.find(x=>x.code===code&&evOf(x)===c.id)||{}).seed||'';const r=seeded(code+'|'+sd+'|'+c.title+'|'+c.cells.map(x=>x[0]).join(','));for(let i=24;i>0;i--){const j=Math.floor(r()*(i+1));[o[i],o[j]]=[o[j],o[i]]}return o}
+function boardFor(code,c){const r=code&&S.boards.find(x=>x.code===code&&evOf(x)===c.id);if(r&&r.cells){const ns=String(r.cells).split(',').filter(Boolean);if(ns.length===25)return ns.map(n=>{const b=S.books.find(x=>String(x.no)===n);return[n,b&&b.cat||'']})}
   return boardOf(code,c).map(k=>[String(c.cells[k][0]),c.cells[k][1]])}
 function bingoDone(c){const a=dayMs(c.start),b=dayMs(c.end)+864e5,m=new Map();
   for(const l of S.loans){if(!l.returnAt||!l.code)continue;const t=+l.returnAt;if(+l.loanAt<a||t>=b)continue;const k=String(l.bookNo);
@@ -980,7 +994,7 @@ function renderRank(){
   $('#pop-list').innerHTML=pp.length?pp.map((o,i)=>{const r=rankNo(pp,i,x=>x.n),l=o.gone?null:loanOf(o.id);return`<li class="pop" data-no="${esc(o.no)}" title="대출 화면에서 찾기">${medal(r)}<span class="nm"><span class="no num">${esc(o.no)}</span>${esc(shortT(o.title))}</span><span class="ct num">${o.n}<small>명</small></span><span class="sub">${o.gone?'장서에서 빠진 책':l?(isMe(l)?'<span class="badge b-mine mini">내가 대출 중</span>':`<span class="badge b-lent mini">대출 중 ~${esc(md(l.due))}</span>`):'<span class="badge mini" style="background:var(--br);color:#fff">대출 가능</span>'}</span></li>`}).join(''):'<li style="display:block" class="empty">이 기간에 빌린 기록이 아직 없어요.</li>'}
 for(const[sel,key]of[['#rk-per','r'],['#pop-per','p']]){$(sel).addEventListener('click',e=>{const b=e.target.closest('button[data-mode]');if(b){RK[key].mode=b.dataset.mode;renderRank()}});$(sel).addEventListener('change',e=>{const s=e.target.closest('select[data-f]');if(s){RK[key][s.dataset.f]=s.value;renderRank()}})}
 $('#pop-list').addEventListener('click',e=>{const li=e.target.closest('li[data-no]');if(li)findBook(li.dataset.no)});
-function renderBingo(){const c=bingo();renderShuf(c);renderSubStat();const a=dayMs(c.start),b=dayMs(c.end)+864e5,now=Date.now(),dd=t=>Math.ceil((t-now)/864e5);
+function renderBingo(){const c=bingo();if(document.activeElement!==$('#bg-evpick'))$('#bg-evpick').innerHTML=evOpts(c.id);renderShuf(c);renderSubStat();const a=dayMs(c.start),b=dayMs(c.end)+864e5,now=Date.now(),dd=t=>Math.ceil((t-now)/864e5);
   const fd=s=>{const[y,m,d]=s.split('-');return`${y}년 ${+m}월 ${+d}일`};
   $('#bg-title').textContent=c.title;$('#bg-prize').textContent=c.prize||'빙고 줄 수에 따라 문화상품권을 드려요';$('#bg-period').textContent=`이벤트 기간: ${fd(c.start)} ~ ${fd(c.end)}`;
   $('#bg-when').innerHTML=now<a?`<span class="muted">시작까지</span><b>D-${dd(a)}</b>`:now<b?`<span class="muted">마감까지</span><b>D-${Math.max(0,dd(b)-1)||'DAY'}</b>`:`<span class="muted">이벤트 종료</span><b style="color:var(--ink)">최종 결과</b>`;
@@ -997,12 +1011,12 @@ function renderBingo(){const c=bingo();renderShuf(c);renderSubStat();const a=day
   $('#bg-rows').innerHTML=top.length?top.map(o=>{const i=all.indexOf(o),r=rankNo(all,i,x=>x.lines*100+x.n);return`<tr class="${o.code===me.code?'me':''}"><td>${medal(r)}</td><td><b>${esc(o.name)}</b>${o.code===me.code?'<span class="youchip">나</span>':''}</td><td class="num">${(()=>{const t=tierOf(o.lines);return o.lines?ball(o.lines,(t||TIERS[0])[2],1):'<span class="muted">0줄</span>'})()}</td><td class="num">${o.n}칸<div class="muted" style="font-size:12px">${md(ld(o.last))}</div></td><td class="num" style="white-space:nowrap">${(()=>{const t=tierOf(o.lines);return t?`<b style="color:#ff3b1f">${t[1]/10000}만원</b>`:'<span class="muted">-</span>'})()}</td><td><span class="mb">${o.on.map((v,p)=>`<i class="${o.lnCells.has(p)?'l':v?'o':''}"></i>`).join('')}</span></td></tr>`}).join(''):'<tr><td colspan="6" class="empty">첫 번째 칸을 채우는 사람이 1위예요!</td></tr>'}
 
 const ymd=t=>{const d=new Date(+t);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
-function renderShuf(c){const b=$('#bg-shuf'),sel=$('#bg-cat'),mb=S.boards.find(x=>x.code===me.code),done=mb&&mb.at&&ymd(mb.at)===ymd(Date.now()),over=Date.now()>=dayMs(c.end)+864e5;
+function renderShuf(c){const b=$('#bg-shuf'),sel=$('#bg-cat'),mb=S.boards.find(x=>x.code===me.code&&evOf(x)===c.id),done=mb&&mb.at&&ymd(mb.at)===ymd(Date.now()),over=Date.now()>=dayMs(c.end)+864e5;
   b.parentNode.hidden=!me.code;b.disabled=sel.disabled=!!(done||over);b.textContent=over?'이벤트가 끝났어요':done?'오늘은 이미 섞었어요':'🔀 빙고판 다시 섞기';b.title=done?'내일 다시 섞을 수 있어요.':'';
   if(document.activeElement!==sel){const v=sel.value,cats=S.cats||[];sel.innerHTML='<option value="">🎲 무작위 (전체 분야)</option>'+cats.map(k=>{const n=S.books.filter(x=>x.cat===k).length;return`<option value="${esc(k)}">${esc(k)}만 (${n}권${n<25?', 부족한 칸은 무작위':''})</option>`}).join('');sel.value=v}}
 $('#bg-shuf').addEventListener('click',async()=>{if(!me.code)return;const k=$('#bg-cat').value,n=k?S.books.filter(x=>x.cat===k).length:0;
   if(!confirm((k?`'${k}' 분야 책으로 빙고판을 새로 만들까요?`:'전체 분야에서 무작위로 빙고판을 새로 만들까요?')+(k&&n<25?`\n${k} 분야는 ${n}권이라 나머지 ${25-n}칸은 무작위로 채워요.`:'')+'\n오늘은 다시 섞을 수 없어요.\n이미 반납한 책은 그대로 인정돼요.\n빙고 줄 수는 늘거나 줄어들 수 있어요.'))return;
-  try{await api('bingoShuffle',{cat:k})}catch(err){fail(err)}});
+  try{await api('bingoShuffle',{cat:k,ev:bingo().id})}catch(err){fail(err)}});
 
 /* 빙고판 이미지 저장 */
 async function saveBingoImage(){const c=bingo(),o=[...bingoDone(c).values()].find(x=>x.code===me.code)||{code:me.code,name:me.name,ret:new Map()},m=scoreOf(o,c),t=tierOf(m.lines);
@@ -1031,40 +1045,41 @@ $('#bg-cap').addEventListener('click',()=>{if(!me.code)return toast('먼저 로�
 
 /* 빙고판 관리자에게 제출 */
 const fdt=t=>{const d=new Date(+t);return`${d.getMonth()+1}/${d.getDate()} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`};
-function renderSubStat(){const el=$('#bg-substat'),s=me.code&&S.subs.find(x=>x.code===me.code);el.hidden=!s;if(s){el.className='substat'+(s.paid==='지급'?' paid':'');el.textContent=s.paid==='지급'?`🎁 상품 지급 완료 · ${s.lines}빙고 ${(+s.prize/10000)}만원`:`✅ 제출 완료 · ${fdt(s.at)} · ${s.lines}빙고 (다시 제출하면 최신 내용으로 바뀌어요)`}
+function renderSubStat(){const c=bingo(),el=$('#bg-substat'),s=me.code&&S.subs.find(x=>x.code===me.code&&evOf(x)===c.id);el.hidden=!s;if(s){el.className='substat'+(s.paid==='지급'?' paid':'');el.textContent=s.paid==='지급'?`🎁 상품 지급 완료 · ${s.lines}빙고 ${(+s.prize/10000)}만원`:`✅ 제출 완료 · ${fdt(s.at)} · ${s.lines}빙고 (다시 제출하면 최신 내용으로 바뀌어요)`}
   const b=$('#bg-sub');if(b)b.disabled=!!(s&&s.paid==='지급')}
-$('#bg-sub').addEventListener('click',async()=>{if(!me.code)return toast('먼저 로그인하세요.');const c=bingo(),o=[...bingoDone(c).values()].find(x=>x.code===me.code)||{code:me.code,name:me.name,ret:new Map()},m=scoreOf(o,c),t=tierOf(m.lines),prev=S.subs.find(x=>x.code===me.code);
+$('#bg-sub').addEventListener('click',async()=>{if(!me.code)return toast('먼저 로그인하세요.');const c=bingo(),o=[...bingoDone(c).values()].find(x=>x.code===me.code)||{code:me.code,name:me.name,ret:new Map()},m=scoreOf(o,c),t=tierOf(m.lines),prev=S.subs.find(x=>x.code===me.code&&evOf(x)===c.id);
   if(!confirm(`지금 빙고판을 관리자에게 제출할까요?\n${m.lines}빙고 · ${m.n}칸 · ${t?(t[1]/10000)+'만원 문화상품권':'상품 없음'}`+(prev?`\n이전 제출(${fdt(prev.at)})은 이번 내용으로 바뀌어요.`:'')))return;
   const board=m.bd.map(([no,f],i)=>{const b=S.books.find(x=>String(x.no)===no);return[no,f||'',b?shortT(b.title):'',m.on[i]?1:0,m.on[i]?ld(m.ret.get(no)):'',m.lnCells.has(i)?1:0]});
-  try{await api('bingoSubmit',{board:JSON.stringify(board),lines:m.lines,filled:m.n,prize:t?t[1]:0,title:c.title})}catch(err){fail(err)}});
+  try{await api('bingoSubmit',{board:JSON.stringify(board),lines:m.lines,filled:m.n,prize:t?t[1]:0,title:c.title,ev:c.id})}catch(err){fail(err)}});
 /* 관리자: 이벤트 관리 */
 function miniBoard(bd){return`<div class="evb">${bd.map(([no,f,t,on,d,ln])=>`<div class="evc${on?' on':''}${ln?' ln':''}"><span class="f">${esc(f)}</span><b>${esc(t||'No.'+no)}</b><span class="n">${on?esc(md(d))+' 반납':'No. '+esc(no)}</span></div>`).join('')}</div>`}
-function renderEvent(){const c=bingo(),live=new Map([...bingoDone(c).values()].map(o=>[o.code,scoreOf(o,c)]));
-  const subs=[...S.subs].sort((a,b)=>(+b.lines)-(+a.lines)||(+b.filled)-(+a.filled)||(+a.at)-(+b.at)),q=($('#ev-q').value||'').trim();
+function renderEvent(){if(!AD.ev)AD.ev=curEv();if(document.activeElement!==$('#ev-sel'))$('#ev-sel').innerHTML=evOpts(AD.ev);const c=evConf(AD.ev),live=new Map([...bingoDone(c).values()].map(o=>[o.code,scoreOf(o,c)]));
+  const subs=S.subs.filter(x=>evOf(x)===c.id).sort((a,b)=>(+b.lines)-(+a.lines)||(+b.filled)-(+a.filled)||(+a.at)-(+b.at)),q=($('#ev-q').value||'').trim();
   const sum=subs.reduce((s,x)=>s+(+x.prize||0),0),paid=subs.filter(x=>x.paid==='지급').reduce((s,x)=>s+(+x.prize||0),0),parts=[...live.values()].filter(o=>o.n>0),nos=parts.filter(o=>!subs.some(s=>s.code===o.code));
-  $('#ev-title').textContent=c.title+' · '+c.start.replace(/-/g,'.')+' ~ '+c.end.replace(/-/g,'.');
+  $('#ev-title').textContent='이벤트 기간 '+c.start.replace(/-/g,'.')+' ~ '+c.end.replace(/-/g,'.');
   $('#ev-kpi').innerHTML=`<div class="panel"><b class="num">${subs.length}</b><span>제출</span></div><div class="panel"><b class="num">${nos.length}</b><span>미제출 참가자</span></div><div class="panel"><b class="num" style="color:#d0331b">${(sum/10000).toLocaleString()}<small>만원</small></b><span>상품 총액</span></div><div class="panel"><b class="num">${(paid/10000).toLocaleString()}<small>만원</small></b><span>지급 완료</span></div>`;
   const rows=subs.filter(s=>!q||s.name.includes(q));VW.event=rows;
   $('#ev-rows').innerHTML=rows.length?rows.map((s,i)=>{const L=live.get(s.code),cur=L?L.lines:0,ok=cur===+s.lines;let bd=[];try{bd=JSON.parse(s.board)}catch{}
     return`<tr><td class="num">${i+1}</td><td><b>${esc(s.name)}</b></td><td class="num" style="white-space:nowrap">${+s.lines?ball(+s.lines,tierOf(+s.lines)[2]):'<span class="muted">0줄</span>'}</td><td class="num">${+s.filled}칸</td><td class="num"><b style="color:#d0331b">${s.prize?(+s.prize/10000)+'만원':'-'}</b></td><td class="num">${esc(fdt(s.at))}</td><td>${ok?'<span class="badge s-ok mini">기록과 일치</span>':`<span class="badge s-no mini">현재 ${cur}빙고</span>`}</td>
     <td style="white-space:nowrap">${!+s.prize?'<span class="muted">해당 없음</span>':s.paid==='지급'?`<span class="badge s-in mini">지급 ${esc(ld(s.paidAt))}</span> <button type="button" class="ghost sm" data-evpaid="${esc(s.id)}" data-v="">취소</button>`:`<button type="button" class="sm" data-evpaid="${esc(s.id)}" data-v="1">지급 완료</button>`}</td>
-    <td><details class="evd"><summary><span aria-hidden="true">👆</span>빙고판 보기<i aria-hidden="true">▾</i></summary>${miniBoard(bd)}</details></td></tr>`}).join(''):'<tr><td colspan="9" class="empty">아직 제출한 사람이 없어요.</td></tr>';
+    <td><details class="evd"><summary><span class="ck" aria-hidden="true"></span>빙고판 보기<i aria-hidden="true">▾</i></summary>${miniBoard(bd)}</details></td></tr>`}).join(''):'<tr><td colspan="9" class="empty">아직 제출한 사람이 없어요.</td></tr>';
   $('#ev-nos').innerHTML=nos.length?'<b>미제출 참가자</b> '+nos.sort((a,b)=>b.lines-a.lines||b.n-a.n).map(o=>`<span class="badge s-cancel mini">${esc(o.name)} ${o.lines}빙고 · ${o.n}칸</span>`).join(' '):''}
+$('#bg-evpick').addEventListener('change',e=>{BG.ev=e.target.value;e.target.blur();renderBingo()});
 $('#bg-board').addEventListener('click',e=>{const b=e.target.closest('.bc[data-no]');if(b&&!b.classList.contains('on'))findBook(b.dataset.no)});
 /* 관리자: 빙고 설정 */
 function bgParse(){const lines=$('#bg-cells').value.split('\n').map(s=>s.trim()).filter(Boolean),cells=[],bad=[],seen=new Set();
   for(const s of lines){const m=s.match(/^(\d+)\s*(.*)$/);if(!m){bad.push(s);continue}if(seen.has(m[1])){bad.push(m[1]+' 중복');continue}seen.add(m[1]);cells.push([+m[1],m[2].trim()])}
   const miss=cells.filter(([n])=>!S.books.some(b=>String(b.no)===String(n))).map(x=>x[0]);return{cells,bad,miss}}
 function bgCheck(){const{cells,bad,miss}=bgParse();$('#bg-check').textContent=`${cells.length} / 25칸`+(bad.length?` · 확인 필요: ${bad.join(', ')}`:'')+(miss.length?` · 장서에 없는 번호: ${miss.join(', ')}`:'')}
-function renderBingoCfg(){const c=bingo(),a=document.activeElement;if(!$('#bgform').contains(a)){$('#bg-t').value=c.title;$('#bg-s').value=c.start;$('#bg-e').value=c.end;$('#bg-p').value=c.prize||'';$('#bg-cells').value=c.cells.map(([n,f])=>n+' '+(f||'')).join('\n');bgCheck()}}
-$('#bg-cells').addEventListener('input',bgCheck);
-$('#ev-q').addEventListener('input',()=>renderEvent());
+function renderBingoCfg(){if(!AD.cfg)AD.cfg=curEv();const c=evConf(AD.cfg),a=document.activeElement;if(!$('#bgform').contains(a)){$('#bg-evsel').innerHTML=evOpts(AD.cfg);$('#bg-t').value=c.title;$('#bg-s').value=c.start;$('#bg-e').value=c.end;$('#bg-p').value=c.prize||'';$('#bg-cells').value=c.cells.map(([n,f])=>n+' '+(f||'')).join('\n');bgCheck()}}
+$('#bg-cells').addEventListener('input',bgCheck);$('#bg-evsel').addEventListener('change',e=>{AD.cfg=e.target.value;e.target.blur();renderBingoCfg()});
+$('#ev-q').addEventListener('input',()=>renderEvent());$('#ev-sel').addEventListener('change',e=>{AD.ev=e.target.value;e.target.blur();renderEvent()});
 document.addEventListener('click',async e=>{const b=e.target.closest?.('[data-evpaid]');if(!b)return;try{await api('bingoPaid',{id:b.dataset.evpaid,paid:!!b.dataset.v},true)}catch(err){fail(err)}});
-$('#bg-rand').addEventListener('click',()=>{const old=new Map(bingo().cells.map(([n,f])=>[String(n),f])),pool=[...S.books].sort(()=>Math.random()-.5).slice(0,25);$('#bg-cells').value=pool.map(b=>b.no+' '+(old.get(String(b.no))||'')).join('\n');bgCheck();toast('무작위로 25권을 뽑았어요. 분야를 적고 저장하세요.')});
+$('#bg-rand').addEventListener('click',()=>{const old=new Map(evConf(AD.cfg||curEv()).cells.map(([n,f])=>[String(n),f])),pool=[...S.books].sort(()=>Math.random()-.5).slice(0,25);$('#bg-cells').value=pool.map(b=>b.no+' '+(old.get(String(b.no))||'')).join('\n');bgCheck();toast('무작위로 25권을 뽑았어요. 분야를 적고 저장하세요.')});
 $('#bgform').addEventListener('submit',async e=>{e.preventDefault();const{cells,bad,miss}=bgParse(),t=$('#bg-t').value.trim(),s=$('#bg-s').value,en=$('#bg-e').value;
   if(cells.length!==25||bad.length)return toast('빙고 칸은 서로 다른 도서번호 25개여야 해요.');if(miss.length)return toast('장서에 없는 번호가 있어요: '+miss.join(', '));
   if(!t||!s||!en||s>en)return toast('이벤트 이름과 기간을 확인하세요.');
-  try{await api('saveBingo',{bingo:JSON.stringify({title:t,start:s,end:en,prize:$('#bg-p').value.trim(),cells})},true);document.activeElement.blur();renderBingoCfg()}catch(err){fail(err)}});
+  try{await api('saveBingo',{ev:AD.cfg||curEv(),bingo:JSON.stringify({title:t,start:s,end:en,prize:$('#bg-p').value.trim(),cells})},true);document.activeElement.blur();renderBingoCfg()}catch(err){fail(err)}});
 
 function renderAll(){const v=view();if(v==='rank')renderRank();else if(v==='bingo')renderBingo();else if(v==='admin')renderAdmin();else if(v==='request')renderRequest();else renderBorrow()}
 
