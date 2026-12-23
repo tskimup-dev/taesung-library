@@ -14,7 +14,7 @@ const SHEETS = {
   resetlog: ['id','at','kind','name','email','loans','reqs'],
   staff:    ['id','name','email','at'],
   boards:   ['id','code','name','seed','at','cat','cells','ev'],
-  submits:  ['id','code','name','at','title','lines','filled','prize','board','paid','paidAt','paidBy','ev']
+  submits:  ['id','code','name','at','title','lines','filled','prize','board','paid','paidAt','paidBy','ev','hist']
 };
 const LABELS = {
   books:    ['ID','도서번호','도서명','저자','출판사','비고','ISBN','등록일시'],
@@ -23,7 +23,7 @@ const LABELS = {
   resetlog: ['ID','일시','구분','초기화한 사람','이메일','삭제한 대출','삭제한 신청'],
   staff:    ['ID','이름','이메일','등록일시'],
   boards:   ['ID','본인코드','이름','배치값','재조합일시','분야','칸(도서번호)','이벤트'],
-  submits:  ['ID','본인코드','이름','제출일시','이벤트 이름','빙고 줄','채운 칸','상품(원)','빙고판','지급','지급일시','지급 처리','이벤트']
+  submits:  ['ID','본인코드','이름','제출일시','이벤트 이름','빙고 줄','채운 칸','상품(원)','빙고판','지급','지급일시','지급 처리','이벤트','이전 제출 이력']
 };
 const TAB = { books:'장서', loans:'대출', requests:'신청', resetlog:'초기화기록', staff:'임직원', boards:'빙고판', submits:'빙고제출', config:'설정' };
 /* 빙고 이벤트: 반기 단위 (예: 2027H1 = 2027 상반기). 예전 기록(이벤트 칸이 빈 것)은 2027H1로 봐요. */
@@ -173,7 +173,7 @@ const API = {
     const rec = { name, at: Date.now(), title: String(q.title || b.title || '').slice(0, 40), lines: Math.max(0, Math.min(12, +q.lines || 0)), filled: Math.max(0, Math.min(25, +q.filled || 0)), prize: Math.max(0, +q.prize || 0), board: JSON.stringify(board).slice(0, 5000) };
     const cur = rows('submits').find(x => x.code === code && evOf(x) === ev);
     if (cur && cur.paid === '지급') throw new Error('이미 상품을 받아서 다시 제출할 수 없어요.');
-    if (cur) update('submits', cur.id, Object.assign(rec, { ev })); else insert('submits', Object.assign({ id: uid(), code, paid: '', ev }, rec));
+    if (cur) { let hs = []; try { hs = JSON.parse(cur.hist || '[]'); } catch (e) {} hs.push({ at: fmtT(cur.at), lines: cur.lines, filled: cur.filled, prize: cur.prize }); update('submits', cur.id, Object.assign(rec, { ev, hist: JSON.stringify(hs.slice(-30)) })); } else insert('submits', Object.assign({ id: uid(), code, paid: '', ev }, rec));
     return { msg: '빙고판을 관리자에게 제출했어요. (' + rec.lines + '빙고)' };
   },
   bingoSettle(q) {
