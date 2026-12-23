@@ -269,7 +269,7 @@ nav.sub button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-c
 .rk-h{display:flex;align-items:center;gap:8px;margin:0 0 4px}.rk-h h2{margin:0}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 6px}
 .chips button{min-height:34px;padding:4px 12px;font-size:14px;background:transparent;color:var(--ink);border:1.5px solid var(--line);border-radius:99px}
-.chips button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chips .per-sel{width:auto;min-height:34px;padding:4px 30px 4px 12px;font-size:14px;font-weight:700;border-radius:99px}.chips button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .rk-t{font-size:15px;font-weight:800;margin:10px 0 4px}
 .rk{list-style:none;margin:0;padding:0}
 .rk li{display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:4px 10px;align-items:center;padding:9px 6px;border-bottom:1px solid var(--line)}
@@ -930,14 +930,19 @@ function bingoDone(c){const a=dayMs(c.start),b=dayMs(c.end)+864e5,nos=new Map(c.
   return m}
 function scoreOf(o,c){const bd=boardOf(o.code,c),on=bd.map(k=>o.cells.has(k)),ln=LINES.filter(L=>L.every(i=>on[i]));const lnCells=new Set(ln.flat());
   return{...o,bd,on,lines:ln.length,lnCells,n:o.cells.size,last:Math.max(0,...o.cells.values())}}
-function perRange(p){const n=new Date();if(p==='m')return[new Date(n.getFullYear(),n.getMonth(),1).getTime(),new Date(n.getFullYear(),n.getMonth()+1,1).getTime()];if(p==='all')return[0,Infinity];const y=p==='y'?n.getFullYear():+p;return[new Date(y,0,1).getTime(),new Date(y+1,0,1).getTime()]}
-function perLabel(p,kind){const n=new Date();const w=kind==='r'?'다독왕':'인기 많은 책';
-  if(p==='m')return`이달의 ${w} · ${n.getFullYear()}년 ${n.getMonth()+1}월`;if(p==='y')return`올해의 ${w} · ${n.getFullYear()}년`;if(p==='all')return`누적 ${w} · 전체 기간`;
-  const d=n.getFullYear()-(+p);return`${d===1?'지난해':d===2?'지지난해':p+'년'}의 ${w} · ${p}년`}
-const RK={r:'m',p:'m'};
-function perChips(sel,key){const n=new Date().getFullYear(),ys=S.loans.map(l=>new Date(+l.loanAt).getFullYear()).filter(y=>y&&y<n),min=ys.length?Math.min(...ys):n-1,opts=[['m','이달'],['y','올해']];
-  for(let y=n-1;y>=Math.min(min,n-1);y--)opts.push([String(y),n-y===1?'지난해':n-y===2?'지지난해':y+'년']);opts.push(['all','누적']);
-  $(sel).innerHTML=opts.map(([k,t])=>`<button type="button" data-k="${k}" aria-pressed="${RK[key]===k}">${t}</button>`).join('')}
+function perRange(p){if(p==='all')return[0,Infinity];const[k,v]=p.split(':');if(k==='m'){const[y,m]=v.split('-').map(Number);return[new Date(y,m-1,1).getTime(),new Date(y,m,1).getTime()]}const y=+v;return[new Date(y,0,1).getTime(),new Date(y+1,0,1).getTime()]}
+function perLabel(p,kind){const n=new Date(),w=kind==='r'?'다독왕':'인기 많은 책';if(p==='all')return`누적 ${w} · 전체 기간`;const[k,v]=p.split(':');
+  if(k==='m'){const[y,m]=v.split('-').map(Number);return(y===n.getFullYear()&&m===n.getMonth()+1?'이달의 ':`${y}년 ${m}월의 `)+w+(y===n.getFullYear()&&m===n.getMonth()+1?` · ${y}년 ${m}월`:'')}
+  return(+v===n.getFullYear()?'올해의 ':`${v}년의 `)+w+(+v===n.getFullYear()?` · ${v}년`:'')}
+const curM=()=>{const n=new Date();return n.getFullYear()+'-'+String(n.getMonth()+1).padStart(2,'0')};
+const RK={r:{mode:'m',m:curM(),y:String(new Date().getFullYear())},p:{mode:'m',m:curM(),y:String(new Date().getFullYear())}};
+const rkKey=key=>{const o=RK[key];return o.mode==='all'?'all':o.mode==='m'?'m:'+o.m:'y:'+o.y};
+function perChips(sel,key){const o=RK[key],ms=new Set([curM()]),ys=new Set([String(new Date().getFullYear())]);
+  for(const l of S.loans)for(const t of [l.loanAt,l.returnAt])if(t){const d=new Date(+t);ms.add(d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0'));ys.add(String(d.getFullYear()))}
+  const mo=[...ms].sort().reverse(),yo=[...ys].sort().reverse();
+  $(sel).innerHTML=[['m','월별'],['y','연도별'],['all','누적']].map(([k,t])=>`<button type="button" data-mode="${k}" aria-pressed="${o.mode===k}">${t}</button>`).join('')+
+   (o.mode==='m'?`<select class="per-sel" data-f="m" aria-label="월 선택">${mo.map(v=>{const[y,m]=v.split('-');return`<option value="${v}"${v===o.m?' selected':''}>${y}년 ${+m}월</option>`}).join('')}</select>`:
+    o.mode==='y'?`<select class="per-sel" data-f="y" aria-label="연도 선택">${yo.map(v=>`<option value="${v}"${v===o.y?' selected':''}>${v}년</option>`).join('')}</select>`:'')}
 function readers(p){const[a,b]=perRange(p),m=new Map();for(const l of S.loans){if(!l.returnAt||!l.code)continue;const t=+l.returnAt;if(t<a||t>=b)continue;
   let o=m.get(l.code);if(!o)m.set(l.code,o={code:l.code,name:l.name,set:new Set(),last:0});o.set.add(l.bookId);if(t>=o.last){o.last=t;o.name=l.name}}
   return[...m.values()].map(o=>({...o,n:o.set.size})).sort((x,y)=>y.n-x.n||x.last-y.last)}
@@ -949,12 +954,11 @@ const medal=r=>`<span class="md${r<=3?' m'+r:''}">${r}</span>`;
 function findBook(no){$('#q').value=String(no);location.hash='#borrow';setTimeout(()=>{renderBorrow();$('#q').focus()},0)}
 function renderRank(){
   perChips('#rk-per','r');perChips('#pop-per','p');
-  const rd=readers(RK.r).slice(0,10),mx=rd[0]?.n||1;$('#rk-t').textContent=perLabel(RK.r,'r');
+  const rd=readers(rkKey('r')).slice(0,10),mx=rd[0]?.n||1;$('#rk-t').textContent=perLabel(rkKey('r'),'r');
   $('#rk-list').innerHTML=rd.length?rd.map((o,i)=>{const r=rankNo(rd,i,x=>x.n);return`<li class="${o.code===me.code?'me':''}">${medal(r)}<span class="nm">${esc(o.name)}${o.code===me.code?'<span class="youchip">나</span>':''}</span><span class="ct num">${o.n}<small>권</small></span><span class="bar"><i style="width:${Math.round(o.n/mx*100)}%"></i></span></li>`}).join(''):'<li style="display:block" class="empty">이 기간에 반납한 기록이 아직 없어요.</li>';
-  const pp=popular(RK.p).slice(0,10),px=pp[0]?.n||1;$('#pop-t').textContent=perLabel(RK.p,'p');
+  const pp=popular(rkKey('p')).slice(0,10),px=pp[0]?.n||1;$('#pop-t').textContent=perLabel(rkKey('p'),'p');
   $('#pop-list').innerHTML=pp.length?pp.map((o,i)=>{const r=rankNo(pp,i,x=>x.n),l=o.gone?null:loanOf(o.id);return`<li class="pop" data-no="${esc(o.no)}" title="대출 화면에서 찾기">${medal(r)}<span class="nm"><span class="no num">${esc(o.no)}</span>${esc(shortT(o.title))}</span><span class="ct num">${o.n}<small>명</small></span><span class="sub">${o.gone?'장서에서 빠진 책':l?(isMe(l)?'<span class="badge b-mine mini">내가 대출 중</span>':`<span class="badge b-lent mini">대출 중 ~${esc(md(l.due))}</span>`):'<span class="badge mini" style="background:var(--br);color:#fff">대출 가능</span>'}</span></li>`}).join(''):'<li style="display:block" class="empty">이 기간에 빌린 기록이 아직 없어요.</li>'}
-$('#rk-per').addEventListener('click',e=>{const b=e.target.closest('button[data-k]');if(b){RK.r=b.dataset.k;renderRank()}});
-$('#pop-per').addEventListener('click',e=>{const b=e.target.closest('button[data-k]');if(b){RK.p=b.dataset.k;renderRank()}});
+for(const[sel,key]of[['#rk-per','r'],['#pop-per','p']]){$(sel).addEventListener('click',e=>{const b=e.target.closest('button[data-mode]');if(b){RK[key].mode=b.dataset.mode;renderRank()}});$(sel).addEventListener('change',e=>{const s=e.target.closest('select[data-f]');if(s){RK[key][s.dataset.f]=s.value;renderRank()}})}
 $('#pop-list').addEventListener('click',e=>{const li=e.target.closest('li[data-no]');if(li)findBook(li.dataset.no)});
 function renderBingo(){const c=bingo();renderShuf(c);const a=dayMs(c.start),b=dayMs(c.end)+864e5,now=Date.now(),dd=t=>Math.ceil((t-now)/864e5);
   const fd=s=>{const[y,m,d]=s.split('-');return`${y}년 ${+m}월 ${+d}일`};
