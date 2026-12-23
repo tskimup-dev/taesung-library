@@ -83,19 +83,19 @@ nav.main a.evt[aria-current=page]{background:#ff3b1f;color:#fff;box-shadow:0 -2p
 <header><div class="wrap">
   <div><h1>태성 도서관</h1><p class="sub" id="today" style="margin-bottom:6px">사내 도서 대출·신청 관리</p><p class="place"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z" fill="currentColor"/></svg>도서 비치 및 반납 장소: <b>소회의실</b></p></div>
   <div class="hright">
-    <button type="button" class="helpbtn" id="help-btn" aria-haspopup="dialog"><span class="hq" aria-hidden="true">?</span>메뉴별 사용 설명서</button>
+    <button type="button" class="helpbtn" id="help-btn" aria-haspopup="dialog"><span class="hq" aria-hidden="true">?</span>도서관 이용 안내</button>
     <form id="login" class="login" autocomplete="off"><input id="me-name" placeholder="이름" aria-label="이름" autocomplete="name"><span class="mail"><input id="me-birth" inputmode="email" autocapitalize="off" spellcheck="false" placeholder="이메일 아이디" aria-label="이메일 아이디"><span>@rndhelp.co.kr</span></span><button>로그인</button></form>
     <div id="who" class="login" hidden><b id="who-n"></b><button type="button" class="ghost sm" id="logout-me">로그아웃</button></div>
   <nav class="main"><a href="#rank" id="nk">명예의 전당</a><a href="#borrow" id="nb">대출 · 반납</a><a href="#request" id="nr">도서 신청</a><a href="#bingo" id="ng" class="evt"><span class="evt-tag">EVENT</span><span class="evt-ic" aria-hidden="true">🎁</span>독서 빙고</a><a href="#admin" id="na">관리자</a></nav></div>
 </div></header>
 
 <div id="help" class="help" hidden role="dialog" aria-modal="false" aria-labelledby="help-h">
-  <div class="help-hd"><div><small id="help-sub">메뉴별 사용 설명서</small><h2 id="help-h"></h2></div><button type="button" class="ghost sm" id="help-x" aria-label="설명서 닫기">✕</button></div>
+  <div class="help-hd"><div><small id="help-sub">도서관 이용 안내</small><h2 id="help-h"></h2></div><button type="button" class="ghost sm" id="help-x" aria-label="설명서 닫기">✕</button></div>
   <button type="button" class="help-tour" id="help-tour">👉 화면 따라하기</button>
   <ol class="help-list" id="help-list"></ol>
   <p class="muted help-ft">다른 탭으로 옮기면 그 탭의 설명으로 바뀌어요.</p>
 </div>
-<div id="tour" class="tour" hidden><div class="tour-hole" id="tour-hole"></div><div class="tour-tip" id="tour-tip" role="dialog" aria-live="polite"><div class="tour-n" id="tour-n"></div><b id="tour-t"></b><p id="tour-d"></p><div class="tour-bt"><button type="button" class="ghost sm" id="tour-x">그만 보기</button><span style="flex:1"></span><button type="button" class="ghost sm" id="tour-p">이전</button><button type="button" class="sm" id="tour-nx">다음</button></div></div></div>
+<div id="tour" class="tour" hidden><div class="tour-hole" id="tour-hole"></div><div class="tour-tip" id="tour-tip" role="dialog" aria-live="polite"><div class="tour-n" id="tour-n"></div><b id="tour-t"></b><p id="tour-d"></p><div class="tour-next" id="tour-next" hidden></div><div class="tour-bt"><button type="button" class="ghost sm" id="tour-x">그만 보기</button><span style="flex:1"></span><button type="button" class="ghost sm" id="tour-p">이전</button><button type="button" class="sm" id="tour-nx">다음</button></div></div></div>
 <style>
 .helpbtn{display:inline-flex;align-items:center;gap:6px;min-height:0;padding:5px 12px 5px 5px;border:1.5px solid #1e6fd9;border-radius:99px;background:#fff;color:#1557b0;font-weight:800;font-size:14px}
 .helpbtn:hover{background:#1e6fd9;color:#fff}.helpbtn .hq{display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:#1e6fd9;color:#fff;font:900 14px/1 Overpass,sans-serif}.helpbtn:hover .hq{background:#fff;color:#1e6fd9}
@@ -108,7 +108,7 @@ nav.main a.evt[aria-current=page]{background:#ff3b1f;color:#fff;box-shadow:0 -2p
 .tour{position:fixed;inset:0;z-index:40}.tour[hidden]{display:none}
 .tour-hole{pointer-events:none;position:absolute;border-radius:12px;box-shadow:0 0 0 9999px rgba(10,20,26,.6),0 0 0 3px #4da3ff;transition:all .2s}
 .tour-tip{position:absolute;width:min(340px,calc(100vw - 24px));padding:14px 16px;border-radius:14px;background:var(--card);box-shadow:0 10px 30px rgba(0,0,0,.3)}
-.tour-n{font-size:12px;font-weight:800;color:#1557b0}.tour-tip b{display:block;margin:2px 0 4px;font-size:16px}.tour-tip p{margin:0 0 10px;font-size:14px;line-height:1.55;color:var(--soft)}.tour-bt{display:flex;gap:6px;align-items:center}
+.tour-n{font-size:12px;font-weight:800;color:#1557b0}.tour-tip b{display:block;margin:2px 0 4px;font-size:16px}.tour-tip p{margin:0 0 10px;font-size:14px;line-height:1.55;color:var(--soft)}.tour-bt{display:flex;gap:6px;align-items:center}.tour-next{margin:0 0 10px;padding:10px 12px;border-radius:10px;background:light-dark(#e3efff,#12304f)}.tour-next p{margin:0 0 8px;font-weight:800;color:#1557b0}.tour-next button{width:100%;background:#1e6fd9;border-color:#1e6fd9;color:#fff;font-weight:800}
 @media(max-width:600px){.helpbtn{align-self:flex-end}}
 </style>
 <p class="wrap muted" id="status" style="padding-top:10px">데이터를 불러오는 중…</p>
@@ -754,7 +754,7 @@ $('#pinresetform').addEventListener('submit',async e=>{e.preventDefault();const 
   catch(err){$('#gate-err').textContent=err.user?err.message:'서버에 연결하지 못했어요.'}btn.disabled=false});
 $('#logout').addEventListener('click',()=>{S.admin=false;PIN='';try{sessionStorage.removeItem('ts-pin')}catch{};renderAll()});
 $('#atabs').addEventListener('click',e=>{const t=e.target.dataset.t;if(t){S.tab=t;renderAdmin()}});
-function renderAdmin(){renderGate();if(!S.admin)return;
+function renderAdmin(){renderGate();if(!S.admin)return;if(T.pendingAdmin){const k=T.pendingAdmin;T.pendingAdmin=null;S.tab=k.slice(6);setTimeout(()=>{renderAdmin();tourStart(0)},200)}
   $$('#atabs [data-t]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===S.tab));
   $$('#admin [data-p]').forEach(p=>p.hidden=p.dataset.p!==S.tab);
   ({today:renderToday,loans:renderLoans,books:renderBooks,reqs:renderReqs,limit:renderLimit,staff:renderStaff,cfg:renderCfg,event:renderEvent})[S.tab]()}
@@ -1189,20 +1189,30 @@ $('#help-btn').addEventListener('click',()=>$('#help').hidden?openHelp():closeHe
 $('#help-x').addEventListener('click',closeHelp);
 window.addEventListener('hashchange',()=>{if(!$('#help').hidden)setTimeout(renderHelp,0)});
 document.addEventListener('click',e=>{if(e.target.closest?.('#atabs [data-t]')&&!$('#help').hidden)setTimeout(renderHelp,0)});
-const T={i:0,steps:[]};
+
+/* 다음 메뉴로 이어서 안내 */
+const MENU_ORDER=['rank','borrow','request','bingo','admin:today','admin:loans','admin:books','admin:reqs','admin:limit','admin:event','admin:staff','admin:cfg'];
+const menuName=k=>(HELP[k]||{}).t||k;
+function nextMenu(){const k=helpKey(),i=MENU_ORDER.indexOf(k==='admin:gate'?'admin:today':k);return i>=0&&i<MENU_ORDER.length-1?MENU_ORDER[i+1]:null}
+function goMenu(k){if(k.startsWith('admin:')){if(location.hash!=='#admin')location.hash='#admin';if(!S.admin){T.pendingAdmin=k;setTimeout(()=>{tourStartList([['#gate','🔐','관리자 메뉴는 PIN이 필요해요',me.code?'여기부터는 관리자만 볼 수 있어요.\nPIN을 넣으면 관리자 메뉴 안내가 이어져요.':'여기부터는 관리자만 볼 수 있어요.\n먼저 맨 위에서 로그인하고 PIN을 넣으면 안내가 이어져요.']],true);},120);return}S.tab=k.slice(6);renderAdmin()}else location.hash='#'+k;
+  setTimeout(()=>tourStart(0),150)}
+const T={i:0,steps:[],pendingAdmin:null,gate:false};
 function tourShow(){const st=T.steps[T.i];if(!st)return tourEnd();const el=findEl(st[0]);if(!el){T.i++;return tourShow()}
   el.scrollIntoView({block:'center',behavior:'instant'});requestAnimationFrame(()=>{const r=el.getBoundingClientRect(),pad=6,hole=$('#tour-hole'),tip=$('#tour-tip');
    Object.assign(hole.style,{left:r.left-pad+'px',top:r.top-pad+'px',width:r.width+pad*2+'px',height:Math.min(r.height,innerHeight-40)+pad*2+'px'});
    $('#tour-n').textContent=`${T.i+1} / ${T.steps.length}`;$('#tour-t').textContent=st[1]+' '+st[2];$('#tour-d').innerHTML=esc(st[3]).replace(/\n/g,'<br>');
-   $('#tour-p').disabled=T.i===0;$('#tour-nx').textContent=T.i===T.steps.length-1?'끝':'다음';
+   $('#tour-p').disabled=T.i===0;const last=T.i===T.steps.length-1,nm=last&&!T.gate?nextMenu():null,nx=$('#tour-next');$('#tour-nx').textContent=last?(T.gate?'PIN 넣기':'끝'):'다음';
+   nx.hidden=!nm;if(nm)nx.innerHTML=`<p>✨ ${esc(menuName(helpKey()))} 안내가 끝났어요.<br>다음 메뉴로 넘어갈까요?</p><button type="button" id="tour-go">▶ 다음 메뉴: ${esc(menuName(nm))}${nm.startsWith('admin:')&&!S.admin?' (PIN 필요)':''}</button>`;
    const tw=tip.offsetWidth,th=tip.offsetHeight;let top=r.bottom+14,left=Math.min(Math.max(8,r.left),innerWidth-tw-8);if(top+th>innerHeight-8)top=r.top-th-14;if(top<8){top=innerHeight-th-16;left=innerWidth-tw-16}
    tip.style.top=top+'px';tip.style.left=left+'px';$('#tour-nx').focus()})}
-function tourStart(from=0){const H=HELP[helpKey()]||HELP.borrow;T.steps=H.s.filter(s=>findEl(s[0]));if(!T.steps.length)return toast('이 화면에는 따라할 항목이 없어요.');T.i=Math.min(from,T.steps.length-1);closeHelp();$('#tour').hidden=false;tourShow()}
+function tourStartList(list,gate){T.steps=list.filter(s=>findEl(s[0]));T.gate=!!gate;if(!T.steps.length)return;T.i=0;closeHelp();$('#tour').hidden=false;tourShow()}
+function tourStart(from=0){T.gate=false;const H=HELP[helpKey()]||HELP.borrow;T.steps=H.s.filter(s=>findEl(s[0]));if(!T.steps.length)return toast('이 화면에는 따라할 항목이 없어요.');T.i=Math.min(from,T.steps.length-1);closeHelp();$('#tour').hidden=false;tourShow()}
 function tourEnd(){$('#tour').hidden=true}
 $('#help-tour').addEventListener('click',()=>tourStart(0));
 $('#help-list').addEventListener('click',e=>{const li=e.target.closest('li[data-go]');if(!li)return;const H=HELP[helpKey()]||HELP.borrow,sel=H.s[+li.dataset.go][0];const avail=H.s.filter(s=>findEl(s[0]));const k=avail.findIndex(s=>s[0]===sel&&s===H.s[+li.dataset.go]);if(k<0)return toast('지금 화면에서는 보이지 않는 부분이에요.');tourStart(k)});
-$('#tour-nx').addEventListener('click',()=>{T.i++;tourShow()});$('#tour-p').addEventListener('click',()=>{if(T.i>0){T.i--;tourShow()}});
-$('#tour-x').addEventListener('click',tourEnd);$('#tour').addEventListener('click',e=>{if(e.target===$('#tour'))tourEnd()});
+$('#tour-nx').addEventListener('click',()=>{if(T.gate&&T.i===T.steps.length-1){tourEnd();const pin=$('#pin');if(pin&&vis(pin))pin.focus();else $('#me-name').focus();return}T.i++;tourShow()});
+$('#tour-next').addEventListener('click',e=>{if(e.target.id!=='tour-go')return;const nm=nextMenu();tourEnd();if(nm)goMenu(nm)});$('#tour-p').addEventListener('click',()=>{if(T.i>0){T.i--;tourShow()}});
+$('#tour-x').addEventListener('click',()=>{T.pendingAdmin=null;tourEnd()});$('#tour').addEventListener('click',e=>{if(e.target===$('#tour'))tourEnd()});
 document.addEventListener('keydown',e=>{if($('#tour').hidden){if(e.key==='Escape'&&!$('#help').hidden)closeHelp();return}if(e.key==='Escape')tourEnd();if(e.key==='ArrowRight'){T.i++;tourShow()}if(e.key==='ArrowLeft'&&T.i>0){T.i--;tourShow()}});
 window.addEventListener('resize',()=>{if(!$('#tour').hidden)tourShow()});
 
