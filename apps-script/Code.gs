@@ -13,7 +13,7 @@ const SHEETS = {
   requests: ['id','title','author','pub','link','price','qty','name','code','at','period','status','paid','bookId','bookIds','at_승인','at_주문완료','at_입고완료','at_반려','at_신청','history'],
   resetlog: ['id','at','kind','name','email','loans','reqs'],
   staff:    ['id','name','email','at'],
-  boards:   ['id','code','name','seed','at']
+  boards:   ['id','code','name','seed','at','cat','cells']
 };
 const LABELS = {
   books:    ['ID','도서번호','도서명','저자','출판사','비고','ISBN','등록일시'],
@@ -21,9 +21,12 @@ const LABELS = {
   requests: ['ID','도서명','저자','출판사','교보문고 링크','정가(1권)','권수','신청자','본인코드','신청일시','신청기간','상태','실제 구입가','장서ID','장서ID 목록','구매확정일시','주문완료일시','입고완료일시','반려일시','검토중 복귀일시','처리 이력'],
   resetlog: ['ID','일시','구분','초기화한 사람','이메일','삭제한 대출','삭제한 신청'],
   staff:    ['ID','이름','이메일','등록일시'],
-  boards:   ['ID','본인코드','이름','배치값','재조합일시']
+  boards:   ['ID','본인코드','이름','배치값','재조합일시','분야','칸(도서번호)']
 };
 const TAB = { books:'장서', loans:'대출', requests:'신청', resetlog:'초기화기록', staff:'임직원', boards:'빙고판', config:'설정' };
+/* 빙고 분야 (도서번호 기준). 새로 등록한 책은 분야 없음 → 무작위 섞기에만 들어가요. */
+const CATS = {"소설": [1, 11, 12, 13, 16, 17, 34, 38, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 52, 53, 56, 61, 63, 64, 66, 68, 73, 74, 76, 77, 80, 81, 83, 84, 85, 86, 92, 95, 96, 97, 98, 100, 101, 105, 109, 111, 112, 116, 117, 118, 122, 125, 126, 127, 128, 129, 130, 132, 133, 134, 135, 136, 137, 138, 139, 140], "에세이": [30, 36, 39, 70, 79, 91, 93, 102, 108], "인문": [10, 18, 23, 24, 25, 29, 31, 51, 58, 59, 62, 110, 131], "역사": [3, 54, 55, 57, 94, 99], "경제": [2, 4, 6, 7, 15, 27, 75, 82, 114, 120], "과학기술": [5, 14, 26, 32, 35, 37, 60, 65, 71, 78, 106, 107, 115, 119], "자기계발": [8, 9, 19, 20, 21, 22, 28, 33, 67, 69, 72, 87, 88, 89, 90, 103, 104, 113, 121, 123, 124]};
+const CAT_OF = (() => { const m = {}; Object.keys(CATS).forEach(k => CATS[k].forEach(n => m[n] = k)); return m; })();
 const TIME = new Set(['at','loanAt','returnAt','at_승인','at_주문완료','at_입고완료','at_반려','at_신청']);
 const NUM = new Set(['no','bookNo','price','qty','paid','loans','reqs']);
 
@@ -151,11 +154,18 @@ const API = {
     if (b.end && today > b.end) throw new Error('이벤트가 끝나서 빙고판을 섞을 수 없어요.');
     const cur = rows('boards').find(x => x.code === code);
     if (cur && cur.at && Utilities.formatDate(new Date(cur.at), TZ, 'yyyy-MM-dd') === today) throw new Error('빙고판은 하루에 한 번만 다시 섞을 수 있어요. 내일 다시 해 주세요.');
-    const seed = uid();
-    if (cur) update('boards', cur.id, { name, seed, at: Date.now() });
-    else insert('boards', { id: uid(), code, name, seed, at: Date.now() });
-    return { msg: '빙고판을 새로 섞었어요.' };
+    const cat = CATS[q.cat] ? q.cat : '';
+    const mix = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); const t = a[i]; a[i] = a[j]; a[j] = t; } return a; };
+    const nos = rows('books').map(x => x.no).filter(n => n != null);
+    const mine = mix(nos.filter(n => cat && CAT_OF[n] === cat)), rest = mix(nos.filter(n => !(cat && CAT_OF[n] === cat)));
+    if (nos.length < 25) throw new Error('장서가 25권보다 적어서 빙고판을 만들 수 없어요.');
+    const cells = mix(mine.slice(0, 25).concat(rest.slice(0, 25 - Math.min(25, mine.length))));
+    const patch = { name, seed: uid(), at: Date.now(), cat: cat || '무작위', cells: cells.join(',') };
+    if (cur) update('boards', cur.id, patch); else insert('boards', Object.assign({ id: uid(), code }, patch));
+    const fill = cat && mine.length < 25 ? ' ' + cat + ' 분야가 ' + mine.length + '권뿐이라 나머지 ' + (25 - mine.length) + '칸은 무작위로 채웠어요.' : '';
+    return { msg: (cat ? cat + ' 분야로' : '무작위로') + ' 빙고판을 새로 만들었어요.' + fill };
   },
+
   borrow(q) {
     const { name, code } = who(q);
     const b = rows('books').find(x => x.id === q.bookId); if (!b) throw new Error('없는 도서예요.');
@@ -274,13 +284,14 @@ const API = {
 };
 
 function fixHeaders() {
+  const bs = SpreadsheetApp.getActive().getSheetByName(TAB.boards); if (bs && bs.getRange(1, SHEETS.boards.length).getValue() !== LABELS.boards[SHEETS.boards.length - 1]) bs.getRange(1, 1, 1, LABELS.boards.length).setValues([LABELS.boards]).setFontWeight('bold');
   const s = sh('resetlog'); if (s.getRange(1, 5).getValue() === '생년월일') s.getRange(1, 5).setValue('이메일');
   const q = sh('requests'), c = SHEETS.requests.length; if (q.getRange(1, c).getValue() !== '처리 이력') q.getRange(1, c).setValue('처리 이력').setFontWeight('bold');
 }
 function loadAll() {
   fixHeaders();
   const strip = a => a.map(o => { const c = Object.assign({}, o); delete c._row; return c; });
-  return { books: strip(rows('books')), loans: strip(rows('loans')), requests: strip(rows('requests')), resetlog: strip(rows('resetlog')), boards: strip(rows('boards')), cfg: Object.assign(cfgGet(), { hasPin: !!props().getProperty('pinHash'), hasStaff: rows('staff').length > 0 }), now: Date.now() };
+  return { books: strip(rows('books')).map(x => Object.assign(x, { cat: CAT_OF[x.no] || '' })), cats: Object.keys(CATS), loans: strip(rows('loans')), requests: strip(rows('requests')), resetlog: strip(rows('resetlog')), boards: strip(rows('boards')), cfg: Object.assign(cfgGet(), { hasPin: !!props().getProperty('pinHash'), hasStaff: rows('staff').length > 0 }), now: Date.now() };
 }
 const json = o => ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON);
 function doGet() { return json({ ok: true, data: loadAll() }); }
