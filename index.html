@@ -38,6 +38,7 @@ tr.mine td{background:var(--hi)}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--soft)}.stack td:empty{display:none}}
 .badge.k-out{background:#ffc400;color:#3d2c00;box-shadow:0 0 0 2px light-dark(#fff3c4,#5a4500)}.badge.k-in{background:var(--ink);color:light-dark(#fff,#13242e)}
 th.nw{white-space:nowrap}
+@media(max-width:600px){.brow .kyo,.bhead .kyo{display:none}.bhead .no,.brow .no{width:40px;flex:none}.bhead .st,.brow .st{width:100px}.chips{gap:4px}.chips button{padding:3px 8px;font-size:12.5px;min-height:32px}#me-name{flex:0 0 92px!important;width:92px!important;min-width:0}.mail span{font-size:13px;padding-right:8px}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -296,6 +297,7 @@ nav.sub button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-c
 .mb{display:inline-grid;grid-template-columns:repeat(5,7px);gap:1.5px;vertical-align:middle}.mb i{width:7px;height:7px;border-radius:1.5px;background:var(--line)}.mb i.o{background:var(--br)}.mb i.l{background:#ff5a00}
 #bg-rows td{vertical-align:middle}#bg-rows tr.me td{background:var(--hi)}
 @media(max-width:900px){.rankgrid,.bingogrid{grid-template-columns:1fr}.bc .t{font-size:12px}}
+@media(max-width:600px){.chips{gap:4px}.chips button{padding:3px 9px;font-size:12.5px;min-height:32px}}
 @media(max-width:520px){.bc{padding:4px}.bc .f,.bc .n{display:none}.bc .t{font-size:11px;line-height:1.25;-webkit-line-clamp:3}.bc.on .stamp{top:auto;bottom:3px;right:3px;width:18px;height:18px}.bc.on .stamp svg{width:12px;height:12px}.bg-head{grid-template-columns:1fr}.bg-when{text-align:left}}
 </style>
 <main id="v-rank" class="wrap" hidden>
