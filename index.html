@@ -287,6 +287,17 @@ nav.sub button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-c
 .bg-head h2{display:flex;align-items:center;gap:8px;margin:0 0 4px;font-size:24px}
 .bg-when{text-align:right}.bg-when b{display:block;font-size:26px;color:#ff5a00}
 .bg-prize{display:inline-flex;align-items:center;gap:6px;margin-top:8px;padding:4px 12px;border-radius:99px;background:var(--mag);color:#fff;font-weight:800;font-size:14px}
+.prizes{margin-top:16px}.pz-h{display:flex;align-items:center;gap:12px}.pz-gift{font-size:34px;line-height:1}
+.pz-row{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin-top:14px}
+.pz{position:relative;display:flex;flex-direction:column;align-items:center;gap:8px;padding:14px 8px 12px;border:1.5px solid var(--line);border-radius:14px;background:var(--card);text-align:center}
+.pz.me{border-color:#ff3b1f;box-shadow:0 0 0 3px light-dark(#ffe0d9,#5a1a10)}
+.pz .me-tag{position:absolute;top:-10px;padding:1px 8px;border-radius:99px;background:#ff3b1f;color:#fff;font-size:12px;font-weight:800}
+.ball{position:relative;display:inline-grid;place-items:center;width:58px;height:58px;border-radius:50%;background:radial-gradient(circle at 32% 28%,rgba(255,255,255,.55),transparent 42%),var(--bc);box-shadow:inset 0 -4px 0 rgba(0,0,0,.18),0 2px 4px rgba(0,0,0,.15)}
+.ball b{display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:#fff;color:#13232c;font-size:19px;font-weight:900;font-family:Overpass,sans-serif}
+.pz .lb{font-weight:800;font-size:15px}.pz .amt{font-weight:900;font-size:20px;color:#ff3b1f}.pz .amt small{font-size:13px;color:var(--soft);font-weight:700;margin-left:1px}
+.ball.sm{width:30px;height:30px;box-shadow:inset 0 -2px 0 rgba(0,0,0,.18)}.ball.sm b{width:18px;height:18px;font-size:11px}
+@media(max-width:700px){.pz-row{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:420px){.pz{padding:12px 4px 10px}.ball{width:46px;height:46px}.ball b{width:26px;height:26px;font-size:15px}.pz .amt{font-size:16px}}
 .bingogrid{grid-template-columns:minmax(0,3fr) minmax(0,2fr);margin-top:16px}
 .bboard{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-top:10px}
 .bc{position:relative;aspect-ratio:1/1;display:flex;flex-direction:column;gap:2px;padding:7px;border:1.5px solid var(--line);border-radius:10px;background:var(--card);cursor:pointer;overflow:hidden;text-align:left;color:var(--ink);font-weight:400;min-height:0}
@@ -336,23 +347,29 @@ nav.sub button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-c
       </div>
       <div class="bg-when" id="bg-when"></div>
       <ul class="rules tight" style="grid-column:1/-1;margin-top:6px">
-        <li><span class="ri"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M4 5a2 2 0 0 1 2-2h13v15H6a2 2 0 0 0-2 2z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M4 20a2 2 0 0 0 2 2h13v-4" fill="none" stroke="currentColor" stroke-width="2"/></svg></span><span>빙고판 25칸은 장서 중 <b>여러 분야에서 고른 책</b>이에요. 칸 배치는 <b>사람마다 달라요</b>.</span></li>
+        <li><span class="ri"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M4 5a2 2 0 0 1 2-2h13v15H6a2 2 0 0 0-2 2z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M4 20a2 2 0 0 0 2 2h13v-4" fill="none" stroke="currentColor" stroke-width="2"/></svg></span><span>빙고판 25칸은 장서 중 <b>여러 분야에서 고른 책</b>이에요.</span></li>
+        <li><span class="ri"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M3 7h3.5c2 0 3.3 1 4.5 2.8l2 3.4c1.2 1.8 2.5 2.8 4.5 2.8H21M3 17h3.5c1.5 0 2.6-.6 3.6-1.7M14 8.7c1-1.1 2.1-1.7 3.6-1.7H21M18 4l3 3-3 3M18 14l3 3-3 3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span>칸 배치는 <b>사람마다 달라요</b>.</span></li>
         <li><span class="ri"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span>칸의 책을 이벤트 기간에 빌려서 <b>반납하면</b> 그 칸이 채워져요.</span></li>
-        <li><span class="ri"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3 12h18" stroke="currentColor" stroke-width="3"/></svg></span><span>가로, 세로, 대각선 중 한 줄을 모두 채우면 <b>빙고 1줄</b>이에요. 최대 12줄까지 만들 수 있어요.</span></li>
+        <li><span class="ri"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3 12h18" stroke="currentColor" stroke-width="3"/></svg></span><span>가로, 세로, 대각선 중 한 줄을 모두 채우면 <b>빙고 1줄</b>이에요.</span></li>
+        <li><span class="ri"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></span><span>최대 <b>12줄</b>까지 만들 수 있어요.</span></li>
         <li class="w"><span class="ri"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="12" cy="14" r="6" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 3l3 6M16 3l-3 6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span><span>순위는 <b>빙고 줄 수 → 채운 칸 수 → 먼저 채운 사람</b> 순서예요.</span></li>
       </ul>
+    </div>
+    <div class="panel prizes">
+      <div class="pz-h"><span class="pz-gift" aria-hidden="true">🎁</span><div><h2 style="margin:0">빙고 상품</h2><p class="muted" style="margin:2px 0 0">이벤트가 끝났을 때의 빙고 줄 수로 정해요.</p><p class="muted" style="margin:0">상품은 문화상품권이에요.</p></div></div>
+      <div class="pz-row" id="pz-row"></div>
     </div>
     <div class="grid2 bingogrid">
       <div class="panel">
         <h2 style="margin:0">내 빙고판</h2>
         <div class="bg-me" id="bg-me"></div>
-        <p class="muted" style="margin:6px 0 0">칸을 누르면 대출 화면에서 그 책을 찾아 줘요. <span class="badge b-lent mini">대출 중</span>인 책은 반납된 뒤에 빌릴 수 있어요.</p>
+        <ul class="rules tight" style="margin:8px 0 0"><li><span class="ri"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16 16l5 5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></span><span>칸을 누르면 <b>대출 화면</b>에서 그 책을 찾아 줘요.</span></li><li><span class="ri"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 7.5V12l3 2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span><span><span class="badge b-lent mini">대출 중</span>인 책은 반납된 뒤에 빌릴 수 있어요.</span></li></ul>
         <div class="bboard" id="bg-board"></div>
       </div>
       <div class="panel">
         <h2 style="margin:0 0 4px">빙고 랭킹 현황판</h2>
         <p class="muted" style="margin:0 0 8px" id="bg-sum"></p>
-        <div class="scroll"><table><thead><tr><th>순위</th><th>이름</th><th>빙고</th><th>채운 칸</th><th>판</th></tr></thead><tbody id="bg-rows"></tbody></table></div>
+        <div class="scroll"><table><thead><tr><th>순위</th><th>이름</th><th>빙고</th><th>채운 칸</th><th>상품</th><th>판</th></tr></thead><tbody id="bg-rows"></tbody></table></div>
       </div>
     </div>
   </section>
@@ -900,8 +917,11 @@ $('#pinform').addEventListener('submit',async e=>{e.preventDefault();const o=$('
 
 
 /* ================= 랭킹 · 빙고 ================= */
-const BINGO_DEF={title:'2027 상반기 독서 빙고',start:'2027-01-01',end:'2027-06-30',prize:'빙고 우수자에게 문화상품권을 드려요',
+const BINGO_DEF={title:'2027 상반기 독서 빙고',start:'2027-01-01',end:'2027-06-30',prize:'빙고 줄 수에 따라 문화상품권을 드려요',
   cells:[[77,'한국 소설'],[105,'일본 소설'],[68,'SF'],[98,'한국 SF'],[116,'스릴러'],[61,'고전 문학'],[101,'영미 문학'],[50,'단편 소설'],[60,'우주 과학'],[35,'과학 에세이'],[119,'생물학'],[54,'인류사'],[57,'세계사'],[99,'한국사'],[27,'경제 전망'],[114,'재테크'],[7,'행동경제학'],[90,'자기계발'],[10,'철학'],[58,'인문 교양'],[8,'글쓰기'],[72,'업무 스킬'],[78,'AI · 기술'],[104,'심리학'],[91,'에세이']]};
+const TIERS=[[1,5000,'#2e9e4f'],[2,10000,'#1e88e5'],[3,15000,'#8e44ad'],[4,20000,'#ff9800'],[5,30000,'#ff3b1f']];
+const tierOf=n=>{let t=null;for(const x of TIERS)if(n>=x[0])t=x;return t};
+const ball=(n,c,sm)=>`<span class="ball${sm?' sm':''}" style="--bc:${c}"><b>${n}</b></span>`;
 const bingo=()=>{try{const c=S.cfg.bingo?JSON.parse(S.cfg.bingo):null;if(c&&Array.isArray(c.cells)&&c.cells.length===25)return c}catch{}return BINGO_DEF};
 const dayMs=s=>new Date(s+'T00:00:00').getTime();
 const shortT=t=>{t=String(t||'');const p=t.split(' - ');return p.length>1&&/(장편소설|소설|에세이)$/.test(p[0].trim())?p[1]:p[0]};
@@ -942,17 +962,18 @@ $('#pop-per').addEventListener('click',e=>{const b=e.target.closest('button[data
 $('#pop-list').addEventListener('click',e=>{const li=e.target.closest('li[data-no]');if(li)findBook(li.dataset.no)});
 function renderBingo(){const c=bingo(),a=dayMs(c.start),b=dayMs(c.end)+864e5,now=Date.now(),dd=t=>Math.ceil((t-now)/864e5);
   const fd=s=>{const[y,m,d]=s.split('-');return`${y}년 ${+m}월 ${+d}일`};
-  $('#bg-title').textContent=c.title;$('#bg-prize').textContent=c.prize||'빙고 우수자에게 상품을 드려요';$('#bg-period').textContent=`이벤트 기간: ${fd(c.start)} ~ ${fd(c.end)}`;
+  $('#bg-title').textContent=c.title;$('#bg-prize').textContent=c.prize||'빙고 줄 수에 따라 문화상품권을 드려요';$('#bg-period').textContent=`이벤트 기간: ${fd(c.start)} ~ ${fd(c.end)}`;
   $('#bg-when').innerHTML=now<a?`<span class="muted">시작까지</span><b>D-${dd(a)}</b>`:now<b?`<span class="muted">마감까지</span><b>D-${Math.max(0,dd(b)-1)||'DAY'}</b>`:`<span class="muted">이벤트 종료</span><b style="color:var(--ink)">최종 결과</b>`;
   const all=[...bingoDone(c).values()].map(o=>scoreOf(o,c)).sort((x,y)=>y.lines-x.lines||y.n-x.n||x.last-y.last);
   const mine=me.code?(all.find(o=>o.code===me.code)||scoreOf({code:me.code,name:me.name,cells:new Map()},c)):null;
   const bd=mine?mine.bd:boardOf('',c),byNo=new Map(S.books.map(x=>[String(x.no),x]));
-  $('#bg-me').innerHTML=mine?`<span class="k l"><b class="num">${mine.lines}</b>빙고</span><span class="k c"><b class="num">${mine.n}</b>/ 25칸</span><span class="muted">${(()=>{const i=all.indexOf(mine);return i>=0?`현재 <b>${rankNo(all,i,x=>x.lines*100+x.n)}위</b> · 참가자 ${all.length}명`:'아직 채운 칸이 없어요. 첫 칸을 채워 보세요!'})()}</span>`:'<span class="muted">맨 위에서 로그인하면 내 빙고판이 만들어져요. 지금은 예시 배치예요.</span>';
+  {const mt=mine?tierOf(mine.lines):null;$('#pz-row').innerHTML=TIERS.map((t,i)=>`<div class="pz${mt&&mt[0]===t[0]?' me':''}">${mt&&mt[0]===t[0]?'<span class="me-tag">지금 내 상품</span>':''}${ball(t[0],t[2])}<span class="lb">${t[0]}빙고${i===TIERS.length-1?' 이상':''}</span><span class="amt num">${t[1].toLocaleString()}<small>원</small></span></div>`).join('')}
+  $('#bg-me').innerHTML=mine?`<span class="k l"><b class="num">${mine.lines}</b>빙고</span><span class="k c"><b class="num">${mine.n}</b>/ 25칸</span><span class="muted">${(()=>{const i=all.indexOf(mine);return i>=0?`현재 <b>${rankNo(all,i,x=>x.lines*100+x.n)}위</b> · 참가자 ${all.length}명`:'아직 채운 칸이 없어요.<br>첫 칸을 채워 보세요!'})()}</span>`:'<span class="muted">맨 위에서 로그인하면 내 빙고판이 만들어져요.<br>지금은 예시 배치예요.</span>';
   $('#bg-board').innerHTML=bd.map((k,pos)=>{const[no,f]=c.cells[k],bk=byNo.get(String(no)),on=mine&&mine.on[pos],ln=mine&&mine.lnCells.has(pos),l=bk&&!on?loanOf(bk.id):null;
     return`<button type="button" class="bc${on?' on':''}${ln?' ln':''}" data-no="${esc(no)}" title="${esc(bk?bk.title:'장서에 없는 번호')}">${on?`<span class="stamp">${'<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>'}</span>`:''}<span class="f">${esc(f||'')}</span><span class="t">${esc(bk?shortT(bk.title):'장서에 없음')}</span><span class="n num">${on?md(ld(mine.cells.get(k)))+' 반납':'No. '+esc(no)}</span>${l?`<span class="s badge ${isMe(l)?'b-mine':'b-lent'} mini">${isMe(l)?'내 대출':'대출 중'}</span>`:''}</button>`}).join('');
   $('#bg-sum').textContent=all.length?`참가자 ${all.length}명 · 빙고 1줄 이상 ${all.filter(o=>o.lines).length}명`:'아직 채운 칸이 있는 사람이 없어요.';
   const top=all.slice(0,20);if(mine&&all.includes(mine)&&!top.includes(mine))top.push(mine);
-  $('#bg-rows').innerHTML=top.length?top.map(o=>{const i=all.indexOf(o),r=rankNo(all,i,x=>x.lines*100+x.n);return`<tr class="${o.code===me.code?'me':''}"><td>${medal(r)}</td><td><b>${esc(o.name)}</b>${o.code===me.code?'<span class="youchip">나</span>':''}</td><td class="num"><b style="color:${o.lines?'#ff5a00':'var(--soft)'};font-size:18px">${o.lines}</b>줄</td><td class="num">${o.n}칸<div class="muted" style="font-size:12px">${md(ld(o.last))}</div></td><td><span class="mb">${o.on.map((v,p)=>`<i class="${o.lnCells.has(p)?'l':v?'o':''}"></i>`).join('')}</span></td></tr>`}).join(''):'<tr><td colspan="5" class="empty">첫 번째 칸을 채우는 사람이 1위예요!</td></tr>'}
+  $('#bg-rows').innerHTML=top.length?top.map(o=>{const i=all.indexOf(o),r=rankNo(all,i,x=>x.lines*100+x.n);return`<tr class="${o.code===me.code?'me':''}"><td>${medal(r)}</td><td><b>${esc(o.name)}</b>${o.code===me.code?'<span class="youchip">나</span>':''}</td><td class="num">${(()=>{const t=tierOf(o.lines);return o.lines?ball(o.lines,(t||TIERS[0])[2],1):'<span class="muted">0줄</span>'})()}</td><td class="num">${o.n}칸<div class="muted" style="font-size:12px">${md(ld(o.last))}</div></td><td class="num" style="white-space:nowrap">${(()=>{const t=tierOf(o.lines);return t?`<b style="color:#ff3b1f">${t[1].toLocaleString()}원</b>`:'<span class="muted">-</span>'})()}</td><td><span class="mb">${o.on.map((v,p)=>`<i class="${o.lnCells.has(p)?'l':v?'o':''}"></i>`).join('')}</span></td></tr>`}).join(''):'<tr><td colspan="6" class="empty">첫 번째 칸을 채우는 사람이 1위예요!</td></tr>'}
 $('#bg-board').addEventListener('click',e=>{const b=e.target.closest('.bc[data-no]');if(b&&!b.classList.contains('on'))findBook(b.dataset.no)});
 /* 관리자: 빙고 설정 */
 function bgParse(){const lines=$('#bg-cells').value.split('\n').map(s=>s.trim()).filter(Boolean),cells=[],bad=[],seen=new Set();
