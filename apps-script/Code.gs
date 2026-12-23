@@ -158,7 +158,7 @@ function checkPin(pin) {
 }
 
 /* ---------- 요청 처리 ---------- */
-const ADMIN = ['staffList','staffSave','staffDelete','adminLogin','adminReturn','saveBook','deleteBook','undoReceive','reqStatus','reqPrice','reqPaid','registerFromReq','saveCfg','saveBingo','bingoPaid','changePin','resetData'];
+const ADMIN = ['staffList','staffSave','staffDelete','adminLogin','adminReturn','saveBook','deleteBook','undoReceive','reqStatus','reqPrice','reqPaid','registerFromReq','saveCfg','saveBingo','bingoPaid','bingoSettle','changePin','resetData'];
 const API = {
   load: () => ({}),
   bingoSubmit(q) {
@@ -166,7 +166,8 @@ const API = {
     if (!evOk(q.ev)) throw new Error('이벤트를 확인하지 못했어요. 새로고침해 주세요.');
     const ev = q.ev, b = evConf(ev);
     const today = Utilities.formatDate(new Date(), TZ, 'yyyy-MM-dd');
-    if (b.end) { const last = Utilities.formatDate(new Date(parseT(b.end) + 7 * 864e5), TZ, 'yyyy-MM-dd'); if (today > last) throw new Error('제출 기간이 지났어요. (종료일로부터 7일까지)'); }
+    if (b.end) { const gr = +b.grace > 0 ? +b.grace : 30, last = Utilities.formatDate(new Date(parseT(b.end) + gr * 864e5), TZ, 'yyyy-MM-dd'); if (today > last) throw new Error('제출 기간이 지났어요. (종료일로부터 ' + gr + '일까지)');
+      if (b.start && today < b.start) throw new Error('이벤트가 시작되면 제출할 수 있어요.'); }
     let board; try { board = JSON.parse(q.board || ''); } catch (e) { throw new Error('빙고판을 읽지 못했어요.'); }
     if (!Array.isArray(board) || board.length !== 25) throw new Error('빙고판을 읽지 못했어요.');
     const rec = { name, at: Date.now(), title: String(q.title || b.title || '').slice(0, 40), lines: Math.max(0, Math.min(12, +q.lines || 0)), filled: Math.max(0, Math.min(25, +q.filled || 0)), prize: Math.max(0, +q.prize || 0), board: JSON.stringify(board).slice(0, 5000) };
@@ -174,6 +175,13 @@ const API = {
     if (cur && cur.paid === '지급') throw new Error('이미 상품을 받아서 다시 제출할 수 없어요.');
     if (cur) update('submits', cur.id, Object.assign(rec, { ev })); else insert('submits', Object.assign({ id: uid(), code, paid: '', ev }, rec));
     return { msg: '빙고판을 관리자에게 제출했어요. (' + rec.lines + '빙고)' };
+  },
+  bingoSettle(q) {
+    if (!evOk(q.ev)) throw new Error('이벤트를 확인하지 못했어요.');
+    let m = {}; try { m = JSON.parse(cfgGet().bingoEvents || '{}'); } catch (e) {}
+    m[q.ev] = Object.assign({}, m[q.ev], { settled: !!q.on, settledAt: q.on ? fmtT(Date.now()) : '', settledBy: q.on ? who(q).name : '' });
+    cfgSet({ bingoEvents: JSON.stringify(m) });
+    return { msg: q.on ? '정산 완료로 표시했어요.' : '정산 완료를 취소했어요.' };
   },
   bingoPaid(q) {
     const s = rows('submits').find(x => x.id === q.id); if (!s) throw new Error('없는 제출이에요.');
@@ -299,7 +307,7 @@ const API = {
     if (!d.test(b.start) || !d.test(b.end) || b.start > b.end) throw new Error('이벤트 기간을 확인하세요.');
     if (!evOk(q.ev)) throw new Error('이벤트를 확인하지 못했어요.');
     let m = {}; try { m = JSON.parse(cfgGet().bingoEvents || '{}'); } catch (e) {}
-    m[q.ev] = { title: String(b.title || '독서 빙고').slice(0, 40), start: b.start, end: b.end, prize: String(b.prize || '').slice(0, 60), cells };
+    m[q.ev] = Object.assign({}, m[q.ev], { title: String(b.title || '독서 빙고').slice(0, 40), start: b.start, end: b.end, prize: String(b.prize || '').slice(0, 60), grace: Math.max(0, Math.min(90, Math.floor(+b.grace || 30))), cells });
     cfgSet({ bingoEvents: JSON.stringify(m) });
     return { msg: '독서 빙고 설정을 저장했어요.' };
   },
