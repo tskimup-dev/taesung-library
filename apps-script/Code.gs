@@ -82,7 +82,7 @@ function remove(name, id) { const o = rows(name).find(x => x.id === id); if (o) 
 function cfgGet() {
   const s = sh('config'), n = s.getLastRow(), o = {};
   if (n >= 2) s.getRange(2, 1, n - 1, 2).getValues().forEach(([k, v]) => { if (k) o[k] = String(v); });
-  return { maxLoans: +o.maxLoans || 5, annualLimit: o.annualLimit !== undefined && o.annualLimit !== '' ? +o.annualLimit : 100000, reqOpen: o.reqOpen || 'auto' };
+  return { maxLoans: +o.maxLoans || 5, annualLimit: o.annualLimit !== undefined && o.annualLimit !== '' ? +o.annualLimit : 100000, reqOpen: o.reqOpen || 'auto', bingo: o.bingo || '' };
 }
 function cfgSet(patch) {
   const s = sh('config'), n = s.getLastRow(), vals = n >= 2 ? s.getRange(2, 1, n - 1, 1).getValues().map(r => r[0]) : [];
@@ -139,7 +139,7 @@ function checkPin(pin) {
 }
 
 /* ---------- 요청 처리 ---------- */
-const ADMIN = ['staffList','staffSave','staffDelete','adminLogin','adminReturn','saveBook','deleteBook','undoReceive','reqStatus','reqPrice','reqPaid','registerFromReq','saveCfg','changePin','resetData'];
+const ADMIN = ['staffList','staffSave','staffDelete','adminLogin','adminReturn','saveBook','deleteBook','undoReceive','reqStatus','reqPrice','reqPaid','registerFromReq','saveCfg','saveBingo','changePin','resetData'];
 const API = {
   load: () => ({}),
   borrow(q) {
@@ -231,6 +231,15 @@ const API = {
     for (let i = 0; i < (+r.qty || 1); i++) { const id = 'b' + uid(); insert('books', { id, no, title, author: q.author || '', pub: q.pub || '', note: q.note || '', at: Date.now() }); ids.push(id); nos.push(no++); }
     update('requests', r.id, { status: '입고완료', at_입고완료: Date.now(), bookId: ids[0], bookIds: ids, history: hist(r, LBL[r.status] + ' → 입고완료 (장서 ' + nos.join(', ') + '번)', q.by) });
     return { msg: '「' + title + '」 장서 등록 완료 (' + nos.join(', ') + '번)' };
+  },
+  saveBingo(q) {
+    let b; try { b = JSON.parse(q.bingo || ''); } catch (e) { throw new Error('빙고 설정을 읽지 못했어요.'); }
+    const cells = (b.cells || []).map(x => [Math.floor(+x[0]), String(x[1] || '').slice(0, 20)]);
+    if (cells.length !== 25 || new Set(cells.map(x => x[0])).size !== 25 || cells.some(x => !(x[0] > 0))) throw new Error('빙고 칸은 서로 다른 도서번호 25개여야 해요.');
+    const d = /^\d{4}-\d{2}-\d{2}$/;
+    if (!d.test(b.start) || !d.test(b.end) || b.start > b.end) throw new Error('이벤트 기간을 확인하세요.');
+    cfgSet({ bingo: JSON.stringify({ title: String(b.title || '독서 빙고').slice(0, 40), start: b.start, end: b.end, prize: String(b.prize || '').slice(0, 60), cells }) });
+    return { msg: '독서 빙고 설정을 저장했어요.' };
   },
   saveCfg(q) { cfgSet({ maxLoans: Math.max(1, +q.maxLoans || 5), annualLimit: Math.max(0, +q.annualLimit || 0), reqOpen: ['auto','open','closed'].indexOf(q.reqOpen) >= 0 ? q.reqOpen : 'auto' }); return { msg: '운영 규칙을 저장했어요.' }; },
   resetPinPage(q) {

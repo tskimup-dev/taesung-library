@@ -68,7 +68,7 @@ nav.main a[aria-current=page]{background:var(--bg)}
   <div class="hright">
     <form id="login" class="login" autocomplete="off"><input id="me-name" placeholder="이름" aria-label="이름" autocomplete="name"><span class="mail"><input id="me-birth" inputmode="email" autocapitalize="off" spellcheck="false" placeholder="이메일 아이디" aria-label="이메일 아이디"><span>@rndhelp.co.kr</span></span><button>로그인</button></form>
     <div id="who" class="login" hidden><b id="who-n"></b><button type="button" class="ghost sm" id="logout-me">로그아웃</button></div>
-  <nav class="main"><a href="#borrow" id="nb">대출 · 반납</a><a href="#request" id="nr">도서 신청</a><a href="#admin" id="na">관리자</a></nav></div>
+  <nav class="main"><a href="#borrow" id="nb">대출 · 반납</a><a href="#request" id="nr">도서 신청</a><a href="#rank" id="nk">랭킹 · 빙고</a><a href="#admin" id="na">관리자</a></nav></div>
 </div></header>
 <p class="wrap muted" id="status" style="padding-top:10px">데이터를 불러오는 중…</p>
 
@@ -246,6 +246,97 @@ nav.sub button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-c
 @media(max-width:600px){#bwrap{max-height:70vh}#bwrap td{padding-block:2px}}
 .pin{width:110px;min-height:36px;padding:4px 8px;font-size:14px}
 </style>
+<!-- ===== 랭킹 · 빙고 ===== -->
+<style>
+.rankgrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.rk-h{display:flex;align-items:center;gap:8px;margin:0 0 4px}.rk-h h2{margin:0}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 6px}
+.chips button{min-height:34px;padding:4px 12px;font-size:14px;background:transparent;color:var(--ink);border:1.5px solid var(--line);border-radius:99px}
+.chips button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.rk-t{font-size:15px;font-weight:800;margin:10px 0 4px}
+.rk{list-style:none;margin:0;padding:0}
+.rk li{display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:4px 10px;align-items:center;padding:9px 6px;border-bottom:1px solid var(--line)}
+.rk li.me{background:var(--hi);border-radius:8px}
+.md{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;font-weight:800;font-size:14px;background:var(--sea);color:var(--ink)}
+.m1{background:#ffc400;color:#3d2c00;box-shadow:0 0 0 3px light-dark(#fff3c4,#5a4500)}.m2{background:#c9d1d8;color:#24323a}.m3{background:#e0a06a;color:#3a2210}
+.rk .nm{font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rk .nm .no{color:var(--br);margin-right:6px}
+.rk .sub{grid-column:2/3;font-size:13px;color:var(--soft)}
+.rk .bar{grid-column:2/3;height:6px;border-radius:9px;background:var(--line);overflow:hidden}.rk .bar i{display:block;height:100%;background:var(--br);border-radius:9px}
+.rk .pop .bar i{background:#ff5a00}
+.rk .ct{grid-row:1/3;grid-column:3;font-weight:800;font-size:18px;text-align:right}.rk .ct small{font-size:13px;color:var(--soft);font-weight:700;margin-left:2px}
+.rk li.pop{cursor:pointer}.rk li.pop:hover{background:var(--sea)}
+.youchip{display:inline-block;margin-left:6px;padding:0 7px;border-radius:99px;background:#1565c0;color:#fff;font-size:12px;vertical-align:2px}
+.bg-head{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px 20px;align-items:start;background:linear-gradient(135deg,light-dark(#fff4d6,#2b3320),light-dark(#e6f5ea,#163746))}
+.bg-head h2{display:flex;align-items:center;gap:8px;margin:0 0 4px;font-size:24px}
+.bg-when{text-align:right}.bg-when b{display:block;font-size:26px;color:#ff5a00}
+.bg-prize{display:inline-flex;align-items:center;gap:6px;margin-top:8px;padding:4px 12px;border-radius:99px;background:var(--mag);color:#fff;font-weight:800;font-size:14px}
+.bingogrid{grid-template-columns:minmax(0,3fr) minmax(0,2fr);margin-top:16px}
+.bboard{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-top:10px}
+.bc{position:relative;aspect-ratio:1/1;display:flex;flex-direction:column;gap:2px;padding:7px;border:1.5px solid var(--line);border-radius:10px;background:var(--card);cursor:pointer;overflow:hidden;text-align:left;color:var(--ink);font-weight:400;min-height:0}
+.bc:hover{border-color:var(--br)}
+.bc .f{font-size:11px;font-weight:800;color:var(--br)}
+.bc .t{font-size:13px;font-weight:800;line-height:1.3;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.bc .n{margin-top:auto;font-size:11px;color:var(--soft)}
+.bc .s{position:absolute;right:5px;bottom:5px}
+.bc.on{background:light-dark(#e3f4e5,#17402a);border-color:var(--br)}
+.bc.on .stamp{position:absolute;right:4px;top:4px;display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--br);color:#fff}
+.bc.ln{background:light-dark(#fff1b8,#4a3d00);border-color:#ffc400;box-shadow:inset 0 0 0 2px #ffc400}.bc.ln .stamp{background:#ff5a00}
+.badge.mini{font-size:12px;padding:1px 8px}.bc .mini{font-size:10px;padding:0 6px}
+.bg-me{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;margin-top:4px}
+.bg-me .k{display:flex;align-items:baseline;gap:4px}.bg-me .k b{font-size:28px;font-weight:800}.bg-me .k.l b{color:#ff5a00}.bg-me .k.c b{color:var(--br)}
+.mb{display:inline-grid;grid-template-columns:repeat(5,7px);gap:1.5px;vertical-align:middle}.mb i{width:7px;height:7px;border-radius:1.5px;background:var(--line)}.mb i.o{background:var(--br)}.mb i.l{background:#ff5a00}
+#bg-rows td{vertical-align:middle}#bg-rows tr.me td{background:var(--hi)}
+@media(max-width:900px){.rankgrid,.bingogrid{grid-template-columns:1fr}.bc .t{font-size:12px}}
+@media(max-width:520px){.bc{padding:4px}.bc .f,.bc .n{display:none}.bc .t{font-size:11px;line-height:1.25;-webkit-line-clamp:3}.bc.on .stamp{top:auto;bottom:3px;right:3px;width:18px;height:18px}.bc.on .stamp svg{width:12px;height:12px}.bg-head{grid-template-columns:1fr}.bg-when{text-align:left}}
+</style>
+<main id="v-rank" class="wrap" hidden>
+  <section class="sec grid2 rankgrid">
+    <div class="panel">
+      <div class="rk-h"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M7 4h10v4a5 5 0 0 1-10 0V4z" fill="#ffc400" stroke="#b38600" stroke-width="1.4"/><path d="M7 6H4v1a3 3 0 0 0 3 3M17 6h3v1a3 3 0 0 1-3 3" fill="none" stroke="#b38600" stroke-width="1.6"/><path d="M10 13h4l-.6 3h-2.8zM8 20h8v-2H8z" fill="#b38600"/></svg><h2>다독왕 랭킹</h2></div>
+      <p class="muted" style="margin:0">반납한 책 수 기준이에요. 같은 책을 다시 빌려도 한 권으로 세요.</p>
+      <div class="chips" id="rk-per" role="group" aria-label="다독왕 기간"></div>
+      <div class="rk-t" id="rk-t"></div>
+      <ol class="rk" id="rk-list"></ol>
+    </div>
+    <div class="panel">
+      <div class="rk-h"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 2c1 4 6 6 6 12a6 6 0 0 1-12 0c0-3 1.5-5 3-6.5 0 2 1 3.5 2.5 3.5C11 8 11 5 12 2z" fill="#ff5a00"/><path d="M12 13c.6 2 3 2.6 3 5a3 3 0 0 1-6 0c0-1.6 1-2.6 2-3.2.2.9.6 1.4 1.2 1.4-.4-1-.6-2 -.2-3.2z" fill="#ffc400"/></svg><h2>인기 많은 책</h2></div>
+      <p class="muted" style="margin:0">빌린 사람 수 기준이에요. 책을 누르면 대출 화면에서 찾아 줘요.</p>
+      <div class="chips" id="pop-per" role="group" aria-label="인기 도서 기간"></div>
+      <div class="rk-t" id="pop-t"></div>
+      <ol class="rk" id="pop-list"></ol>
+    </div>
+  </section>
+  <section class="sec" style="padding-top:0">
+    <div class="panel bg-head">
+      <div>
+        <h2><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M9 3v18M15 3v18M3 9h18M3 15h18" stroke="currentColor" stroke-width="1.6"/><path d="M4.5 4.5l15 15" stroke="#d6127e" stroke-width="2.4" stroke-linecap="round"/></svg><span id="bg-title"></span></h2>
+        <div class="muted" id="bg-period"></div>
+        <span class="bg-prize"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><rect x="3" y="9" width="18" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3 13h18M12 9v12" stroke="currentColor" stroke-width="2"/><path d="M12 9c-2-4-6-4-6-1.5S10 9 12 9c2 0 6-.5 6-1.5S14 5 12 9z" fill="none" stroke="currentColor" stroke-width="1.8"/></svg><span id="bg-prize"></span></span>
+      </div>
+      <div class="bg-when" id="bg-when"></div>
+      <ul class="rules tight" style="grid-column:1/-1;margin-top:6px">
+        <li><span class="ri"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M4 5a2 2 0 0 1 2-2h13v15H6a2 2 0 0 0-2 2z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M4 20a2 2 0 0 0 2 2h13v-4" fill="none" stroke="currentColor" stroke-width="2"/></svg></span><span>빙고판 25칸은 장서 중 <b>여러 분야에서 고른 책</b>이에요. 칸 배치는 <b>사람마다 달라요</b>.</span></li>
+        <li><span class="ri"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span>칸의 책을 이벤트 기간에 빌려서 <b>반납하면</b> 그 칸이 채워져요.</span></li>
+        <li><span class="ri"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3 12h18" stroke="currentColor" stroke-width="3"/></svg></span><span>가로·세로·대각선 한 줄을 모두 채우면 <b>빙고 1줄</b>이에요. 최대 12줄까지 만들 수 있어요.</span></li>
+        <li class="w"><span class="ri"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="12" cy="14" r="6" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 3l3 6M16 3l-3 6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span><span>순위는 <b>빙고 줄 수 → 채운 칸 수 → 먼저 채운 사람</b> 순서예요.</span></li>
+      </ul>
+    </div>
+    <div class="grid2 bingogrid">
+      <div class="panel">
+        <h2 style="margin:0">내 빙고판</h2>
+        <div class="bg-me" id="bg-me"></div>
+        <div class="bboard" id="bg-board"></div>
+        <p class="muted" style="margin:10px 0 0">칸을 누르면 대출 화면에서 그 책을 찾아 줘요. <span class="badge b-lent mini">대출 중</span>인 책은 반납된 뒤에 빌릴 수 있어요.</p>
+      </div>
+      <div class="panel">
+        <h2 style="margin:0 0 4px">빙고 랭킹 현황판</h2>
+        <p class="muted" style="margin:0 0 8px" id="bg-sum"></p>
+        <div class="scroll"><table><thead><tr><th>순위</th><th>이름</th><th>빙고</th><th>채운 칸</th><th>판</th></tr></thead><tbody id="bg-rows"></tbody></table></div>
+      </div>
+    </div>
+  </section>
+</main>
+
 <main id="v-admin" class="wrap" hidden>
   <div id="gate" class="gate panel">
     <h2 id="gate-h">관리자 PIN</h2>
@@ -368,7 +459,20 @@ nav.sub button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-c
         <div class="row" style="margin:20px 0 6px;justify-content:space-between"><h3>초기화 기록</h3><button type="button" class="ghost sm xl" data-xl="resets">⬇ 엑셀 다운로드</button></div>
         <div class="scroll"><table class="stack"><thead><tr><th>일시</th><th>구분</th><th>초기화한 사람</th><th>이메일</th><th>삭제한 대출 기록</th><th>삭제한 신청 내역</th></tr></thead><tbody id="rs-rows"></tbody></table></div>
       </form>
-    </section>
+          <form class="panel" id="bgform" style="margin-top:16px">
+        <h3 style="margin-bottom:4px">독서 빙고 이벤트</h3>
+        <p class="muted" style="margin:0 0 10px">제목이나 칸을 바꾸면 모든 사람의 칸 배치가 새로 섞여요. 이미 반납한 책은 그대로 인정돼요.</p>
+        <div class="form">
+          <div><label for="bg-t">이벤트 이름</label><input id="bg-t" maxlength="40"></div>
+          <div><label for="bg-s">시작일</label><input id="bg-s" type="date"></div>
+          <div><label for="bg-e">종료일</label><input id="bg-e" type="date"></div>
+          <div><label for="bg-p">상품 안내</label><input id="bg-p" maxlength="60"></div>
+        </div>
+        <label for="bg-cells" style="display:block;margin-top:10px">빙고 칸 25개 (한 줄에 하나씩: 도서번호 분야)</label>
+        <textarea id="bg-cells" rows="8" style="font-family:inherit"></textarea>
+        <div class="row" style="margin-top:8px"><span class="muted" id="bg-check" style="flex:1"></span><button type="button" class="ghost" id="bg-rand">무작위로 다시 뽑기</button><button>빙고 저장</button></div>
+      </form>
+</section>
   </div>
 </main>
 
@@ -446,9 +550,9 @@ const isMe=x=>!!me.code&&x.code===me.code;
 const needMe=()=>{if(!me.code){toast('먼저 맨 위에서 이름과 이메일로 로그인하세요.');scrollTo({top:0});$('#me-name').focus();return true}return false};
 
 /* ---- 라우팅 ---- */
-const view=()=>['#admin','#request'].includes(location.hash)?location.hash.slice(1):'borrow';
-function route(){const v=view();if(v!=='admin'&&S.admin){S.admin=false;PIN='';STAFF=null;try{sessionStorage.removeItem('ts-pin')}catch{}}$('#v-borrow').hidden=v!=='borrow';$('#v-request').hidden=v!=='request';$('#v-admin').hidden=v!=='admin';
-  [['nb','borrow'],['nr','request'],['na','admin']].forEach(([i,k])=>k===v?$('#'+i).setAttribute('aria-current','page'):$('#'+i).removeAttribute('aria-current'));renderAll()}
+const view=()=>['#admin','#request','#rank'].includes(location.hash)?location.hash.slice(1):'borrow';
+function route(){const v=view();if(v!=='admin'&&S.admin){S.admin=false;PIN='';STAFF=null;try{sessionStorage.removeItem('ts-pin')}catch{}}$('#v-borrow').hidden=v!=='borrow';$('#v-request').hidden=v!=='request';$('#v-admin').hidden=v!=='admin';$('#v-rank').hidden=v!=='rank';
+  [['nb','borrow'],['nr','request'],['nk','rank'],['na','admin']].forEach(([i,k])=>k===v?$('#'+i).setAttribute('aria-current','page'):$('#'+i).removeAttribute('aria-current'));renderAll()}
 addEventListener('hashchange',route);
 
 /* ================= 대출 · 반납 ================= */
@@ -768,12 +872,82 @@ $('#resetform').addEventListener('submit',async e=>{e.preventDefault();const n=$
   const go=$('#rs-go');go.disabled=true;msg.textContent='삭제 중…';
   try{await api('resetData',{name:n,email:b+DOMAIN},true);e.target.reset();msg.textContent=''}catch(err){msg.textContent=err.user?err.message:'서버에 연결하지 못했어요.'}
   go.disabled=false});
-function renderCfg(){renderReset();const a=document.activeElement,c=cfg();if(a!==$('#c-max'))$('#c-max').value=c.max;if(a!==$('#c-limit'))$('#c-limit').value=fmt(c.limit);if(a!==$('#c-open'))$('#c-open').value=c.open}
+function renderCfg(){renderReset();renderBingoCfg();const a=document.activeElement,c=cfg();if(a!==$('#c-max'))$('#c-max').value=c.max;if(a!==$('#c-limit'))$('#c-limit').value=fmt(c.limit);if(a!==$('#c-open'))$('#c-open').value=c.open}
 $('#cfgform').addEventListener('submit',async e=>{e.preventDefault();try{await api('saveCfg',{maxLoans:+$('#c-max').value||5,annualLimit:num($('#c-limit').value),reqOpen:$('#c-open').value},true)}catch(err){fail(err)}});
 $('#pinform').addEventListener('submit',async e=>{e.preventDefault();const o=$('#oldpin').value.trim(),p=$('#newpin').value.trim();if(!o){toast('원래 PIN 번호를 입력하세요.');return $('#oldpin').focus()}if(p.length<4){toast('변경 PIN은 4자리 이상이어야 해요.');return $('#newpin').focus()}if(o===p)return toast('원래 PIN과 다른 번호를 입력하세요.');
   try{await api('changePin',{newPin:p,pin:o});PIN=p;try{sessionStorage.setItem('ts-pin',p)}catch{};$('#oldpin').value='';$('#newpin').value=''}catch(err){fail(err.user&&/PIN이 맞지/.test(err.message)?Object.assign(err,{message:'원래 PIN 번호가 맞지 않아요.'}):err)}});
 
-function renderAll(){const v=view();if(v==='admin')renderAdmin();else if(v==='request')renderRequest();else renderBorrow()}
+
+/* ================= 랭킹 · 빙고 ================= */
+const BINGO_DEF={title:'2027 상반기 독서 빙고',start:'2027-01-01',end:'2027-06-30',prize:'빙고 우수자에게 문화상품권을 드려요',
+  cells:[[77,'한국 소설'],[105,'일본 소설'],[68,'SF'],[98,'한국 SF'],[116,'스릴러'],[61,'고전 문학'],[101,'영미 문학'],[50,'단편 소설'],[60,'우주 과학'],[35,'과학 에세이'],[119,'생물학'],[54,'인류사'],[57,'세계사'],[99,'한국사'],[27,'경제 전망'],[114,'재테크'],[7,'행동경제학'],[90,'자기계발'],[10,'철학'],[58,'인문 교양'],[8,'글쓰기'],[72,'업무 스킬'],[78,'AI · 기술'],[104,'심리학'],[91,'에세이']]};
+const bingo=()=>{try{const c=S.cfg.bingo?JSON.parse(S.cfg.bingo):null;if(c&&Array.isArray(c.cells)&&c.cells.length===25)return c}catch{}return BINGO_DEF};
+const dayMs=s=>new Date(s+'T00:00:00').getTime();
+const shortT=t=>{t=String(t||'');const p=t.split(' - ');return p.length>1&&/(장편소설|소설|에세이)$/.test(p[0].trim())?p[1]:p[0]};
+const LINES=(()=>{const L=[];for(let i=0;i<5;i++){L.push([0,1,2,3,4].map(j=>i*5+j));L.push([0,1,2,3,4].map(j=>j*5+i))}L.push([0,6,12,18,24]);L.push([4,8,12,16,20]);return L})();
+function seeded(str){let h=2166136261;for(const c of str){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}return()=>{h+=0x6D2B79F5;let t=h;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296}}
+function boardOf(code,c){const o=[...Array(25).keys()];if(!code)return o;const r=seeded(code+'|'+c.title+'|'+c.cells.map(x=>x[0]).join(','));for(let i=24;i>0;i--){const j=Math.floor(r()*(i+1));[o[i],o[j]]=[o[j],o[i]]}return o}
+function bingoDone(c){const a=dayMs(c.start),b=dayMs(c.end)+864e5,nos=new Map(c.cells.map((x,i)=>[String(x[0]),i])),m=new Map();
+  for(const l of S.loans){if(!l.returnAt||!l.code)continue;const t=+l.returnAt;if(+l.loanAt<a||t>=b)continue;const k=nos.get(String(l.bookNo));if(k==null)continue;
+    let o=m.get(l.code);if(!o)m.set(l.code,o={code:l.code,name:l.name,cells:new Map(),nt:0});const p=o.cells.get(k);if(p==null||t<p)o.cells.set(k,t);if(t>=o.nt){o.nt=t;o.name=l.name}}
+  return m}
+function scoreOf(o,c){const bd=boardOf(o.code,c),on=bd.map(k=>o.cells.has(k)),ln=LINES.filter(L=>L.every(i=>on[i]));const lnCells=new Set(ln.flat());
+  return{...o,bd,on,lines:ln.length,lnCells,n:o.cells.size,last:Math.max(0,...o.cells.values())}}
+function perRange(p){const n=new Date();if(p==='m')return[new Date(n.getFullYear(),n.getMonth(),1).getTime(),new Date(n.getFullYear(),n.getMonth()+1,1).getTime()];if(p==='all')return[0,Infinity];const y=p==='y'?n.getFullYear():+p;return[new Date(y,0,1).getTime(),new Date(y+1,0,1).getTime()]}
+function perLabel(p,kind){const n=new Date();const w=kind==='r'?'다독왕':'인기 많은 책';
+  if(p==='m')return`이달의 ${w} · ${n.getFullYear()}년 ${n.getMonth()+1}월`;if(p==='y')return`올해의 ${w} · ${n.getFullYear()}년`;if(p==='all')return`누적 ${w} · 전체 기간`;
+  const d=n.getFullYear()-(+p);return`${d===1?'지난해':d===2?'지지난해':p+'년'}의 ${w} · ${p}년`}
+const RK={r:'m',p:'m'};
+function perChips(sel,key){const n=new Date().getFullYear(),ys=S.loans.map(l=>new Date(+l.loanAt).getFullYear()).filter(y=>y&&y<n),min=ys.length?Math.min(...ys):n-1,opts=[['m','이달'],['y','올해']];
+  for(let y=n-1;y>=Math.min(min,n-1);y--)opts.push([String(y),n-y===1?'지난해':n-y===2?'지지난해':y+'년']);opts.push(['all','누적']);
+  $(sel).innerHTML=opts.map(([k,t])=>`<button type="button" data-k="${k}" aria-pressed="${RK[key]===k}">${t}</button>`).join('')}
+function readers(p){const[a,b]=perRange(p),m=new Map();for(const l of S.loans){if(!l.returnAt||!l.code)continue;const t=+l.returnAt;if(t<a||t>=b)continue;
+  let o=m.get(l.code);if(!o)m.set(l.code,o={code:l.code,name:l.name,set:new Set(),last:0});o.set.add(l.bookId);if(t>=o.last){o.last=t;o.name=l.name}}
+  return[...m.values()].map(o=>({...o,n:o.set.size})).sort((x,y)=>y.n-x.n||x.last-y.last)}
+function popular(p){const[a,b]=perRange(p),m=new Map();for(const l of S.loans){const t=+l.loanAt;if(!t||t<a||t>=b)continue;
+  let o=m.get(l.bookId);if(!o)m.set(l.bookId,o={id:l.bookId,no:l.bookNo,title:l.bookTitle,who:new Set(),last:0});o.who.add(l.code||l.name);if(t>o.last)o.last=t}
+  return[...m.values()].map(o=>{const b=S.books.find(x=>x.id===o.id);return{...o,title:b?b.title:o.title,no:b?b.no:o.no,gone:!b,n:o.who.size}}).sort((x,y)=>y.n-x.n||y.last-x.last)}
+const rankNo=(arr,i,f)=>{let r=i;while(r>0&&f(arr[r-1])===f(arr[i]))r--;return r+1};
+const medal=r=>`<span class="md${r<=3?' m'+r:''}">${r}</span>`;
+function findBook(no){$('#q').value=String(no);location.hash='#borrow';setTimeout(()=>{renderBorrow();$('#q').focus()},0)}
+function renderRank(){
+  perChips('#rk-per','r');perChips('#pop-per','p');
+  const rd=readers(RK.r).slice(0,10),mx=rd[0]?.n||1;$('#rk-t').textContent=perLabel(RK.r,'r');
+  $('#rk-list').innerHTML=rd.length?rd.map((o,i)=>{const r=rankNo(rd,i,x=>x.n);return`<li class="${o.code===me.code?'me':''}">${medal(r)}<span class="nm">${esc(o.name)}${o.code===me.code?'<span class="youchip">나</span>':''}</span><span class="ct num">${o.n}<small>권</small></span><span class="bar"><i style="width:${Math.round(o.n/mx*100)}%"></i></span></li>`}).join(''):'<li style="display:block" class="empty">이 기간에 반납한 기록이 아직 없어요.</li>';
+  const pp=popular(RK.p).slice(0,10),px=pp[0]?.n||1;$('#pop-t').textContent=perLabel(RK.p,'p');
+  $('#pop-list').innerHTML=pp.length?pp.map((o,i)=>{const r=rankNo(pp,i,x=>x.n),l=o.gone?null:loanOf(o.id);return`<li class="pop" data-no="${esc(o.no)}" title="대출 화면에서 찾기">${medal(r)}<span class="nm"><span class="no num">${esc(o.no)}</span>${esc(shortT(o.title))}</span><span class="ct num">${o.n}<small>명</small></span><span class="sub">${o.gone?'장서에서 빠진 책':l?(isMe(l)?'<span class="badge b-mine mini">내가 대출 중</span>':`<span class="badge b-lent mini">대출 중 ~${esc(md(l.due))}</span>`):'<span class="badge mini" style="background:var(--br);color:#fff">대출 가능</span>'}</span></li>`}).join(''):'<li style="display:block" class="empty">이 기간에 빌린 기록이 아직 없어요.</li>';
+  renderBingo()}
+$('#rk-per').addEventListener('click',e=>{const b=e.target.closest('button[data-k]');if(b){RK.r=b.dataset.k;renderRank()}});
+$('#pop-per').addEventListener('click',e=>{const b=e.target.closest('button[data-k]');if(b){RK.p=b.dataset.k;renderRank()}});
+$('#pop-list').addEventListener('click',e=>{const li=e.target.closest('li[data-no]');if(li)findBook(li.dataset.no)});
+function renderBingo(){const c=bingo(),a=dayMs(c.start),b=dayMs(c.end)+864e5,now=Date.now(),dd=t=>Math.ceil((t-now)/864e5);
+  const fd=s=>{const[y,m,d]=s.split('-');return`${y}년 ${+m}월 ${+d}일`};
+  $('#bg-title').textContent=c.title;$('#bg-prize').textContent=c.prize||'빙고 우수자에게 상품을 드려요';$('#bg-period').textContent=`이벤트 기간: ${fd(c.start)} ~ ${fd(c.end)}`;
+  $('#bg-when').innerHTML=now<a?`<span class="muted">시작까지</span><b>D-${dd(a)}</b>`:now<b?`<span class="muted">마감까지</span><b>D-${Math.max(0,dd(b)-1)||'DAY'}</b>`:`<span class="muted">이벤트 종료</span><b style="color:var(--ink)">최종 결과</b>`;
+  const all=[...bingoDone(c).values()].map(o=>scoreOf(o,c)).sort((x,y)=>y.lines-x.lines||y.n-x.n||x.last-y.last);
+  const mine=me.code?(all.find(o=>o.code===me.code)||scoreOf({code:me.code,name:me.name,cells:new Map()},c)):null;
+  const bd=mine?mine.bd:boardOf('',c),byNo=new Map(S.books.map(x=>[String(x.no),x]));
+  $('#bg-me').innerHTML=mine?`<span class="k l"><b class="num">${mine.lines}</b>빙고</span><span class="k c"><b class="num">${mine.n}</b>/ 25칸</span><span class="muted">${(()=>{const i=all.indexOf(mine);return i>=0?`현재 <b>${rankNo(all,i,x=>x.lines*100+x.n)}위</b> · 참가자 ${all.length}명`:'아직 채운 칸이 없어요. 첫 칸을 채워 보세요!'})()}</span>`:'<span class="muted">맨 위에서 로그인하면 내 빙고판이 만들어져요. 지금은 예시 배치예요.</span>';
+  $('#bg-board').innerHTML=bd.map((k,pos)=>{const[no,f]=c.cells[k],bk=byNo.get(String(no)),on=mine&&mine.on[pos],ln=mine&&mine.lnCells.has(pos),l=bk&&!on?loanOf(bk.id):null;
+    return`<button type="button" class="bc${on?' on':''}${ln?' ln':''}" data-no="${esc(no)}" title="${esc(bk?bk.title:'장서에 없는 번호')}">${on?`<span class="stamp">${'<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>'}</span>`:''}<span class="f">${esc(f||'')}</span><span class="t">${esc(bk?shortT(bk.title):'장서에 없음')}</span><span class="n num">${on?md(ld(mine.cells.get(k)))+' 반납':'No. '+esc(no)}</span>${l?`<span class="s badge ${isMe(l)?'b-mine':'b-lent'} mini">${isMe(l)?'내 대출':'대출 중'}</span>`:''}</button>`}).join('');
+  $('#bg-sum').textContent=all.length?`참가자 ${all.length}명 · 빙고 1줄 이상 ${all.filter(o=>o.lines).length}명`:'아직 채운 칸이 있는 사람이 없어요.';
+  const top=all.slice(0,20);if(mine&&all.includes(mine)&&!top.includes(mine))top.push(mine);
+  $('#bg-rows').innerHTML=top.length?top.map(o=>{const i=all.indexOf(o),r=rankNo(all,i,x=>x.lines*100+x.n);return`<tr class="${o.code===me.code?'me':''}"><td>${medal(r)}</td><td><b>${esc(o.name)}</b>${o.code===me.code?'<span class="youchip">나</span>':''}</td><td class="num"><b style="color:${o.lines?'#ff5a00':'var(--soft)'};font-size:18px">${o.lines}</b>줄</td><td class="num">${o.n}칸<div class="muted" style="font-size:12px">${md(ld(o.last))}</div></td><td><span class="mb">${o.on.map((v,p)=>`<i class="${o.lnCells.has(p)?'l':v?'o':''}"></i>`).join('')}</span></td></tr>`}).join(''):'<tr><td colspan="5" class="empty">첫 번째 칸을 채우는 사람이 1위예요!</td></tr>'}
+$('#bg-board').addEventListener('click',e=>{const b=e.target.closest('.bc[data-no]');if(b&&!b.classList.contains('on'))findBook(b.dataset.no)});
+/* 관리자: 빙고 설정 */
+function bgParse(){const lines=$('#bg-cells').value.split('\n').map(s=>s.trim()).filter(Boolean),cells=[],bad=[],seen=new Set();
+  for(const s of lines){const m=s.match(/^(\d+)\s*(.*)$/);if(!m){bad.push(s);continue}if(seen.has(m[1])){bad.push(m[1]+' 중복');continue}seen.add(m[1]);cells.push([+m[1],m[2].trim()])}
+  const miss=cells.filter(([n])=>!S.books.some(b=>String(b.no)===String(n))).map(x=>x[0]);return{cells,bad,miss}}
+function bgCheck(){const{cells,bad,miss}=bgParse();$('#bg-check').textContent=`${cells.length} / 25칸`+(bad.length?` · 확인 필요: ${bad.join(', ')}`:'')+(miss.length?` · 장서에 없는 번호: ${miss.join(', ')}`:'')}
+function renderBingoCfg(){const c=bingo(),a=document.activeElement;if(!$('#bgform').contains(a)){$('#bg-t').value=c.title;$('#bg-s').value=c.start;$('#bg-e').value=c.end;$('#bg-p').value=c.prize||'';$('#bg-cells').value=c.cells.map(([n,f])=>n+' '+(f||'')).join('\n');bgCheck()}}
+$('#bg-cells').addEventListener('input',bgCheck);
+$('#bg-rand').addEventListener('click',()=>{const old=new Map(bingo().cells.map(([n,f])=>[String(n),f])),pool=[...S.books].sort(()=>Math.random()-.5).slice(0,25);$('#bg-cells').value=pool.map(b=>b.no+' '+(old.get(String(b.no))||'')).join('\n');bgCheck();toast('무작위로 25권을 뽑았어요. 분야를 적고 저장하세요.')});
+$('#bgform').addEventListener('submit',async e=>{e.preventDefault();const{cells,bad,miss}=bgParse(),t=$('#bg-t').value.trim(),s=$('#bg-s').value,en=$('#bg-e').value;
+  if(cells.length!==25||bad.length)return toast('빙고 칸은 서로 다른 도서번호 25개여야 해요.');if(miss.length)return toast('장서에 없는 번호가 있어요: '+miss.join(', '));
+  if(!t||!s||!en||s>en)return toast('이벤트 이름과 기간을 확인하세요.');
+  try{await api('saveBingo',{bingo:JSON.stringify({title:t,start:s,end:en,prize:$('#bg-p').value.trim(),cells})},true);document.activeElement.blur();renderBingoCfg()}catch(err){fail(err)}});
+
+function renderAll(){const v=view();if(v==='rank')renderRank();else if(v==='admin')renderAdmin();else if(v==='request')renderRequest();else renderBorrow()}
 
 /* ---- 데이터 ---- */
 
