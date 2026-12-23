@@ -13,7 +13,8 @@ const SHEETS = {
   requests: ['id','title','author','pub','link','price','qty','name','code','at','period','status','paid','bookId','bookIds','at_승인','at_주문완료','at_입고완료','at_반려','at_신청','history'],
   resetlog: ['id','at','kind','name','email','loans','reqs'],
   staff:    ['id','name','email','at'],
-  boards:   ['id','code','name','seed','at','cat','cells']
+  boards:   ['id','code','name','seed','at','cat','cells'],
+  submits:  ['id','code','name','at','title','lines','filled','prize','board','paid','paidAt','paidBy']
 };
 const LABELS = {
   books:    ['ID','도서번호','도서명','저자','출판사','비고','ISBN','등록일시'],
@@ -21,14 +22,15 @@ const LABELS = {
   requests: ['ID','도서명','저자','출판사','교보문고 링크','정가(1권)','권수','신청자','본인코드','신청일시','신청기간','상태','실제 구입가','장서ID','장서ID 목록','구매확정일시','주문완료일시','입고완료일시','반려일시','검토중 복귀일시','처리 이력'],
   resetlog: ['ID','일시','구분','초기화한 사람','이메일','삭제한 대출','삭제한 신청'],
   staff:    ['ID','이름','이메일','등록일시'],
-  boards:   ['ID','본인코드','이름','배치값','재조합일시','분야','칸(도서번호)']
+  boards:   ['ID','본인코드','이름','배치값','재조합일시','분야','칸(도서번호)'],
+  submits:  ['ID','본인코드','이름','제출일시','이벤트','빙고 줄','채운 칸','상품(원)','빙고판','지급','지급일시','지급 처리']
 };
-const TAB = { books:'장서', loans:'대출', requests:'신청', resetlog:'초기화기록', staff:'임직원', boards:'빙고판', config:'설정' };
+const TAB = { books:'장서', loans:'대출', requests:'신청', resetlog:'초기화기록', staff:'임직원', boards:'빙고판', submits:'빙고제출', config:'설정' };
 /* 빙고 분야 (도서번호 기준). 새로 등록한 책은 분야 없음 → 무작위 섞기에만 들어가요. */
 const CATS = {"소설": [1, 11, 12, 13, 16, 17, 34, 38, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 52, 53, 56, 61, 63, 64, 66, 68, 73, 74, 76, 77, 80, 81, 83, 84, 85, 86, 92, 95, 96, 97, 98, 100, 101, 105, 109, 111, 112, 116, 117, 118, 122, 125, 126, 127, 128, 129, 130, 132, 133, 134, 135, 136, 137, 138, 139, 140], "에세이": [30, 36, 39, 70, 79, 91, 93, 102, 108], "인문": [10, 18, 23, 24, 25, 29, 31, 51, 58, 59, 62, 110, 131], "역사": [3, 54, 55, 57, 94, 99], "경제": [2, 4, 6, 7, 15, 27, 75, 82, 114, 120], "과학기술": [5, 14, 26, 32, 35, 37, 60, 65, 71, 78, 106, 107, 115, 119], "자기계발": [8, 9, 19, 20, 21, 22, 28, 33, 67, 69, 72, 87, 88, 89, 90, 103, 104, 113, 121, 123, 124]};
 const CAT_OF = (() => { const m = {}; Object.keys(CATS).forEach(k => CATS[k].forEach(n => m[n] = k)); return m; })();
-const TIME = new Set(['at','loanAt','returnAt','at_승인','at_주문완료','at_입고완료','at_반려','at_신청']);
-const NUM = new Set(['no','bookNo','price','qty','paid','loans','reqs']);
+const TIME = new Set(['paidAt','at','loanAt','returnAt','at_승인','at_주문완료','at_입고완료','at_반려','at_신청']);
+const NUM = new Set(['lines','filled','prize','no','bookNo','price','qty','paid','loans','reqs']);
 
 /* ---------- 시트 도우미 ---------- */
 function sh(name) {
@@ -144,9 +146,28 @@ function checkPin(pin) {
 }
 
 /* ---------- 요청 처리 ---------- */
-const ADMIN = ['staffList','staffSave','staffDelete','adminLogin','adminReturn','saveBook','deleteBook','undoReceive','reqStatus','reqPrice','reqPaid','registerFromReq','saveCfg','saveBingo','changePin','resetData'];
+const ADMIN = ['staffList','staffSave','staffDelete','adminLogin','adminReturn','saveBook','deleteBook','undoReceive','reqStatus','reqPrice','reqPaid','registerFromReq','saveCfg','saveBingo','bingoPaid','changePin','resetData'];
 const API = {
   load: () => ({}),
+  bingoSubmit(q) {
+    const { name, code } = who(q);
+    let b = {}; try { b = JSON.parse(cfgGet().bingo || '{}'); } catch (e) {}
+    const today = Utilities.formatDate(new Date(), TZ, 'yyyy-MM-dd');
+    if (b.end) { const last = Utilities.formatDate(new Date(parseT(b.end) + 7 * 864e5), TZ, 'yyyy-MM-dd'); if (today > last) throw new Error('제출 기간이 지났어요. (종료일로부터 7일까지)'); }
+    let board; try { board = JSON.parse(q.board || ''); } catch (e) { throw new Error('빙고판을 읽지 못했어요.'); }
+    if (!Array.isArray(board) || board.length !== 25) throw new Error('빙고판을 읽지 못했어요.');
+    const rec = { name, at: Date.now(), title: String(q.title || b.title || '').slice(0, 40), lines: Math.max(0, Math.min(12, +q.lines || 0)), filled: Math.max(0, Math.min(25, +q.filled || 0)), prize: Math.max(0, +q.prize || 0), board: JSON.stringify(board).slice(0, 5000) };
+    const cur = rows('submits').find(x => x.code === code);
+    if (cur && cur.paid === '지급') throw new Error('이미 상품을 받아서 다시 제출할 수 없어요.');
+    if (cur) update('submits', cur.id, rec); else insert('submits', Object.assign({ id: uid(), code, paid: '' }, rec));
+    return { msg: '빙고판을 관리자에게 제출했어요. (' + rec.lines + '빙고)' };
+  },
+  bingoPaid(q) {
+    const s = rows('submits').find(x => x.id === q.id); if (!s) throw new Error('없는 제출이에요.');
+    const by = who(q).name;
+    update('submits', s.id, q.paid ? { paid: '지급', paidAt: Date.now(), paidBy: by } : { paid: '', paidAt: '', paidBy: '' });
+    return { msg: q.paid ? s.name + '님 상품 지급 완료로 표시했어요.' : s.name + '님 지급 표시를 취소했어요.' };
+  },
   bingoShuffle(q) {
     const { name, code } = who(q);
     let b = {}; try { b = JSON.parse(cfgGet().bingo || '{}'); } catch (e) {}
@@ -291,7 +312,7 @@ function fixHeaders() {
 function loadAll() {
   fixHeaders();
   const strip = a => a.map(o => { const c = Object.assign({}, o); delete c._row; return c; });
-  return { books: strip(rows('books')).map(x => Object.assign(x, { cat: CAT_OF[x.no] || '' })), cats: Object.keys(CATS), loans: strip(rows('loans')), requests: strip(rows('requests')), resetlog: strip(rows('resetlog')), boards: strip(rows('boards')), cfg: Object.assign(cfgGet(), { hasPin: !!props().getProperty('pinHash'), hasStaff: rows('staff').length > 0 }), now: Date.now() };
+  return { books: strip(rows('books')).map(x => Object.assign(x, { cat: CAT_OF[x.no] || '' })), cats: Object.keys(CATS), loans: strip(rows('loans')), requests: strip(rows('requests')), resetlog: strip(rows('resetlog')), boards: strip(rows('boards')), submits: strip(rows('submits')), cfg: Object.assign(cfgGet(), { hasPin: !!props().getProperty('pinHash'), hasStaff: rows('staff').length > 0 }), now: Date.now() };
 }
 const json = o => ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON);
 function doGet() { return json({ ok: true, data: loadAll() }); }
