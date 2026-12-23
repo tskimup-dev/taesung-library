@@ -83,10 +83,34 @@ nav.main a.evt[aria-current=page]{background:#ff3b1f;color:#fff;box-shadow:0 -2p
 <header><div class="wrap">
   <div><h1>태성 도서관</h1><p class="sub" id="today" style="margin-bottom:6px">사내 도서 대출·신청 관리</p><p class="place"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z" fill="currentColor"/></svg>도서 비치 및 반납 장소: <b>소회의실</b></p></div>
   <div class="hright">
+    <button type="button" class="helpbtn" id="help-btn" aria-haspopup="dialog"><span class="hq" aria-hidden="true">?</span>사용 설명서</button>
     <form id="login" class="login" autocomplete="off"><input id="me-name" placeholder="이름" aria-label="이름" autocomplete="name"><span class="mail"><input id="me-birth" inputmode="email" autocapitalize="off" spellcheck="false" placeholder="이메일 아이디" aria-label="이메일 아이디"><span>@rndhelp.co.kr</span></span><button>로그인</button></form>
     <div id="who" class="login" hidden><b id="who-n"></b><button type="button" class="ghost sm" id="logout-me">로그아웃</button></div>
   <nav class="main"><a href="#rank" id="nk">명예의 전당</a><a href="#borrow" id="nb">대출 · 반납</a><a href="#request" id="nr">도서 신청</a><a href="#bingo" id="ng" class="evt"><span class="evt-tag">EVENT</span><span class="evt-ic" aria-hidden="true">🎁</span>독서 빙고</a><a href="#admin" id="na">관리자</a></nav></div>
 </div></header>
+
+<div id="help" class="help" hidden role="dialog" aria-modal="false" aria-labelledby="help-h">
+  <div class="help-hd"><div><small id="help-sub">사용 설명서</small><h2 id="help-h"></h2></div><button type="button" class="ghost sm" id="help-x" aria-label="설명서 닫기">✕</button></div>
+  <button type="button" class="help-tour" id="help-tour">👉 화면 따라하기</button>
+  <ol class="help-list" id="help-list"></ol>
+  <p class="muted help-ft">다른 탭으로 옮기면 그 탭의 설명으로 바뀌어요.</p>
+</div>
+<div id="tour" class="tour" hidden><div class="tour-hole" id="tour-hole"></div><div class="tour-tip" id="tour-tip" role="dialog" aria-live="polite"><div class="tour-n" id="tour-n"></div><b id="tour-t"></b><p id="tour-d"></p><div class="tour-bt"><button type="button" class="ghost sm" id="tour-x">그만 보기</button><span style="flex:1"></span><button type="button" class="ghost sm" id="tour-p">이전</button><button type="button" class="sm" id="tour-nx">다음</button></div></div></div>
+<style>
+.helpbtn{display:inline-flex;align-items:center;gap:6px;min-height:0;padding:5px 12px 5px 5px;border:1.5px solid #1e6fd9;border-radius:99px;background:#fff;color:#1557b0;font-weight:800;font-size:14px}
+.helpbtn:hover{background:#1e6fd9;color:#fff}.helpbtn .hq{display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:#1e6fd9;color:#fff;font:900 14px/1 Overpass,sans-serif}.helpbtn:hover .hq{background:#fff;color:#1e6fd9}
+.help{position:fixed;top:0;right:0;bottom:0;z-index:30;width:min(420px,100%);overflow:auto;padding:18px 18px 24px;background:var(--card);border-left:3px solid #1e6fd9;box-shadow:-8px 0 30px rgba(10,20,26,.18)}
+.help[hidden]{display:none}.help-hd{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}.help-hd small{color:#1557b0;font-weight:800}.help-hd h2{margin:2px 0 0;font-size:22px}
+.help-tour{width:100%;margin:12px 0 6px;background:#1e6fd9;border-color:#1e6fd9;color:#fff;font-weight:800}
+.help-list{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:8px}.help-list li{display:grid;grid-template-columns:30px 1fr;gap:2px 10px;padding:10px 12px;border:1.5px solid var(--line);border-radius:12px;background:var(--bg)}
+.help-list .e{grid-row:1/3;font-size:20px;line-height:1.2}.help-list b{font-size:15px}.help-list p{margin:0;font-size:14px;line-height:1.55;color:var(--soft)}.help-list li[data-go]{cursor:pointer}.help-list li[data-go]:hover{border-color:#1e6fd9}
+.help-ft{margin:12px 0 0;font-size:13px}
+.tour{position:fixed;inset:0;z-index:40}.tour[hidden]{display:none}
+.tour-hole{pointer-events:none;position:absolute;border-radius:12px;box-shadow:0 0 0 9999px rgba(10,20,26,.6),0 0 0 3px #4da3ff;transition:all .2s}
+.tour-tip{position:absolute;width:min(340px,calc(100vw - 24px));padding:14px 16px;border-radius:14px;background:var(--card);box-shadow:0 10px 30px rgba(0,0,0,.3)}
+.tour-n{font-size:12px;font-weight:800;color:#1557b0}.tour-tip b{display:block;margin:2px 0 4px;font-size:16px}.tour-tip p{margin:0 0 10px;font-size:14px;line-height:1.55;color:var(--soft)}.tour-bt{display:flex;gap:6px;align-items:center}
+@media(max-width:600px){.helpbtn{align-self:flex-end}}
+</style>
 <p class="wrap muted" id="status" style="padding-top:10px">데이터를 불러오는 중…</p>
 
 
@@ -1093,6 +1117,94 @@ $('#bgform').addEventListener('submit',async e=>{e.preventDefault();const{cells,
   if(cells.length!==25||bad.length)return toast('빙고 칸은 서로 다른 도서번호 25개여야 해요.');if(miss.length)return toast('장서에 없는 번호가 있어요: '+miss.join(', '));
   if(!t||!s||!en||s>en)return toast('이벤트 이름과 기간을 확인하세요.');
   try{await api('saveBingo',{ev:AD.cfg||curEv(),bingo:JSON.stringify({title:t,start:s,end:en,prize:$('#bg-p').value.trim(),grace:Math.max(0,Math.min(90,parseInt($('#bg-g').value,10)||30)),cells})},true);document.activeElement.blur();renderBingoCfg()}catch(err){fail(err)}});
+
+/* ===== 사용 설명서 · 화면 따라하기 ===== */
+const HELP={
+ rank:{t:'명예의 전당',s:[
+  ['#rk-per','🗓️','기간 고르기','월별, 연도별, 누적 중에서 골라요.\n월별과 연도별은 옆 칸에서 달이나 해를 골라요.'],
+  ['#rk-list','🏆','다독왕','반납한 책 수가 많은 순서예요.\n같은 책을 다시 빌려도 한 권으로 세요.'],
+  ['#pop-list','🔥','인기 많은 책','빌린 사람이 많은 책 순서예요.\n책을 누르면 대출 화면에서 찾아 줘요.']]},
+ borrow:{t:'대출 · 반납',s:[
+  ['#login,#who','🔑','로그인','이름과 회사 이메일 아이디로 로그인해요.\n로그인 명단에 있어야 들어갈 수 있어요.'],
+  ['#q','🔍','책 찾기','도서번호, 제목, 저자, 출판사로 찾아요.'],
+  ['#bs','↕️','정렬','도서번호순, 제목순 등으로 바꾸고 오름차순과 내림차순을 골라요.'],
+  ['#booklist','📚','대출하기','[대출]을 누르면 바로 빌려져요.\n노란 대출 중 책은 반납된 뒤에 빌릴 수 있어요.'],
+  ['#myloans','📅','내 대출 현황','반납 기한과 남은 날짜를 보여 줘요.\n30일을 넘기면 연체로 기록돼요.'],
+  ['#myloans','🔁','반납, 반납 후 재대출','책을 소회의실에 꽂고 [반납]을 눌러요.\n더 읽으려면 [반납 후 재대출]을 눌러요.']]},
+ request:{t:'도서 신청',s:[
+  ['#pbox','📆','신청기간','매월 첫째 주 월요일부터 7일간 신청할 수 있어요.'],
+  ['#u-bar','💰','내 신청 한도','1인당 연간 10만 원(정가 기준)까지예요.\n관리자가 구매확정한 책만 한도에 들어가요.'],
+  ['#fq','🔍','먼저 찾아보기','이미 있는 책이거나 누가 먼저 신청한 책인지 확인해요.'],
+  ['#reqform','📝','신청서 작성','제목, 저자, 정가는 꼭 적어요.\n교보문고 링크를 붙이면 담당자가 찾기 쉬워요.'],
+  ['#plist','👥','신청 목록','이번 기간에 들어온 신청을 모든 직원이 같이 봐요.\n내가 신청한 책은 노란색이에요.']]},
+ bingo:{t:'독서 빙고',s:[
+  ['#bg-evpick','🗂️','이벤트 고르기','지금 이벤트가 먼저 보여요.\n지난 이벤트 결과도 여기서 볼 수 있어요.'],
+  ['#rg','🎁','상품과 규칙','빙고 수에 따라 상품권을 드려요.\n[이벤트 규칙 보기]를 누르면 규칙이 펼쳐져요.'],
+  ['#bg-cat','🔀','빙고판 다시 섞기','분야를 고르거나 무작위로 하루 1번 섞을 수 있어요.\n칸 위치가 바뀌어 빙고 수가 달라질 수 있어요.'],
+  ['#bg-board','✅','칸 채우기','칸의 책을 이벤트 기간 안에 반납하면 칸이 채워져요.\n칸을 누르면 대출 화면에서 찾아 줘요.'],
+  ['#bg-cap','📸','이미지 저장','내 빙고판을 그림 파일로 저장해요.'],
+  ['#bg-sub','📨','관리자에게 제출','이벤트가 끝나면 눌러 주세요.\n다시 제출하면 최신 내용으로 바뀌어요.'],
+  ['.bingogrid .shared','📊','빙고 랭킹 현황판','모든 직원의 빙고 현황을 같이 봐요.\n내 순위는 노란색이에요.']]},
+ 'admin:today':{t:'관리자 · 오늘 출납 현황',s:[
+  ['#repbox','📑','보고용 리포트','기간을 고르고 엑셀 리포트를 만들어요.'],
+  ['#kpi','📈','오늘 숫자','오늘 대출, 반납, 연체, 신청 도서 등을 한눈에 봐요.'],
+  ['#t-rows','🧾','오늘 출납 내역','오늘 대출과 반납 기록이에요.']]},
+ 'admin:loans':{t:'관리자 · 대출 · 반납',s:[
+  ['#lf','🔽','목록 범위','대출 중, 연체, 전체 기록 중에서 골라요.'],
+  ['#lq','🔍','검색','도서번호, 도서명, 대출자로 찾아요.'],
+  ['#l-rows','📥','반납 처리','직원 대신 반납해야 할 때 [반납 처리]를 눌러요.\n처리한 관리자 이름이 남아요.']]},
+ 'admin:books':{t:'관리자 · 도서 관리',s:[
+  ['#bookform','➕','도서 등록','[자동 입력하기]로 구매확정 신청을 불러오거나 직접 적어요.\n여러 줄을 한 번에 [등록]할 수 있어요.'],
+  ['#bq','🔍','장서 검색','도서번호, 제목, 저자로 찾아요.'],
+  ['#b-rows','✏️','수정과 삭제','수정이나 삭제를 할 때는 PIN을 한 번 더 물어봐요.']]},
+ 'admin:reqs':{t:'관리자 · 신청 · 구매확정',s:[
+  ['#rp','🗓️','신청기간 고르기','신청기간별로 보거나 전체 누적 기록을 봐요.'],
+  ['#r-rows','✅','처리 순서','검토 중 → 구매확정 → 주문완료 → 입고완료 순서로 처리해요.\n실제 구입가는 따로 적고, 한도는 정가로 계산해요.']]},
+ 'admin:limit':{t:'관리자 · 1인 한도 현황',s:[
+  ['#ly','📅','연도','연도별 1인 한도 사용 현황을 봐요.'],
+  ['#lim-rows','💳','한도 표','신청금액, 구매확정, 남은 한도와 실제 구입가 합계를 보여 줘요.']]},
+ 'admin:event':{t:'관리자 · 이벤트 관리',s:[
+  ['#ev-sel','🎁','이벤트 고르기','반기별 독서 빙고 이벤트를 골라요.\n정산이 남은 이벤트가 먼저 보여요.'],
+  ['#ev-state','⏰','마감과 정산','공지 마감과 실제 마감 날짜를 보여 줘요.\n지급을 다 끝내면 [정산 완료]를 눌러요.'],
+  ['#ev-kpi','📊','요약','제출, 미제출, 상품 총액, 지급 완료 금액이에요.'],
+  ['#ev-rows','💸','제출 목록','빙고판 보기로 제출 내용을 확인하고 [지급 완료]를 눌러요.\n기록과 다르면 현재 빙고 수가 빨갛게 보여요.']]},
+ 'admin:staff':{t:'관리자 · 로그인 명단',s:[
+  ['#staffform','👥','명단 추가','이름과 이메일 아이디를 한 줄에 하나씩 붙여 넣어 한 번에 추가해요.'],
+  ['#st-rows','🗂️','명단','명단에 있는 사람만 로그인할 수 있어요.']]},
+ 'admin:cfg':{t:'관리자 · 설정',s:[
+  ['#cfgform','⚙️','운영 규칙','1인 대출 권수, 연간 신청 한도, 신청기간을 정해요.'],
+  ['#pinform','🔐','관리자 PIN 변경','원래 PIN을 넣고 새 PIN으로 바꿔요.'],
+  ['#bgform','🎯','독서 빙고 이벤트','반기마다 이름, 기간, 상품 문구, 정리 기간, 처음 빙고판을 정해요.'],
+  ['#resetform','🧹','초기화','대출 기록과 신청 내역을 모두 지워요.\n되돌릴 수 없으니 먼저 엑셀로 보관하세요.']]}
+};
+const helpKey=()=>{const v=view();return v==='admin'?(S.admin?'admin:'+S.tab:'admin:gate'):v};
+HELP['admin:gate']={t:'관리자',s:[['#gate','🔐','관리자 페이지 열기','먼저 맨 위에서 로그인하고 관리자 PIN을 넣어요.\nPIN을 잊었으면 아래 PIN 초기화를 써요.']]};
+const vis=el=>el&&el.offsetParent!==null&&el.getBoundingClientRect().height>0;
+const findEl=sel=>{for(const s of sel.split(','))for(const el of $$(s.trim()))if(vis(el))return el;return null};
+function renderHelp(){const H=HELP[helpKey()]||HELP.borrow;$('#help-h').textContent=H.t;
+  $('#help-list').innerHTML=H.s.map(([sel,e,t,d],i)=>`<li data-go="${i}" title="화면에서 보기"><span class="e">${e}</span><b>${esc(t)}</b><p>${esc(d).replace(/\n/g,'<br>')}</p></li>`).join('')}
+function openHelp(){renderHelp();$('#help').hidden=false;$('#help-x').focus()}
+function closeHelp(){$('#help').hidden=true}
+$('#help-btn').addEventListener('click',()=>$('#help').hidden?openHelp():closeHelp());
+$('#help-x').addEventListener('click',closeHelp);
+window.addEventListener('hashchange',()=>{if(!$('#help').hidden)setTimeout(renderHelp,0)});
+document.addEventListener('click',e=>{if(e.target.closest?.('#atabs [data-t]')&&!$('#help').hidden)setTimeout(renderHelp,0)});
+const T={i:0,steps:[]};
+function tourShow(){const st=T.steps[T.i];if(!st)return tourEnd();const el=findEl(st[0]);if(!el){T.i++;return tourShow()}
+  el.scrollIntoView({block:'center',behavior:'instant'});requestAnimationFrame(()=>{const r=el.getBoundingClientRect(),pad=6,hole=$('#tour-hole'),tip=$('#tour-tip');
+   Object.assign(hole.style,{left:r.left-pad+'px',top:r.top-pad+'px',width:r.width+pad*2+'px',height:Math.min(r.height,innerHeight-40)+pad*2+'px'});
+   $('#tour-n').textContent=`${T.i+1} / ${T.steps.length}`;$('#tour-t').textContent=st[1]+' '+st[2];$('#tour-d').innerHTML=esc(st[3]).replace(/\n/g,'<br>');
+   $('#tour-p').disabled=T.i===0;$('#tour-nx').textContent=T.i===T.steps.length-1?'끝':'다음';
+   const tw=tip.offsetWidth,th=tip.offsetHeight;let top=r.bottom+14,left=Math.min(Math.max(8,r.left),innerWidth-tw-8);if(top+th>innerHeight-8)top=r.top-th-14;if(top<8){top=innerHeight-th-16;left=innerWidth-tw-16}
+   tip.style.top=top+'px';tip.style.left=left+'px';$('#tour-nx').focus()})}
+function tourStart(from=0){const H=HELP[helpKey()]||HELP.borrow;T.steps=H.s.filter(s=>findEl(s[0]));if(!T.steps.length)return toast('이 화면에는 따라할 항목이 없어요.');T.i=Math.min(from,T.steps.length-1);closeHelp();$('#tour').hidden=false;tourShow()}
+function tourEnd(){$('#tour').hidden=true}
+$('#help-tour').addEventListener('click',()=>tourStart(0));
+$('#help-list').addEventListener('click',e=>{const li=e.target.closest('li[data-go]');if(!li)return;const H=HELP[helpKey()]||HELP.borrow,sel=H.s[+li.dataset.go][0];const avail=H.s.filter(s=>findEl(s[0]));const k=avail.findIndex(s=>s[0]===sel&&s===H.s[+li.dataset.go]);if(k<0)return toast('지금 화면에서는 보이지 않는 부분이에요.');tourStart(k)});
+$('#tour-nx').addEventListener('click',()=>{T.i++;tourShow()});$('#tour-p').addEventListener('click',()=>{if(T.i>0){T.i--;tourShow()}});
+$('#tour-x').addEventListener('click',tourEnd);$('#tour').addEventListener('click',e=>{if(e.target===$('#tour'))tourEnd()});
+document.addEventListener('keydown',e=>{if($('#tour').hidden){if(e.key==='Escape'&&!$('#help').hidden)closeHelp();return}if(e.key==='Escape')tourEnd();if(e.key==='ArrowRight'){T.i++;tourShow()}if(e.key==='ArrowLeft'&&T.i>0){T.i--;tourShow()}});
+window.addEventListener('resize',()=>{if(!$('#tour').hidden)tourShow()});
 
 function renderAll(){const v=view();if(v==='rank')renderRank();else if(v==='bingo')renderBingo();else if(v==='admin')renderAdmin();else if(v==='request')renderRequest();else renderBorrow()}
 
