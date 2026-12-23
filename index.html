@@ -151,7 +151,7 @@ nav.main a.evt[aria-current=page]{background:#ff3b1f;color:#fff;box-shadow:0 -2p
 <!-- ===== 도서 신청 ===== -->
 <style>
 .period{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:16px;align-items:stretch}
-.period .big{font-size:28px;font-weight:800;line-height:1.1}.prow+.prow{border-top:1px solid var(--line);margin-top:12px;padding-top:12px}
+.period .big{font-size:28px;font-weight:800;line-height:1.1}@media(min-width:1000px){.period{grid-template-columns:minmax(0,1fr) minmax(0,.85fr) minmax(0,1.65fr)}}.prow+.prow{border-top:1px solid var(--line);margin-top:12px;padding-top:12px}
 .prng{font-size:22px;font-weight:800;line-height:1.2;margin:2px 0}
 .prow.done .pd{background:var(--sea);color:var(--ink)}.prow.done .prng{color:var(--soft)}.prow.live .pd{background:var(--ok)}
 .pd{display:inline-block;vertical-align:middle;font-size:15px;font-weight:800;color:#fff;background:var(--mag);border-radius:8px;padding:2px 10px;margin-left:6px}
@@ -650,7 +650,7 @@ function renderRequest(){
   $('#u-left').textContent=me.code?won(Math.max(0,c.limit-u.ok))+' 남음':'—';
   const pc=n=>Math.min(100,c.limit?n/c.limit*100:0);
   $('#u-bar').innerHTML=`<i style="width:${pc(u.ok)}%"></i><i class="p" style="width:${Math.max(0,Math.min(100-pc(u.ok),pc(u.wait)))}%"></i>`;
-  $('#u-txt').textContent=me.code?`구매확정 ${won(u.ok)} · 신청 중 도서가격 ${won(u.wait)} / 연간 ${won(c.limit)}`:'로그인하면 내 한도가 보여요.';
+  $('#u-txt').innerHTML=me.code?`구매확정 ${won(u.ok)} · 신청 중 ${won(u.wait)}<br>연간 한도 ${won(c.limit)}`:'로그인하면 내 한도가 보여요.';
   $('#r-submit').disabled=!ps.open;$('#r-hint').textContent=ps.open?'':'신청기간에만 신청할 수 있어요.';
   renderFound();renderDup();
   periodOptions($('#pq'));const k=$('#pq').value,rows=periodReqs(k).filter(r=>r.status!=='신청취소');
