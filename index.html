@@ -62,14 +62,21 @@ header .sub{margin:6px 0 16px;color:var(--soft)}
 nav.main{display:flex;gap:4px;flex-wrap:wrap}
 nav.main a{padding:12px 18px;border-radius:10px 10px 0 0;text-decoration:none;color:var(--ink);font-weight:800}
 nav.main a[aria-current=page]{background:var(--bg)}
-@media(max-width:600px){nav.main{gap:0;flex-wrap:nowrap;width:100%}nav.main a{flex:1 1 auto;padding:10px 6px;font-size:14px;text-align:center;white-space:nowrap}}
+nav.main a.evt{position:relative;background:linear-gradient(135deg,#ff5a00,#d6127e);color:#fff;margin-left:6px;box-shadow:0 -2px 10px rgba(214,18,126,.35)}
+nav.main a.evt:hover{filter:brightness(1.08)}
+nav.main a.evt[aria-current=page]{background:linear-gradient(135deg,#ff5a00,#d6127e);color:#fff;box-shadow:0 -2px 14px rgba(255,90,0,.55)}
+.evt-tag{position:absolute;top:-9px;right:-6px;padding:1px 6px;border-radius:99px;background:#ffc400;color:#3d2c00;font-size:10px;font-weight:900;letter-spacing:.5px;box-shadow:0 1px 3px rgba(0,0,0,.25);animation:evtb 1.6s ease-in-out infinite}
+@keyframes evtb{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+@media(prefers-reduced-motion:reduce){.evt-tag{animation:none}}
+
+@media(max-width:600px){nav.main{gap:0;flex-wrap:nowrap;width:100%}nav.main a{flex:1 1 auto;padding:10px 6px;font-size:14px;text-align:center;white-space:nowrap}nav.main a.evt{margin-left:2px}.evt-tag{font-size:9px;right:-2px}}
 </style>
 <header><div class="wrap">
   <div><h1>태성 도서관</h1><p class="sub" id="today" style="margin-bottom:6px">사내 도서 대출·신청 관리</p><p class="place"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z" fill="currentColor"/></svg>도서 비치 및 반납 장소: <b>소회의실</b></p></div>
   <div class="hright">
     <form id="login" class="login" autocomplete="off"><input id="me-name" placeholder="이름" aria-label="이름" autocomplete="name"><span class="mail"><input id="me-birth" inputmode="email" autocapitalize="off" spellcheck="false" placeholder="이메일 아이디" aria-label="이메일 아이디"><span>@rndhelp.co.kr</span></span><button>로그인</button></form>
     <div id="who" class="login" hidden><b id="who-n"></b><button type="button" class="ghost sm" id="logout-me">로그아웃</button></div>
-  <nav class="main"><a href="#rank" id="nk">랭킹</a><a href="#borrow" id="nb">대출 · 반납</a><a href="#request" id="nr">도서 신청</a><a href="#bingo" id="ng">독서 빙고</a><a href="#admin" id="na">관리자</a></nav></div>
+  <nav class="main"><a href="#rank" id="nk">랭킹</a><a href="#borrow" id="nb">대출 · 반납</a><a href="#request" id="nr">도서 신청</a><a href="#bingo" id="ng" class="evt"><span class="evt-tag">EVENT</span>🎁 독서 빙고</a><a href="#admin" id="na">관리자</a></nav></div>
 </div></header>
 <p class="wrap muted" id="status" style="padding-top:10px">데이터를 불러오는 중…</p>
 
