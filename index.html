@@ -287,17 +287,13 @@ nav.sub button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-c
 .bg-head h2{display:flex;align-items:center;gap:8px;margin:0 0 4px;font-size:24px}
 .bg-when{text-align:right}.bg-when b{display:block;font-size:26px;color:#ff5a00}
 .bg-prize{display:inline-flex;align-items:center;gap:6px;margin-top:8px;padding:4px 12px;border-radius:99px;background:var(--mag);color:#fff;font-weight:800;font-size:14px}
-.prizes{margin-top:16px}.pz-h{display:flex;align-items:center;gap:12px}.pz-gift{font-size:34px;line-height:1}
-.pz-row{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px 8px;margin-top:16px}.ball.all b{font-size:12px;letter-spacing:-.3px}.ball.sm.all b{font-size:7px}.pz.all{background:light-dark(#fff6d6,#3a3000);border-color:#ffc400}
-.pz{position:relative;display:flex;flex-direction:column;align-items:center;gap:8px;padding:14px 8px 12px;border:1.5px solid var(--line);border-radius:14px;background:var(--card);text-align:center}
-.pz.me{border-color:#ff3b1f;box-shadow:0 0 0 3px light-dark(#ffe0d9,#5a1a10)}
-.pz .me-tag{position:absolute;top:-10px;padding:1px 8px;border-radius:99px;background:#ff3b1f;color:#fff;font-size:12px;font-weight:800}
-.ball{position:relative;display:inline-grid;place-items:center;width:58px;height:58px;border-radius:50%;background:radial-gradient(circle at 32% 28%,rgba(255,255,255,.55),transparent 42%),var(--bc);box-shadow:inset 0 -4px 0 rgba(0,0,0,.18),0 2px 4px rgba(0,0,0,.15)}
-.ball b{display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:#fff;color:#13232c;font-size:19px;font-weight:900;font-family:Overpass,sans-serif}
-.pz-b{display:flex;align-items:center;gap:8px}.pz-b .ball{flex:none}.pz .lb{font-weight:900;font-size:19px;white-space:nowrap}.pz .amt{font-weight:900;font-size:20px;color:#ff3b1f}.pz .amt small{font-size:13px;color:var(--soft);font-weight:700;margin-left:1px}
-.ball.sm{width:30px;height:30px;box-shadow:inset 0 -2px 0 rgba(0,0,0,.18)}.ball.sm b{width:18px;height:18px;font-size:11px}
-@media(max-width:900px){.pz-row{grid-template-columns:repeat(4,minmax(0,1fr))}}@media(max-width:520px){.pz-b{flex-direction:column;gap:2px}}
-@media(max-width:420px){.pz-b{gap:4px}.pz .lb{font-size:13.5px}.pz{padding:12px 4px 10px}.ball{width:38px;height:38px}.ball b{width:22px;height:22px;font-size:13px}.pz .amt{font-size:16px}}
+.prizes{margin-top:12px;padding:12px 16px}.pz-h{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 8px;font-size:16px}.pz-h .muted{font-size:13px}
+.pz-row{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.pz{display:inline-flex;align-items:center;gap:5px;padding:3px 10px 3px 3px;border:1.5px solid var(--line);border-radius:99px;background:var(--card);font-weight:900;font-size:14px;color:#ff3b1f;white-space:nowrap}
+.pz.all{background:light-dark(#fff6d6,#3a3000);border-color:#ffc400}.pz.me{border-color:#ff3b1f;box-shadow:0 0 0 2px light-dark(#ffe0d9,#5a1a10)}
+.ball{position:relative;display:inline-grid;place-items:center;flex:none;width:26px;height:26px;border-radius:50%;background:radial-gradient(circle at 32% 28%,rgba(255,255,255,.55),transparent 42%),var(--bc);box-shadow:inset 0 -2px 0 rgba(0,0,0,.18)}
+.ball b{display:grid;place-items:center;width:16px;height:16px;border-radius:50%;background:#fff;color:#13232c;font-size:10px;font-weight:900;font-family:Overpass,sans-serif}
+.ball.all b{font-size:6.5px;letter-spacing:-.3px}
 .bingogrid{grid-template-columns:minmax(0,3fr) minmax(0,2fr);margin-top:16px}
 .bboard{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-top:10px}
 .bc{position:relative;aspect-ratio:1/1;display:flex;flex-direction:column;gap:2px;padding:7px;border:1.5px solid var(--line);border-radius:10px;background:var(--card);cursor:pointer;overflow:hidden;text-align:left;color:var(--ink);font-weight:400;min-height:0}
@@ -356,7 +352,7 @@ nav.sub button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-c
       </ul>
     </div>
     <div class="panel prizes">
-      <div class="pz-h"><span class="pz-gift" aria-hidden="true">🎁</span><div><h2 style="margin:0">빙고 상품</h2><p class="muted" style="margin:2px 0 0">이벤트가 끝났을 때의 빙고 줄 수로 정해요.</p><p class="muted" style="margin:0">상품은 문화상품권이에요.</p></div></div>
+      <div class="pz-h"><span aria-hidden="true">🎁</span><b>빙고 상품</b><span class="muted">문화상품권 · 이벤트 종료 때 빙고 줄 수 기준</span></div>
       <div class="pz-row" id="pz-row"></div>
     </div>
     <div class="grid2 bingogrid">
@@ -967,7 +963,7 @@ function renderBingo(){const c=bingo();renderShuf(c);const a=dayMs(c.start),b=da
   const all=[...bingoDone(c).values()].map(o=>scoreOf(o,c)).sort((x,y)=>y.lines-x.lines||y.n-x.n||x.last-y.last);
   const mine=me.code?(all.find(o=>o.code===me.code)||scoreOf({code:me.code,name:me.name,cells:new Map()},c)):null;
   const bd=mine?mine.bd:boardOf('',c),byNo=new Map(S.books.map(x=>[String(x.no),x]));
-  {const mt=mine?tierOf(mine.lines):null;$('#pz-row').innerHTML=TIERS.map((t,i)=>`<div class="pz${t[0]>=12?' all':''}${mt&&mt[0]===t[0]?' me':''}">${mt&&mt[0]===t[0]?'<span class="me-tag">지금 내 상품</span>':''}<span class="pz-b">${ball(t[0],t[2])}<span class="lb">빙고</span></span><span class="amt num">${t[1]/10000}<small>만원</small></span></div>`).join('')}
+  {const mt=mine?tierOf(mine.lines):null;$('#pz-row').innerHTML=TIERS.map(t=>`<span class="pz${t[0]>=12?' all':''}${mt&&mt[0]===t[0]?' me':''}" title="${t[0]>=12?'ALL':t[0]}빙고 ${t[1]/10000}만원${mt&&mt[0]===t[0]?' · 지금 내 상품':''}">${ball(t[0],t[2])}${t[1]/10000}만</span>`).join('')}
   $('#bg-me').innerHTML=mine?`<span class="k l"><b class="num">${mine.lines}</b>빙고</span><span class="k c"><b class="num">${mine.n}</b>/ 25칸</span><span class="muted">${(()=>{const i=all.indexOf(mine);return i>=0?`현재 <b>${rankNo(all,i,x=>x.lines*100+x.n)}위</b> · 참가자 ${all.length}명`:'아직 채운 칸이 없어요.<br>첫 칸을 채워 보세요!'})()}</span>`:'<span class="muted">맨 위에서 로그인하면 내 빙고판이 만들어져요.<br>지금은 예시 배치예요.</span>';
   $('#bg-board').innerHTML=bd.map((k,pos)=>{const[no,f]=c.cells[k],bk=byNo.get(String(no)),on=mine&&mine.on[pos],ln=mine&&mine.lnCells.has(pos),l=bk&&!on?loanOf(bk.id):null;
     return`<button type="button" class="bc${on?' on':''}${ln?' ln':''}" data-no="${esc(no)}" title="${esc(bk?bk.title:'장서에 없는 번호')}">${on?`<span class="stamp">${'<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>'}</span>`:''}<span class="f">${esc(f||'')}</span><span class="t">${esc(bk?shortT(bk.title):'장서에 없음')}</span><span class="n num">${on?md(ld(mine.cells.get(k)))+' 반납':'No. '+esc(no)}</span>${l?`<span class="s badge ${isMe(l)?'b-mine':'b-lent'} mini">${isMe(l)?'내 대출':'대출 중'}</span>`:''}</button>`}).join('');
