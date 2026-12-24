@@ -85,7 +85,7 @@ nav.main a.evt[aria-current=page]{background:#ff3b1f;color:#fff;box-shadow:0 -2p
   <div class="hright">
     <button type="button" class="helpbtn" id="help-btn" aria-haspopup="dialog"><span class="hq" aria-hidden="true">?</span>도서관 이용 안내</button>
     <form id="login" class="login" autocomplete="off"><input id="me-name" placeholder="이름" aria-label="이름" autocomplete="name"><span class="mail"><input id="me-birth" inputmode="email" autocapitalize="off" spellcheck="false" placeholder="이메일 아이디" aria-label="이메일 아이디"><span>@rndhelp.co.kr</span></span><button>로그인</button></form>
-    <div id="who" class="login" hidden><b id="who-n"></b><button type="button" class="ghost sm" id="logout-me">로그아웃</button></div>
+    <div id="who" class="login" hidden><b id="who-n"></b><a href="#my" class="mybtn" id="my-btn">👤 마이페이지</a><button type="button" class="ghost sm" id="logout-me">로그아웃</button></div>
   <nav class="main"><a href="#rank" id="nk">명예의 전당</a><a href="#borrow" id="nb">대출 · 반납</a><a href="#request" id="nr">도서 신청</a><a href="#bingo" id="ng" class="evt"><span class="evt-tag">EVENT</span><span class="evt-ic" aria-hidden="true">🎁</span>독서 빙고</a><a href="#admin" id="na">관리자</a></nav></div>
 </div></header>
 
@@ -299,7 +299,11 @@ nav.sub button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-c
 <!-- ===== 랭킹 · 빙고 ===== -->
 <style>
 .rankgrid{grid-template-columns:repeat(2,minmax(0,1fr))}
-.rk-h{display:flex;align-items:center;gap:8px;margin:0 0 4px}.rk-h h2{margin:0}
+.rk-h{display:flex;align-items:center;gap:8px;margin:0 0 4px}.me-only{margin-left:auto;padding:2px 10px;border-radius:99px;background:light-dark(#e3efff,#12304f);color:light-dark(#1557b0,#8ec2ff);font-size:12px;font-weight:800}
+.mybtn{display:inline-flex;align-items:center;padding:4px 12px;border:1.5px solid #1e6fd9;border-radius:99px;background:#fff;color:#1557b0;font-weight:800;font-size:14px;text-decoration:none}.mybtn:hover,.mybtn[aria-current=page]{background:#1e6fd9;color:#fff}
+.my-hero{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:14px 24px;background:linear-gradient(135deg,light-dark(#e3efff,#12304f),light-dark(#e6f5ea,#163746))}.my-hero small{color:#1557b0;font-weight:800}.my-hero h2{margin:2px 0;font-size:26px}.my-kpi{display:grid;grid-template-columns:repeat(4,minmax(86px,1fr));gap:8px}.my-kpi div{padding:10px 12px;border-radius:12px;background:var(--card);text-align:center}.my-kpi b{display:block;font-size:26px;font-weight:800;line-height:1.1}.my-kpi b small{font-size:13px;margin-left:1px}.my-kpi span{font-size:12px;color:var(--soft)}.mygrid{grid-template-columns:minmax(0,3fr) minmax(0,2fr);margin-top:16px;align-items:start}.mylink{margin-left:auto;font-size:13px;font-weight:800;color:var(--br)}.mylist{list-style:none;margin:0;padding:0}.myl li{padding:7px 6px}.mylist li{display:flex;align-items:center;gap:10px;padding:9px 2px;border-bottom:1px solid var(--line)}.mylist li:last-child{border-bottom:0}.mylist .no{color:var(--br);font-weight:800;min-width:30px}.mylist .t{flex:1;min-width:0;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}@media(max-width:900px){.mygrid{grid-template-columns:1fr}}@media(max-width:600px){.my-kpi{grid-template-columns:repeat(2,1fr);width:100%}}
+.myk{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:8px 0 6px}.myk div{padding:10px 8px;border-radius:12px;background:var(--bg);border:1.5px solid var(--line);text-align:center}.myk b{display:block;font-size:24px;font-weight:800;line-height:1.1}.myk b small{font-size:13px;margin-left:1px}.myk span{font-size:12px;color:var(--soft)}.myk .k1 b{color:var(--br)}.myk .k2 b{color:#ff5a00}.myk .k3 b{color:#1e6fd9}.myk .k4 b{color:var(--mag)}
+.myl{max-height:520px;overflow:auto}.myl li{grid-template-columns:34px minmax(0,1fr) auto}.myl .md{background:var(--sea);font-size:13px}.myl .ct{font-size:15px}.myl .bar i{background:#1e6fd9}.myl li.late .bar i{background:var(--mag)}.myl li.now .bar i{background:#ffc400}@media(max-width:600px){.myk{grid-template-columns:repeat(2,1fr)}}.rk-h h2{margin:0}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 6px}
 .chips button{min-height:34px;padding:4px 12px;font-size:14px;background:transparent;color:var(--ink);border:1.5px solid var(--line);border-radius:99px}
 .chips .per-sel{width:auto;min-height:34px;padding:4px 30px 4px 12px;font-size:14px;font-weight:700;border-radius:99px}.chips button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
@@ -398,6 +402,26 @@ nav.sub button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-c
         <p class="shared-note">이벤트에 참여한 모든 직원의 빙고 현황을 같이 봐요.<br>내 순위는 <span class="mine-chip">노란색</span>으로 표시돼요.<br>순위는 빙고 줄 수, 채운 칸 수, 먼저 채운 사람 순서예요.</p>
         <p class="muted" style="margin:0 0 8px" id="bg-sum"></p>
         <div class="scroll"><table><thead><tr><th>순위</th><th>이름</th><th>빙고</th><th>채운 칸<br><small>최근 반납일</small></th><th>상품</th><th>판</th></tr></thead><tbody id="bg-rows"></tbody></table></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<main id="v-my" class="wrap" hidden>
+  <section class="sec">
+    <div class="panel my-hero"><div><small>🔒 나만 보는 화면이에요</small><h2 id="my-title">마이페이지</h2><p class="muted" id="my-mail" style="margin:0"></p></div><div class="my-kpi" id="my-kpi"></div></div>
+    <div class="grid2 mygrid">
+      <div>
+        <div class="rk-h" style="margin:4px 0"><span style="font-size:22px" aria-hidden="true">📖</span><h2>나의 독서 기록</h2></div>
+        <div class="panel" id="myhist"><div class="chips" id="my-per" role="group" aria-label="나의 독서 기록 기간"></div><div id="my-body"></div></div>
+      </div>
+      <div>
+        <div class="rk-h" style="margin:4px 0"><span style="font-size:22px" aria-hidden="true">📅</span><h2>지금 빌린 책</h2><a href="#borrow" class="mylink">대출 · 반납으로 가기 →</a></div>
+        <div class="panel" id="my-now"></div>
+        <div class="rk-h" style="margin:22px 0 4px"><span style="font-size:22px" aria-hidden="true">🎁</span><h2>나의 독서 빙고</h2><a href="#bingo" class="mylink">독서 빙고로 가기 →</a></div>
+        <div class="panel" id="my-bingo"></div>
+        <div class="rk-h" style="margin:22px 0 4px"><span style="font-size:22px" aria-hidden="true">📝</span><h2>나의 도서 신청</h2><a href="#request" class="mylink">도서 신청으로 가기 →</a></div>
+        <div class="panel" id="my-req"></div>
       </div>
     </div>
   </section>
@@ -634,8 +658,8 @@ const isMe=x=>!!me.code&&x.code===me.code;
 const needMe=()=>{if(!me.code){toast('먼저 맨 위에서 이름과 이메일로 로그인하세요.');scrollTo({top:0});$('#me-name').focus();return true}return false};
 
 /* ---- 라우팅 ---- */
-const view=()=>['#admin','#request','#rank','#bingo'].includes(location.hash)?location.hash.slice(1):'borrow';
-function route(){const v=view();if(v!=='admin'&&S.admin){S.admin=false;PIN='';STAFF=null;try{sessionStorage.removeItem('ts-pin')}catch{}}$('#v-borrow').hidden=v!=='borrow';$('#v-request').hidden=v!=='request';$('#v-admin').hidden=v!=='admin';$('#v-rank').hidden=v!=='rank';$('#v-bingo').hidden=v!=='bingo';
+const view=()=>['#admin','#request','#rank','#bingo','#my'].includes(location.hash)?location.hash.slice(1):'borrow';
+function route(){const v=view();if(v!=='admin'&&S.admin){S.admin=false;PIN='';STAFF=null;try{sessionStorage.removeItem('ts-pin')}catch{}}$('#v-borrow').hidden=v!=='borrow';$('#v-request').hidden=v!=='request';$('#v-admin').hidden=v!=='admin';$('#v-rank').hidden=v!=='rank';$('#v-bingo').hidden=v!=='bingo';$('#v-my').hidden=v!=='my';$('#my-btn').setAttribute('aria-current',v==='my'?'page':'false');
   [['nb','borrow'],['nr','request'],['nk','rank'],['ng','bingo'],['na','admin']].forEach(([i,k])=>k===v?$('#'+i).setAttribute('aria-current','page'):$('#'+i).removeAttribute('aria-current'));renderAll()}
 addEventListener('hashchange',route);
 
@@ -1003,7 +1027,7 @@ function perLabel(p,kind){const n=new Date(),w=kind==='r'?'다독왕':'인기 �
   if(k==='m'){const[y,m]=v.split('-').map(Number);return(y===n.getFullYear()&&m===n.getMonth()+1?'이달의 ':`${y}년 ${m}월의 `)+w+(y===n.getFullYear()&&m===n.getMonth()+1?` · ${y}년 ${m}월`:'')}
   return(+v===n.getFullYear()?'올해의 ':`${v}년의 `)+w+(+v===n.getFullYear()?` · ${v}년`:'')}
 const curM=()=>{const n=new Date();return n.getFullYear()+'-'+String(n.getMonth()+1).padStart(2,'0')};
-const RK={r:{mode:'m',m:curM(),y:String(new Date().getFullYear())},p:{mode:'m',m:curM(),y:String(new Date().getFullYear())}};
+const RK={r:{mode:'m',m:curM(),y:String(new Date().getFullYear())},p:{mode:'m',m:curM(),y:String(new Date().getFullYear())},my:{mode:'all',m:curM(),y:String(new Date().getFullYear())}};
 const rkKey=key=>{const o=RK[key];return o.mode==='all'?'all':o.mode==='m'?'m:'+o.m:'y:'+o.y};
 function perChips(sel,key){const o=RK[key],ms=new Set([curM()]),ys=new Set([String(new Date().getFullYear())]);for(let y=2025;y<=new Date().getFullYear();y++)ys.add(String(y));
   for(const l of S.loans)for(const t of [l.loanAt,l.returnAt])if(t){const d=new Date(+t);ms.add(d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0'));ys.add(String(d.getFullYear()))}
@@ -1026,7 +1050,7 @@ function renderRank(){
   $('#rk-list').innerHTML=rd.length?rd.map((o,i)=>{const r=rankNo(rd,i,x=>x.n);return`<li class="${o.code===me.code?'me':''}">${medal(r)}<span class="nm">${esc(o.name)}${o.code===me.code?'<span class="youchip">나</span>':''}</span><span class="ct num">${o.n}<small>권</small></span><span class="bar"><i style="width:${Math.round(o.n/mx*100)}%"></i></span></li>`}).join(''):'<li style="display:block" class="empty">이 기간에 반납한 기록이 아직 없어요.</li>';
   const pp=popular(rkKey('p')).slice(0,10),px=pp[0]?.n||1;$('#pop-t').textContent=perLabel(rkKey('p'),'p');
   $('#pop-list').innerHTML=pp.length?pp.map((o,i)=>{const r=rankNo(pp,i,x=>x.n),l=o.gone?null:loanOf(o.id);return`<li class="pop" data-no="${esc(o.no)}" title="대출 화면에서 찾기">${medal(r)}<span class="nm"><span class="no num">${esc(o.no)}</span>${esc(shortT(o.title))}</span><span class="ct num">${o.n}<small>명</small></span><span class="sub">${o.gone?'장서에서 빠진 책':l?(isMe(l)?'<span class="badge b-mine mini">내가 대출 중</span>':`<span class="badge b-lent mini">대출 중 ~${esc(md(l.due))}</span>`):'<span class="badge mini" style="background:var(--br);color:#fff">대출 가능</span>'}</span></li>`}).join(''):'<li style="display:block" class="empty">이 기간에 빌린 기록이 아직 없어요.</li>'}
-for(const[sel,key]of[['#rk-per','r'],['#pop-per','p']]){$(sel).addEventListener('click',e=>{const b=e.target.closest('button[data-mode]');if(b){RK[key].mode=b.dataset.mode;renderRank()}});$(sel).addEventListener('change',e=>{const s=e.target.closest('select[data-f]');if(s){RK[key][s.dataset.f]=s.value;renderRank()}})}
+for(const[sel,key]of[['#rk-per','r'],['#pop-per','p'],['#my-per','my']]){$(sel).addEventListener('click',e=>{const b=e.target.closest('button[data-mode]');if(b){RK[key].mode=b.dataset.mode;key==='my'?renderMy():renderRank()}});$(sel).addEventListener('change',e=>{const s=e.target.closest('select[data-f]');if(s){RK[key][s.dataset.f]=s.value;key==='my'?renderMy():renderRank()}})}
 $('#pop-list').addEventListener('click',e=>{const li=e.target.closest('li[data-no]');if(li)findBook(li.dataset.no)});
 function renderGrace(){const el=$('#bg-grace'),now=Date.now(),L=evList().map(evConf).filter(e=>now>=dayMs(e.end)+864e5&&now<grEnd(e)),shown=bingo();
   const e=L.find(x=>x.id!==shown.id)||(L[0]&&L[0].id===shown.id?null:null);if(!e){el.hidden=true;return}
@@ -1157,6 +1181,13 @@ const HELP={
   ['#bg-cap','📸','이미지 저장','내 빙고판을 그림 파일로 저장해요.'],
   ['#bg-sub','📨','관리자에게 제출','이벤트가 끝나면 눌러 주세요.\n다시 제출하면 최신 내용으로 바뀌어요.'],
   ['.bingogrid .shared','📊','빙고 랭킹 현황판','모든 직원의 빙고 현황을 같이 봐요.\n내 순위는 노란색이에요.']]},
+ my:{t:'마이페이지',s:[
+  ['#my-btn','👤','마이페이지 열기','로그인하면 이름 옆에 마이페이지 버튼이 생겨요.\n나만 볼 수 있는 화면이에요.'],
+  ['#my-kpi','📊','한눈에 보기','지금까지 읽은 책, 올해 읽은 책, 다독왕 순위, 지금 빌린 책 수예요.'],
+  ['#myhist','📖','나의 독서 기록','그동안 빌린 책을 최근 순서로 보여 줘요.\n월별, 연도별, 누적으로 골라 볼 수 있어요.'],
+  ['#my-now','📅','지금 빌린 책','반납 기한이 함께 보여요.'],
+  ['#my-bingo','🎁','나의 독서 빙고','지금 이벤트의 빙고 수, 채운 칸, 받을 상품과 제출 여부예요.'],
+  ['#my-req','📝','나의 도서 신청','내가 신청한 책과 처리 상태예요.']]},
  'admin:today':{t:'관리자 · 오늘 출납 현황',s:[
   ['#repbox','📑','보고용 리포트','기간을 고르고 엑셀 리포트를 만들어요.'],
   ['#kpi','📈','오늘 숫자','오늘 대출, 반납, 연체, 신청 도서 등을 한눈에 봐요.'],
@@ -1206,7 +1237,7 @@ window.addEventListener('hashchange',()=>{if(!$('#help').hidden)setTimeout(rende
 document.addEventListener('click',e=>{if(e.target.closest?.('#atabs [data-t]')&&!$('#help').hidden)setTimeout(renderHelp,0)});
 
 /* 다음 메뉴로 이어서 안내 */
-const MENU_ORDER=['rank','borrow','request','bingo','admin:today','admin:loans','admin:books','admin:reqs','admin:limit','admin:event','admin:staff','admin:cfg'];
+const MENU_ORDER=['rank','borrow','request','bingo','my','admin:today','admin:loans','admin:books','admin:reqs','admin:limit','admin:event','admin:staff','admin:cfg'];
 const menuName=k=>(HELP[k]||{}).t||k;
 function nextMenu(){const k=helpKey(),i=MENU_ORDER.indexOf(k==='admin:gate'?'admin:today':k);return i>=0&&i<MENU_ORDER.length-1?MENU_ORDER[i+1]:null}
 function goMenu(k){if(k.startsWith('admin:')){if(location.hash!=='#admin')location.hash='#admin';if(!S.admin){T.pendingAdmin=k;setTimeout(()=>{tourStartList([['#gate','🔐','관리자 메뉴는 PIN이 필요해요',me.code?'여기부터는 관리자만 볼 수 있어요.\nPIN을 넣으면 관리자 메뉴 안내가 이어져요.':'여기부터는 관리자만 볼 수 있어요.\n먼저 맨 위에서 로그인하고 PIN을 넣으면 안내가 이어져요.']],true);},120);return}S.tab=k.slice(6);renderAdmin()}else location.hash='#'+k;
@@ -1248,7 +1279,29 @@ $('#imp-file').addEventListener('change',()=>{IMP=null;$('#imp-go').disabled=tru
 $('#imp-dry').addEventListener('click',async()=>{try{IMP=await impRead();const j=await api('importLoans',{rows:JSON.stringify(IMP),dry:true},true);impShow(j.extra.imp,false);$('#imp-go').disabled=!j.extra.imp.add}catch(err){fail(err)}});
 $('#impform').addEventListener('submit',async e=>{e.preventDefault();if(!IMP)return toast('먼저 [미리 확인]을 눌러 주세요.');if(!confirm(`대출 기록을 가져올까요?\n가져온 기록은 대출 화면, 명예의 전당, 리포트에 바로 반영돼요.`))return;try{const j=await api('importLoans',{rows:JSON.stringify(IMP)},true);impShow(j.extra.imp,true);$('#imp-go').disabled=true;IMP=null}catch(err){fail(err)}});
 
-function renderAll(){const v=view();if(v==='rank')renderRank();else if(v==='bingo')renderBingo();else if(v==='admin')renderAdmin();else if(v==='request')renderRequest();else renderBorrow()}
+/* 나의 독서 기록 (로그인한 본인만) */
+function renderMyHist(){const el=$('#myhist');if(!me.code){$('#my-per').innerHTML='';$('#my-body').innerHTML='<p class="empty">맨 위에서 로그인하면 내가 그동안 빌린 책이 보여요.</p>';return}
+  perChips('#my-per','my');const[a,b]=perRange(rkKey('my')),mine=S.loans.filter(l=>l.code===me.code),inP=l=>{const t=+l.loanAt;return t>=a&&t<b};
+  const L=mine.filter(inP).sort((x,y)=>(+y.loanAt)-(+x.loanAt)),done=L.filter(l=>l.returnAt),books=new Set(done.map(l=>l.bookId)),late=L.filter(isLate).length;
+  const rd=readers(rkKey('my')),ri=rd.findIndex(o=>o.code===me.code),rank=ri>=0?rankNo(rd,ri,x=>x.n):0;
+  const lbl=perLabel(rkKey('my'),'r').replace('다독왕','나의 독서 기록');
+  const days=l=>Math.max(1,Math.round(((l.returnAt?+l.returnAt:Date.now())-(+l.loanAt))/864e5));
+  $('#my-body').innerHTML=`<div class="rk-t">${esc(lbl)}</div><div class="myk"><div class="k1"><b class="num">${books.size}<small>권</small></b><span>읽은 책 (반납)</span></div><div class="k2"><b class="num">${L.length}<small>번</small></b><span>대출 횟수</span></div><div class="k3"><b class="num">${rank?rank+'<small>위</small>':'-'}</b><span>다독왕 순위${rd.length?` · ${rd.length}명 중`:''}</span></div><div class="k4"><b class="num">${late}<small>번</small></b><span>연체</span></div></div>`+
+   (L.length?`<ol class="rk myl">${L.map((l,i)=>{const d=days(l),now=!l.returnAt,lt=isLate(l);return`<li class="${now?'now':lt?'late':''}"><span class="md">${L.length-i}</span><span class="nm"><span class="no num">${esc(noOf(l))}</span>${esc(shortT(l.bookTitle))}</span><span class="ct num">${d}<small>일</small></span><span class="sub">${esc(md(ld(l.loanAt)))} 대출 → ${now?'<b style="color:#8a5a00">지금 읽는 중</b>':esc(md(ld(l.returnAt)))+' 반납'}${lt?' <span class="badge b-late mini">연체</span>':''}${l.returnBy==='본인(재대출)'?' <span class="badge mini" style="background:var(--sea)">재대출</span>':''}</span><span class="bar"><i style="width:${Math.min(100,Math.round(d/30*100))}%"></i></span></li>`}).join('')}</ol>`:'<p class="empty">이 기간에 빌린 책이 없어요.</p>')}
+
+function renderMy(){if(!me.code){$('#my-title').textContent='마이페이지';$('#my-mail').textContent='맨 위에서 로그인하면 내 기록이 보여요.';['#my-kpi','#my-now','#my-bingo','#my-req'].forEach(s=>$(s).innerHTML='');renderMyHist();return}
+  const mine=S.loans.filter(l=>l.code===me.code),done=mine.filter(l=>l.returnAt),now=mine.filter(l=>!l.returnAt),y=new Date().getFullYear(),yS=new Date(y,0,1).getTime();
+  const ry=readers('y:'+y),ri=ry.findIndex(o=>o.code===me.code);
+  $('#my-title').textContent=me.name+'님의 마이페이지';$('#my-mail').textContent=me.birth+DOMAIN;
+  $('#my-kpi').innerHTML=`<div><b class="num" style="color:var(--br)">${new Set(done.map(l=>l.bookId)).size}<small>권</small></b><span>지금까지 읽은 책</span></div><div><b class="num" style="color:#ff5a00">${new Set(done.filter(l=>+l.returnAt>=yS).map(l=>l.bookId)).size}<small>권</small></b><span>${y}년에 읽은 책</span></div><div><b class="num" style="color:#1e6fd9">${ri>=0?rankNo(ry,ri,x=>x.n)+'<small>위</small>':'-'}</b><span>${y}년 다독왕 순위</span></div><div><b class="num" style="color:#8a5a00">${now.length}<small>권</small></b><span>지금 빌린 책</span></div>`;
+  $('#my-now').innerHTML=now.length?`<ul class="mylist">${now.map(l=>{const lt=isLate(l);return`<li><span class="no num">${esc(noOf(l))}</span><span class="t">${esc(shortT(l.bookTitle))}</span><span class="badge ${lt?'b-late':'b-lent'} mini">${lt?'연체 · ':''}${esc(md(l.due))}까지</span></li>`}).join('')}</ul>`:'<p class="empty">지금 빌린 책이 없어요.</p>';
+  {const c=bingo(),o=[...bingoDone(c).values()].find(x=>x.code===me.code)||{code:me.code,name:me.name,ret:new Map()},m=scoreOf(o,c),t=tierOf(m.lines),s=S.subs.find(x=>x.code===me.code&&evOf(x)===c.id);
+   $('#my-bingo').innerHTML=`<p style="margin:0 0 6px;font-weight:800">${esc(c.title)} <span class="badge ${evState(c)==='진행 중'?'s-ok':'s-wait'} mini">${evState(c)}</span></p><div class="myk" style="grid-template-columns:repeat(3,1fr)"><div class="k2"><b class="num">${m.lines}<small>빙고</small></b><span>빙고 줄</span></div><div class="k1"><b class="num">${m.n}<small>/25</small></b><span>채운 칸</span></div><div class="k4"><b class="num">${t?t[1]/10000+'<small>만원</small>':'-'}</b><span>지금 받을 상품</span></div></div><p class="muted" style="margin:6px 0 0">${s?`✅ ${fdt(s.at)}에 ${+s.lines}빙고로 제출했어요.${s.paid==='지급'?' 🎁 상품 지급 완료':''}`:'아직 제출하지 않았어요.'}</p>`}
+  {const R=S.reqs.filter(r=>isMe(r)&&r.status!=='신청취소').sort((a,b)=>(+b.at)-(+a.at)).slice(0,10);
+   $('#my-req').innerHTML=R.length?`<ul class="mylist">${R.map(r=>`<li><span class="t">${esc(r.title)}</span>${stBadge(r.status)}</li>`).join('')}</ul>`:'<p class="empty">신청한 책이 없어요.</p>'}
+  renderMyHist()}
+
+function renderAll(){const v=view();if(v==='my')renderMy();else if(v==='rank')renderRank();else if(v==='bingo')renderBingo();else if(v==='admin')renderAdmin();else if(v==='request')renderRequest();else renderBorrow()}
 
 /* ---- 데이터 ---- */
 
