@@ -46,7 +46,7 @@ tr.mine td{background:var(--hi)}
 .badge.k-out{background:#ffc400;color:#3d2c00;box-shadow:0 0 0 2px light-dark(#fff3c4,#5a4500)}.badge.k-in{background:var(--ink);color:light-dark(#fff,#13242e)}
 th.nw{white-space:nowrap}
 @media(max-width:600px){.brow .kyo,.bhead .kyo{display:none}.bhead .no,.brow .no{width:40px;flex:none}.bhead .st,.brow .st{width:100px}.chips{gap:4px}.chips button{padding:3px 8px;font-size:12.5px;min-height:32px}#me-name{flex:0 0 92px!important;width:92px!important;min-width:0}.mail span{font-size:13px;padding-right:8px}}
-</style>
+button.busy{cursor:progress;opacity:.75}</style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
 <body>
@@ -619,7 +619,16 @@ let db=true,toastT;
 const API_URL='https://script.google.com/macros/s/AKfycbzk8QQnkS7qwvJOFRim4u9r8GosMB2OIGdlKjpKn46ECUkhk7wFQieqxzGceYmKic07/exec';
 let PIN='';try{PIN=sessionStorage.getItem('ts-pin')||''}catch{}
 function applyData(d){if(!d)return;S.books=d.books||[];S.loans=d.loans||[];S.reqs=d.requests||[];S.resets=d.resetlog||[];S.cfg=d.cfg||{};S.boards=d.boards||[];S.subs=d.submits||[];S.cats=d.cats||[];S.synced=Date.now();$('#status').hidden=true;renderAll()}
-const tfetch=(u,o={})=>{const c=new AbortController(),t=setTimeout(()=>c.abort(),30000);return fetch(u,{...o,signal:c.signal}).catch(e=>{throw Object.assign(new Error(e.name==='AbortError'?'서버 응답이 30초 넘게 없어요. 잠시 뒤 다시 시도하거나 관리자에게 알려 주세요.':'서버에 연결하지 못했어요. 인터넷 연결이나 서버 배포 상태를 확인해 주세요.'),{user:true})}).finally(()=>clearTimeout(t))};
+/* 버튼을 누른 뒤 서버 처리가 끝날 때까지 '확인 중…' 표시 */
+let LASTBTN=null;
+document.addEventListener('click',e=>{const b=e.target.closest?.('button,input[type=submit]');if(b)LASTBTN={el:b,t:Date.now()}},true);
+document.addEventListener('submit',e=>{const b=e.submitter||e.target.querySelector('button:not([type=button]),input[type=submit]');if(b)LASTBTN={el:b,t:Date.now()}},true);
+const BUSY=new Map();
+function busyStart(){const L=LASTBTN;if(!L||Date.now()-L.t>2500||!L.el.isConnected)return()=>{};const b=L.el;let s=BUSY.get(b);
+  if(s){s.n++}else{s={n:1,html:b.innerHTML,dis:b.disabled,mw:b.style.minWidth};BUSY.set(b,s);if(!/확인 중/.test(b.textContent)){b.style.minWidth=b.offsetWidth+'px';b.textContent='확인 중…'}b.disabled=true;b.classList.add('busy');b.setAttribute('aria-busy','true')}
+  let done=false;const end=()=>{if(done)return;done=true;if(--s.n>0)return;BUSY.delete(b);if(/확인 중/.test(b.textContent))b.innerHTML=s.html;b.disabled=s.dis;b.style.minWidth=s.mw;b.classList.remove('busy');b.removeAttribute('aria-busy')};setTimeout(end,35000);return end}
+const tfetch=(u,o={})=>{const end=o.method==='POST'?busyStart():()=>{};return tfetch0(u,o).then(r=>{const j=r.json.bind(r);r.json=()=>j().finally(end);setTimeout(end,2000);return r},e=>{end();throw e})};
+const tfetch0=(u,o={})=>{const c=new AbortController(),t=setTimeout(()=>c.abort(),30000);return fetch(u,{...o,signal:c.signal}).catch(e=>{throw Object.assign(new Error(e.name==='AbortError'?'서버 응답이 30초 넘게 없어요. 잠시 뒤 다시 시도하거나 관리자에게 알려 주세요.':'서버에 연결하지 못했어요. 인터넷 연결이나 서버 배포 상태를 확인해 주세요.'),{user:true})}).finally(()=>clearTimeout(t))};
 async function api(action,payload={},admin){const r=await tfetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action,by:me.name||'',me_name:me.name||'',me_email:me.birth?me.birth+DOMAIN:'',...payload,...(admin?{pin:PIN}:{})})});
   let j;try{j=await r.json()}catch{throw Object.assign(new Error('서버가 데이터 대신 다른 화면을 보냈어요. Apps Script 배포(액세스: 모든 사용자)를 확인해 주세요.'),{user:true})}if(!j.ok){const e=new Error(j.error||'처리하지 못했어요.');e.user=true;throw e}applyData(j.data);if(j.msg)toast(j.msg);return j}
 async function reload(){const r=await tfetch(API_URL);const j=await r.json();if(!j.ok)throw new Error(j.error||'load');applyData(j.data)}
@@ -813,7 +822,7 @@ function renderToday(){if(document.activeElement!==$('#rep-range'))repOptions();
   $('#bar').innerHTML=`<i style="width:${pct(out.length-late.length)}%"></i><i class="l" style="width:${pct(late.length)}%"></i>`;
   $('#barl').textContent=`전체 ${total}권 중 비치 ${total-out.length}권 · 대출 ${out.length-late.length}권 · 연체 ${late.length}권`;
   $('#t-rows').innerHTML=ev.length?ev.map(x=>`<tr><td class="no">${esc(noOf(x.l))}</td><td>${esc(x.l.bookTitle)}</td><td><span class="badge ${x.k==='대출'?'k-out':x.l.returnAt&&isLate(x.l)?'b-late':'k-in'}">${x.k}${x.k==='반납'&&isLate(x.l)?'(연체)':''}</span></td><td>${esc(x.l.name)}${x.k==='반납'&&x.l.returnByName?`<div class="muted">관리자 반납 처리: ${esc(x.l.returnByName)}</div>`:''}</td><td class="num">${ld(x.at)} ${hm(x.at)}</td><td>${x.k==='대출'?esc(x.l.due):'—'}</td></tr>`).join(''):'<tr><td colspan="6" class="empty">오늘은 아직 출납 내역이 없어요.</td></tr>'}
-let XL=null;const loadXL=()=>XL||(XL=new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';s.onload=()=>ok(window.XLSX);s.onerror=()=>{XL=null;no(new Error('xlsx'))};document.head.appendChild(s)}));
+let XL=null;const loadXL=()=>{if(window.XLSX)return Promise.resolve(window.XLSX);const end=busyStart();return loadXL0().finally(end)};const loadXL0=()=>XL||(XL=new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';s.onload=()=>ok(window.XLSX);s.onerror=()=>{XL=null;no(new Error('xlsx'))};document.head.appendChild(s)}));
 $('#rep-go').addEventListener('click',async e=>{const btn=e.currentTarget,rg=$('#rep-range').value||'day',now=new Date(),t=today();
   let from,to,rangeLabel,tag;
   if(rg==='day'){from=to=t;rangeLabel=`${t} (오늘)`;tag=t}
