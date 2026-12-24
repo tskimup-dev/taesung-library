@@ -1005,7 +1005,7 @@ function perLabel(p,kind){const n=new Date(),w=kind==='r'?'다독왕':'인기 �
 const curM=()=>{const n=new Date();return n.getFullYear()+'-'+String(n.getMonth()+1).padStart(2,'0')};
 const RK={r:{mode:'m',m:curM(),y:String(new Date().getFullYear())},p:{mode:'m',m:curM(),y:String(new Date().getFullYear())}};
 const rkKey=key=>{const o=RK[key];return o.mode==='all'?'all':o.mode==='m'?'m:'+o.m:'y:'+o.y};
-function perChips(sel,key){const o=RK[key],ms=new Set([curM()]),ys=new Set([String(new Date().getFullYear())]);
+function perChips(sel,key){const o=RK[key],ms=new Set([curM()]),ys=new Set([String(new Date().getFullYear())]);for(let y=2025;y<=new Date().getFullYear();y++)ys.add(String(y));
   for(const l of S.loans)for(const t of [l.loanAt,l.returnAt])if(t){const d=new Date(+t);ms.add(d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0'));ys.add(String(d.getFullYear()))}
   const mo=[...ms].sort().reverse(),yo=[...ys].sort().reverse();
   $(sel).innerHTML=[['m','월별'],['y','연도별'],['all','누적']].map(([k,t])=>`<button type="button" data-mode="${k}" aria-pressed="${o.mode===k}">${t}</button>`).join('')+
