@@ -348,9 +348,9 @@ const API = {
   resetData(q) {
     const name = need(q.name, '초기화하는 사람 이름을 입력하세요.'), email = companyEmail(q.email);
     const counts = {};
-    ['loans', 'requests'].forEach(n => { const s = sh(n), last = s.getLastRow(); counts[n] = Math.max(0, last - 1); if (last > 1) s.deleteRows(2, last - 1); });
+    ['loans', 'requests', 'boards', 'submits'].forEach(n => { const s = sh(n), last = s.getLastRow(); counts[n] = Math.max(0, last - 1); if (last > 1) s.deleteRows(2, last - 1); });
     insert('resetlog', { id: uid(), at: Date.now(), kind: '기록 전체 삭제', name, email, loans: counts.loans, reqs: counts.requests });
-    return { msg: '초기화했어요. 대출 기록 ' + counts.loans + '건, 신청 내역 ' + counts.requests + '건을 삭제했어요.' };
+    return { msg: '초기화했어요. 대출 기록 ' + counts.loans + '건, 신청 내역 ' + counts.requests + '건, 빙고판 ' + counts.boards + '건, 빙고 제출 ' + counts.submits + '건을 삭제했어요.' };
   }
 };
 
