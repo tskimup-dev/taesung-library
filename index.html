@@ -826,7 +826,7 @@ document.addEventListener('click',e=>{const k=e.target.closest?.('[data-xl]')?.d
   if(k==='resets')xlSave(`태성도서관_초기화기록_${t}.xlsx`,'초기화 기록',[['일시','구분','초기화한 사람','이메일','삭제한 대출','삭제한 신청'],...S.resets.slice().sort((a,b)=>a.at-b.at).map(x=>[`${ld(x.at)} ${hm(x.at)}`,x.kind||'기록 전체 삭제',x.name||'',x.email||x.birthMasked||'',x.kind==='PIN 초기화'?'':x.loans,x.kind==='PIN 초기화'?'':x.reqs])],[18,14,14,26,10,10]);});
 let STAFF=null;
 const parseStaff=t=>t.split(/\n/).map(l=>l.trim()).filter(Boolean).map(l=>{const p=l.split(/[\t,;]+|\s+/).filter(Boolean);const e=p.find(x=>/^[a-z0-9._-]+(@.*)?$/i.test(x)&&!/[가-힣]/.test(x));const n=p.filter(x=>x!==e).join(' ');return{name:n,email:e?idOf(e):''}});
-let STL=false;async function loadStaff(){if(STL)return;STL=true;try{const r=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'staffList',pin:PIN})}),j=await r.json();if(!j.ok)throw Object.assign(new Error(j.error),{user:true});STAFF=j.extra?.staff||[]}catch(err){fail(err);STAFF=[]}STL=false;renderStaff()}
+let STL=false;async function loadStaff(){if(STL)return;STL=true;try{const r=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'staffList',pin:PIN,by:me.name||'',me_name:me.name||'',me_email:me.birth?me.birth+DOMAIN:''})}),j=await r.json();if(!j.ok)throw Object.assign(new Error(j.error),{user:true});STAFF=j.extra?.staff||[]}catch(err){fail(err);STAFF=[]}STL=false;renderStaff()}
 function renderStaff(){if(STAFF===null){$('#st-rows').innerHTML='<p class="empty" style="grid-column:1/-1">명단을 불러오는 중…</p>';loadStaff();return}
   const q=$('#st-q').value.trim(),L=STAFF.filter(s=>match(q,s.name,s.email)).sort((a,b)=>a.name.localeCompare(b.name,'ko'));
   $('#st-count').textContent=`${STAFF.length}명`;
@@ -888,7 +888,7 @@ function askPin(title,desc,okLabel){return new Promise(res=>{const m=$('#pinask'
   const done=v=>{m.hidden=true;$('#pa-form').onsubmit=null;$('#pa-cancel').onclick=null;m.onclick=null;res(v)};
   $('#pa-cancel').onclick=()=>done(null);m.onclick=e=>{if(e.target===m)done(null)};
   $('#pa-form').onsubmit=async e=>{e.preventDefault();const p=$('#pa-pin').value.trim();if(p.length<4){$('#pa-err').textContent='PIN 번호를 입력하세요.';return}
-    const btn=$('#pa-ok');btn.disabled=true;try{const r=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'adminLogin',pin:p})}),j=await r.json();
+    const btn=$('#pa-ok');btn.disabled=true;try{const r=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'adminLogin',pin:p,by:me.name||'',me_name:me.name||'',me_email:me.birth?me.birth+DOMAIN:''})}),j=await r.json();
       if(!j.ok){$('#pa-err').textContent=j.error||'PIN이 맞지 않아요.';btn.disabled=false;return}btn.disabled=false;done(p)}catch(err){$('#pa-err').textContent='서버에 연결하지 못했어요.';btn.disabled=false}}})}
 addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#pinask').hidden)$('#pa-cancel').click()});
 $('#b-rows').addEventListener('click',async e=>{const ed=e.target.dataset.edit,del=e.target.dataset.del;
