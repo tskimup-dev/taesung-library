@@ -246,6 +246,7 @@ nav.main a.evt[aria-current=page]{background:#ff3b1f;color:#fff;box-shadow:0 -2p
 #ev-rows td{font-size:15px;vertical-align:middle}#ev-rows td .muted{font-size:inherit}#ev-rows td b{font-size:inherit}
 .evd .t-c{display:none}.evd[open] .t-o{display:none}.evd[open] .t-c{display:inline}.bdd{margin-top:8px}.bdd[open] summary{margin-bottom:2px}.bdd .bd-rules{margin-top:8px!important}
 .rsub{margin-top:4px}.rsub summary{list-style:none;display:inline-block;padding:1px 8px;border-radius:99px;background:light-dark(#fff1b8,#4a3d00);color:#8a5a00;font-size:12px;font-weight:800;cursor:pointer}.rsub summary::-webkit-details-marker{display:none}.rsub ol{margin:6px 0 0;padding-left:18px;font-size:12.5px;color:var(--soft);white-space:nowrap}.rsub li.now{color:var(--ink);font-weight:800}
+.imp-res{margin-top:12px;padding:12px 14px;border-radius:12px;background:var(--bg);border:1.5px solid var(--line);font-size:14px;line-height:1.7}.imp-res b{font-size:15px}.imp-res .w{color:var(--mag);font-weight:700}
 .evb{display:grid;grid-template-columns:repeat(5,92px);gap:4px;margin-top:8px}.evc{display:flex;flex-direction:column;gap:1px;height:82px;padding:5px;border:1.5px solid var(--line);border-radius:8px;background:var(--card);overflow:hidden;font-size:11px}.evc b{font-size:11.5px;line-height:1.25;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}.evc .f{color:var(--br);font-weight:800;font-size:10px}.evc .n{margin-top:auto;color:var(--soft);font-size:10px}.evc.on{background:light-dark(#e3f4e5,#17402a);border-color:var(--br)}.evc.ln{background:light-dark(#fff1b8,#4a3d00);border-color:#ffc400}
 .gate{max-width:420px;margin:48px auto}
 nav.sub{display:flex;gap:6px;flex-wrap:wrap;padding-block:18px}
@@ -533,7 +534,15 @@ nav.sub button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-c
         <div class="row" style="margin:20px 0 6px;justify-content:space-between"><h3>초기화 기록</h3><button type="button" class="ghost sm xl" data-xl="resets">⬇ 엑셀 다운로드</button></div>
         <div class="scroll"><table class="stack"><thead><tr><th>일시</th><th>구분</th><th>초기화한 사람</th><th>이메일</th><th>삭제한 대출 기록</th><th>삭제한 신청 내역</th></tr></thead><tbody id="rs-rows"></tbody></table></div>
       </form>
-          <form class="panel" id="bgform" style="margin-top:16px">
+                <form class="panel" id="impform" style="margin-top:16px">
+        <h3 style="margin-bottom:4px">📥 지난 대출 기록 가져오기 (엑셀)</h3>
+        <p class="muted" style="margin:0 0 4px">예전에 엑셀로 쓰던 도서 대출 대장을 이 시스템으로 옮겨요.</p>
+        <p class="muted" style="margin:0 0 4px">필요한 열: 도서번호, 대출일자, 대출자 성명, 반납예정일, 실제 반납일</p>
+        <p class="muted" style="margin:0 0 10px">이미 들어간 기록(같은 도서번호, 대출자, 대출일)은 다시 넣지 않아요.</p>
+        <div class="row"><input type="file" id="imp-file" accept=".xlsx,.xls,.csv" style="flex:1"><button type="button" class="ghost" id="imp-dry">미리 확인</button><button id="imp-go" disabled>가져오기</button></div>
+        <div id="imp-res" class="imp-res" hidden></div>
+      </form>
+<form class="panel" id="bgform" style="margin-top:16px">
         <h3 style="margin-bottom:4px">독서 빙고 이벤트</h3><div class="row" style="margin:6px 0 8px"><label for="bg-evsel" style="margin:0">설정할 이벤트</label><select id="bg-evsel" style="width:auto;font-weight:800"></select></div><p class="muted" style="margin:0 0 4px">상반기(1~6월)와 하반기(7~12월) 이벤트가 반기마다 자동으로 생겨요.</p><p class="muted" style="margin:0 0 8px">저장하지 않은 이벤트는 기본 기간과 기본 빙고판으로 진행돼요.</p>
         <p class="muted" style="margin:0 0 10px">제목이나 칸을 바꾸면 모든 사람의 칸 배치가 새로 섞여요. 이미 반납한 책은 그대로 인정돼요.</p>
         <div class="form">
@@ -1215,6 +1224,23 @@ $('#tour-next').addEventListener('click',e=>{if(e.target.id!=='tour-go')return;c
 $('#tour-x').addEventListener('click',()=>{T.pendingAdmin=null;tourEnd()});$('#tour').addEventListener('click',e=>{if(e.target===$('#tour'))tourEnd()});
 document.addEventListener('keydown',e=>{if($('#tour').hidden){if(e.key==='Escape'&&!$('#help').hidden)closeHelp();return}if(e.key==='Escape')tourEnd();if(e.key==='ArrowRight'){T.i++;tourShow()}if(e.key==='ArrowLeft'&&T.i>0){T.i--;tourShow()}});
 window.addEventListener('resize',()=>{if(!$('#tour').hidden)tourShow()});
+
+/* 관리자: 지난 대출 기록 가져오기 */
+let IMP=null;
+const xlDay=v=>{if(v==null||v==='')return'';if(v instanceof Date)return`${v.getFullYear()}-${String(v.getMonth()+1).padStart(2,'0')}-${String(v.getDate()).padStart(2,'0')}`;if(typeof v==='number'){const d=new Date(Math.round((v-25569)*864e5));return`${d.getUTCFullYear()}-${String(d.getUTCMonth()+1).padStart(2,'0')}-${String(d.getUTCDate()).padStart(2,'0')}`}const m=String(v).match(/(\d{4})[.\-\/]\s*(\d{1,2})[.\-\/]\s*(\d{1,2})/);return m?`${m[1]}-${m[2].padStart(2,'0')}-${m[3].padStart(2,'0')}`:''};
+async function impRead(){const f=$('#imp-file').files[0];if(!f)throw Object.assign(new Error('엑셀 파일을 고르세요.'),{user:true});const X=await loadXL(),wb=X.read(await f.arrayBuffer(),{cellDates:true}),ws=wb.Sheets[wb.SheetNames[0]],a=X.utils.sheet_to_json(ws,{header:1,raw:true,defval:''});
+  const hi=a.findIndex(r=>r.some(c=>String(c).replace(/\s/g,'')==='도서번호'));if(hi<0)throw Object.assign(new Error('첫 시트에서 "도서번호" 머리글을 찾지 못했어요.'),{user:true});
+  const H=a[hi].map(c=>String(c).replace(/\s/g,'')),col=(...ks)=>H.findIndex(x=>ks.some(k=>x.includes(k)));
+  const cN=col('도서번호'),cL=col('대출일'),cP=col('대출자'),cD=col('반납예정'),cR=col('실제반납','반납일자'),cS=col('반납여부');
+  if(cL<0||cP<0)throw Object.assign(new Error('"대출일자"와 "대출자 성명" 열이 필요해요.'),{user:true});
+  return a.slice(hi+1).filter(r=>r[cN]!==''&&r[cP]!=='').map(r=>{const st=cS>=0?String(r[cS]):'',ret=cR>=0?xlDay(r[cR]):'';return{no:String(r[cN]).trim(),name:String(r[cP]).trim(),loan:xlDay(r[cL]),due:cD>=0?xlDay(r[cD]):'',ret:st.includes('미반납')?'':ret}})}
+function impShow(s,done){const el=$('#imp-res');el.hidden=false;el.innerHTML=`<b>${done?'✅ 가져오기 완료':'🔎 미리 확인 결과'}</b><br>엑셀 ${s.total}건 중 <b>${s.add}건</b>을 ${done?'넣었어요':'넣을 수 있어요'} (반납 완료 ${s.ret}건, 아직 대출 중 ${s.act}건).`+
+  (s.dup?`<br>이미 들어 있는 기록 ${s.dup}건은 건너뛰어요.`:'')+(s.bad?`<br>날짜나 이름이 빈 줄 ${s.bad}건은 건너뛰어요.`:'')+
+  (s.noBook.length?`<br><span class="w">장서에 없는 도서번호: ${esc(s.noBook.join(', '))}</span>`:'')+(s.conflict.length?`<br><span class="w">이미 대출 중이라 건너뛴 미반납 기록: ${esc(s.conflict.join(', '))}</span>`:'')+
+  (s.unmatched.length?`<br><span class="w">로그인 명단에 없는 이름: ${esc(s.unmatched.join(', '))}</span><br><span class="muted">이 사람들은 나중에 같은 이름과 이메일로 명단에 추가해도 기존 기록과 연결되지 않아요. 먼저 명단에 추가한 뒤 가져오기를 권해요.</span>`:'')}
+$('#imp-file').addEventListener('change',()=>{IMP=null;$('#imp-go').disabled=true;$('#imp-res').hidden=true});
+$('#imp-dry').addEventListener('click',async()=>{try{IMP=await impRead();const j=await api('importLoans',{rows:JSON.stringify(IMP),dry:true},true);impShow(j.extra.imp,false);$('#imp-go').disabled=!j.extra.imp.add}catch(err){fail(err)}});
+$('#impform').addEventListener('submit',async e=>{e.preventDefault();if(!IMP)return toast('먼저 [미리 확인]을 눌러 주세요.');if(!confirm(`대출 기록을 가져올까요?\n가져온 기록은 대출 화면, 명예의 전당, 리포트에 바로 반영돼요.`))return;try{const j=await api('importLoans',{rows:JSON.stringify(IMP)},true);impShow(j.extra.imp,true);$('#imp-go').disabled=true;IMP=null}catch(err){fail(err)}});
 
 function renderAll(){const v=view();if(v==='rank')renderRank();else if(v==='bingo')renderBingo();else if(v==='admin')renderAdmin();else if(v==='request')renderRequest();else renderBorrow()}
 

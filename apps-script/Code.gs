@@ -158,7 +158,7 @@ function checkPin(pin) {
 }
 
 /* ---------- 요청 처리 ---------- */
-const ADMIN = ['staffList','staffSave','staffDelete','adminLogin','adminReturn','saveBook','deleteBook','undoReceive','reqStatus','reqPrice','reqPaid','registerFromReq','saveCfg','saveBingo','bingoPaid','bingoSettle','changePin','resetData'];
+const ADMIN = ['staffList','staffSave','staffDelete','adminLogin','adminReturn','saveBook','deleteBook','undoReceive','reqStatus','reqPrice','reqPaid','registerFromReq','saveCfg','saveBingo','bingoPaid','bingoSettle','importLoans','changePin','resetData'];
 const API = {
   load: () => ({}),
   bingoSubmit(q) {
@@ -175,6 +175,31 @@ const API = {
     if (cur && cur.paid === '지급') throw new Error('이미 상품을 받아서 다시 제출할 수 없어요.');
     if (cur) { let hs = []; try { hs = JSON.parse(cur.hist || '[]'); } catch (e) {} hs.push({ at: fmtT(cur.at), lines: cur.lines, filled: cur.filled, prize: cur.prize }); update('submits', cur.id, Object.assign(rec, { ev, hist: JSON.stringify(hs.slice(-30)) })); } else insert('submits', Object.assign({ id: uid(), code, paid: '', ev }, rec));
     return { msg: '빙고판을 관리자에게 제출했어요. (' + rec.lines + '빙고)' };
+  },
+  importLoans(q) {
+    let list; try { list = JSON.parse(q.rows || '[]'); } catch (e) { throw new Error('가져올 내용을 읽지 못했어요.'); }
+    if (!Array.isArray(list) || !list.length) throw new Error('가져올 기록이 없어요.');
+    const day = s => /^\d{4}-\d{2}-\d{2}$/.test(String(s || '')) ? String(s) : '';
+    const books = rows('books'), byNo = {}; books.forEach(b => byNo[String(b.no)] = b);
+    const staff = rows('staff'), byName = {}; staff.forEach(s => byName[s.name.trim()] = s);
+    const loans = rows('loans'), keys = new Set(loans.map(l => l.bookNo + '|' + l.name + '|' + Utilities.formatDate(new Date(l.loanAt), TZ, 'yyyy-MM-dd')));
+    const active = new Set(loans.filter(l => !l.returnAt).map(l => l.bookId));
+    const out = [], noBook = [], conflict = [], unmatched = new Set(); let dup = 0, bad = 0;
+    list.slice().sort((a, b) => String(a.loan).localeCompare(String(b.loan))).forEach(r => {
+      const name = String(r.name || '').trim(), loan = day(r.loan), ret = day(r.ret), b = byNo[String(r.no)];
+      if (!name || !loan) { bad++; return; }
+      if (!b) { noBook.push(r.no + '번'); return; }
+      const k = b.no + '|' + name + '|' + loan; if (keys.has(k)) { dup++; return; }
+      if (!ret && active.has(b.id)) { conflict.push(b.no + '번 ' + name); return; }
+      const s = byName[name]; if (!s && staff.length) unmatched.add(name);
+      const email = s ? s.email.toLowerCase() : '';
+      keys.add(k); if (!ret) active.add(b.id);
+      out.push({ id: uid(), bookId: b.id, bookNo: b.no, bookTitle: b.title, name, code: sha('ts|' + name + '|' + email).slice(0, 16), loanAt: parseT(loan), due: day(r.due) || Utilities.formatDate(new Date(parseT(loan) + LOAN_DAYS * 864e5), TZ, 'yyyy-MM-dd'), returnAt: ret ? parseT(ret) : '', returnBy: ret ? '기록 이관' : '' });
+    });
+    const sum = { total: list.length, add: out.length, ret: out.filter(o => o.returnAt).length, act: out.filter(o => !o.returnAt).length, dup, bad, noBook, conflict, unmatched: [...unmatched] };
+    if (q.dry) return { msg: '', extra: { imp: sum } };
+    if (out.length) { const s = sh('loans'); s.getRange(s.getLastRow() + 1, 1, out.length, SHEETS.loans.length).setValues(out.map(o => toRow('loans', o))); }
+    return { msg: '대출 기록 ' + out.length + '건을 가져왔어요.', extra: { imp: sum } };
   },
   bingoSettle(q) {
     if (!evOk(q.ev)) throw new Error('이벤트를 확인하지 못했어요.');
