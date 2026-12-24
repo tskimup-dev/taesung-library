@@ -346,7 +346,7 @@ const API = {
     if (!d.test(b.start) || !d.test(b.end) || b.start > b.end) throw new Error('이벤트 기간을 확인하세요.');
     if (!evOk(q.ev)) throw new Error('이벤트를 확인하지 못했어요.');
     let m = {}; try { m = JSON.parse(cfgGet().bingoEvents || '{}'); } catch (e) {}
-    m[q.ev] = Object.assign({}, m[q.ev], { title: String(b.title || '독서 빙고').slice(0, 40), start: b.start, end: b.end, prize: String(b.prize || '').slice(0, 60), grace: Math.max(0, Math.min(90, Math.floor(+b.grace || 30))), cells });
+    m[q.ev] = Object.assign({}, m[q.ev], { title: String(b.title || '독서 빙고').slice(0, 40), start: b.start, end: b.end, prize: String(b.prize || '').slice(0, 60), grace: Math.max(0, Math.min(90, Math.floor(+b.grace || 30))), weekCap: Math.max(1, Math.min(25, Math.floor(+b.weekCap || 4))), cells });
     cfgSet({ bingoEvents: JSON.stringify(m) });
     return { msg: '독서 빙고 설정을 저장했어요.' };
   },
