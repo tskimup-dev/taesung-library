@@ -9,7 +9,7 @@ const INITIAL_PIN = '0000';
 const TZ = 'Asia/Seoul', LOAN_DAYS = 30, APPROVED = ['승인', '주문완료', '입고완료'];
 const SHEETS = {
   books:    ['id','no','title','author','pub','note','isbn','at'],
-  loans:    ['id','bookId','bookNo','bookTitle','name','code','loanAt','due','returnAt','returnBy','returnByName','review','reviewAt'],
+  loans:    ['id','bookId','bookNo','bookTitle','name','code','loanAt','due','returnAt','returnBy','returnByName'],
   requests: ['id','title','author','pub','link','price','qty','name','code','at','period','status','paid','bookId','bookIds','at_승인','at_주문완료','at_입고완료','at_반려','at_신청','history'],
   resetlog: ['id','at','kind','name','email','loans','reqs'],
   staff:    ['id','name','email','at'],
@@ -18,7 +18,7 @@ const SHEETS = {
 };
 const LABELS = {
   books:    ['ID','도서번호','도서명','저자','출판사','비고','ISBN','등록일시'],
-  loans:    ['ID','도서ID','도서번호','도서명','대출자','본인코드','대출일시','반납예정일','반납일시','반납구분','반납처리 관리자','한 줄 감상','감상 작성일시'],
+  loans:    ['ID','도서ID','도서번호','도서명','대출자','본인코드','대출일시','반납예정일','반납일시','반납구분','반납처리 관리자'],
   requests: ['ID','도서명','저자','출판사','교보문고 링크','정가(1권)','권수','신청자','본인코드','신청일시','신청기간','상태','실제 구입가','장서ID','장서ID 목록','구매확정일시','주문완료일시','입고완료일시','반려일시','검토중 복귀일시','처리 이력'],
   resetlog: ['ID','일시','구분','초기화한 사람','이메일','삭제한 대출','삭제한 신청'],
   staff:    ['ID','이름','이메일','등록일시'],
@@ -41,7 +41,7 @@ const evOf = r => r.ev || LEG_EV;
 /* 빙고 분야 (도서번호 기준). 새로 등록한 책은 분야 없음 → 무작위 섞기에만 들어가요. */
 const CATS = {"소설": [1, 11, 12, 13, 16, 17, 34, 38, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 52, 53, 56, 61, 63, 64, 66, 68, 73, 74, 76, 77, 80, 81, 83, 84, 85, 86, 92, 95, 96, 97, 98, 100, 101, 105, 109, 111, 112, 116, 117, 118, 122, 125, 126, 127, 128, 129, 130, 132, 133, 134, 135, 136, 137, 138, 139, 140], "에세이": [30, 36, 39, 70, 79, 91, 93, 102, 108], "인문": [10, 18, 23, 24, 25, 29, 31, 51, 58, 59, 62, 110, 131], "역사": [3, 54, 55, 57, 94, 99], "경제": [2, 4, 6, 7, 15, 27, 75, 82, 114, 120], "과학기술": [5, 14, 26, 32, 35, 37, 60, 65, 71, 78, 106, 107, 115, 119], "자기계발": [8, 9, 19, 20, 21, 22, 28, 33, 67, 69, 72, 87, 88, 89, 90, 103, 104, 113, 121, 123, 124]};
 const CAT_OF = (() => { const m = {}; Object.keys(CATS).forEach(k => CATS[k].forEach(n => m[n] = k)); return m; })();
-const TIME = new Set(['reviewAt','paidAt','at','loanAt','returnAt','at_승인','at_주문완료','at_입고완료','at_반려','at_신청']);
+const TIME = new Set(['paidAt','at','loanAt','returnAt','at_승인','at_주문완료','at_입고완료','at_반려','at_신청']);
 const NUM = new Set(['lines','filled','prize','no','bookNo','price','qty','paid','loans','reqs']);
 
 /* ---------- 시트 도우미 ---------- */
@@ -146,12 +146,6 @@ function who(q) {
   if (staff.length && !staff.some(s => s.name.trim() === name && s.email.toLowerCase() === email)) throw new Error('로그인 명단과 이름·이메일이 일치하지 않아요. 관리자에게 문의하세요.');
   return { name, email, code: sha('ts|' + name + '|' + email).slice(0, 16) };
 }
-function cleanReview(v, optional) {
-  const s = String(v || '').replace(/[\r\n]+/g, ' ').trim().slice(0, 200);
-  if (!s && optional) return '';
-  if (s.replace(/\s/g, '').length < 20) throw new Error('한 줄 감상은 공백을 빼고 20자 이상 적어 주세요.');
-  return s;
-}
 function need(v, msg) { if (v === undefined || v === null || String(v).trim() === '') throw new Error(msg); return String(v).trim(); }
 
 /* ---------- 관리자 PIN (스크립트 속성에 해시로 저장) ---------- */
@@ -253,17 +247,9 @@ const API = {
     const l = rows('loans').find(x => x.id === q.loanId);
     if (!l || l.returnAt) throw new Error('이미 반납된 도서예요.');
     if (l.code !== who(q).code) throw new Error('본인이 빌린 도서만 반납할 수 있어요.');
-    const rv = cleanReview(q.review, true);
-    update('loans', l.id, Object.assign({ returnAt: Date.now(), returnBy: q.reloan ? '본인(재대출)' : '본인' }, rv ? { review: rv, reviewAt: Date.now() } : {}));
+    update('loans', l.id, { returnAt: Date.now(), returnBy: q.reloan ? '본인(재대출)' : '본인' });
     if (q.reloan) { insert('loans', { id: uid(), bookId: l.bookId, bookNo: l.bookNo, bookTitle: l.bookTitle, name: l.name, code: l.code, loanAt: Date.now(), due: plusDays(LOAN_DAYS) }); return { msg: '재대출했어요 · ' + plusDays(LOAN_DAYS) + '까지' }; }
-    return { msg: '반납했어요. 소회의실에 비치해 주세요.' + (rv ? ' 한 줄 감상도 남겼어요.' : '') };
-  },
-  addReview(q) {
-    const l = rows('loans').find(x => x.id === q.loanId);
-    if (!l || !l.returnAt) throw new Error('반납한 도서에만 감상을 남길 수 있어요.');
-    if (l.code !== who(q).code) throw new Error('본인이 빌린 도서에만 감상을 남길 수 있어요.');
-    update('loans', l.id, { review: cleanReview(q.review, false), reviewAt: Date.now() });
-    return { msg: '한 줄 감상을 남겼어요.' };
+    return { msg: '반납했어요. 소회의실에 비치해 주세요.' };
   },
   request(q) {
     const { name, code } = who(q), title = need(q.title, '도서 제목을 입력하세요.');
@@ -346,7 +332,7 @@ const API = {
     if (!d.test(b.start) || !d.test(b.end) || b.start > b.end) throw new Error('이벤트 기간을 확인하세요.');
     if (!evOk(q.ev)) throw new Error('이벤트를 확인하지 못했어요.');
     let m = {}; try { m = JSON.parse(cfgGet().bingoEvents || '{}'); } catch (e) {}
-    m[q.ev] = Object.assign({}, m[q.ev], { title: String(b.title || '독서 빙고').slice(0, 40), start: b.start, end: b.end, prize: String(b.prize || '').slice(0, 60), grace: Math.max(0, Math.min(90, Math.floor(+b.grace || 30))), weekCap: Math.max(1, Math.min(25, Math.floor(+b.weekCap || 4))), cells });
+    m[q.ev] = Object.assign({}, m[q.ev], { title: String(b.title || '독서 빙고').slice(0, 40), start: b.start, end: b.end, prize: String(b.prize || '').slice(0, 60), grace: Math.max(0, Math.min(90, Math.floor(+b.grace || 30))), cells });
     cfgSet({ bingoEvents: JSON.stringify(m) });
     return { msg: '독서 빙고 설정을 저장했어요.' };
   },
@@ -376,8 +362,7 @@ function fixHeaders() {
 function loadAll() {
   fixHeaders();
   const strip = a => a.map(o => { const c = Object.assign({}, o); delete c._row; return c; });
-  const L = rows('loans'), reviews = L.filter(l => l.review).map(l => ({ bookId: l.bookId, bookNo: l.bookNo, text: l.review, d: Utilities.formatDate(new Date(l.reviewAt || l.returnAt), TZ, 'yyyy-MM') })).map(r => Object.assign(r, { _r: Math.random() })).sort((a, b) => b.d.localeCompare(a.d) || a._r - b._r).map(r => { delete r._r; return r; });
-  return { reviews, books: strip(rows('books')).map(x => Object.assign(x, { cat: CAT_OF[x.no] || '' })), cats: Object.keys(CATS), loans: strip(L).map(l => { const rv = l.review ? 1 : 0, at = l.reviewAt; delete l.review; delete l.reviewAt; l.rv = rv; l.rvAt = at ? +new Date(at) : ''; return l; }), requests: strip(rows('requests')), resetlog: strip(rows('resetlog')), boards: strip(rows('boards')), submits: strip(rows('submits')), cfg: Object.assign(cfgGet(), { hasPin: !!props().getProperty('pinHash'), hasStaff: rows('staff').length > 0 }), now: Date.now() };
+  return { books: strip(rows('books')).map(x => Object.assign(x, { cat: CAT_OF[x.no] || '' })), cats: Object.keys(CATS), loans: strip(rows('loans')), requests: strip(rows('requests')), resetlog: strip(rows('resetlog')), boards: strip(rows('boards')), submits: strip(rows('submits')), cfg: Object.assign(cfgGet(), { hasPin: !!props().getProperty('pinHash'), hasStaff: rows('staff').length > 0 }), now: Date.now() };
 }
 const json = o => ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON);
 function doGet() { return json({ ok: true, data: loadAll() }); }
