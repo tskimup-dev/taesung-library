@@ -257,7 +257,11 @@ nav.sub button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-c
 .kpi div{padding:16px;border-radius:12px;background:var(--card);border:1.5px solid var(--line)}
 .kpi b{display:block;font-size:44px;line-height:1;font-weight:800}
 .kpi span{font-size:14px;color:var(--soft);font-weight:600}
-.kpi .late b{color:var(--mag)}.kpi .lent b{color:#ffc400;-webkit-text-stroke:.6px #e0a800}.kpi .req b{color:#ff5a00}.kpi b small{font-size:14px;font-weight:700;color:var(--soft);margin-left:4px}.kpi .in b{color:var(--ok)}.kpi .out b{color:var(--br)}
+.kpi .late b{color:var(--mag)}
+.el{font-weight:800;font-size:14px}.el-late{color:var(--mag)}.el-sub{font-size:12px;margin-top:2px}
+#kpi .go{position:relative;cursor:pointer;transition:transform .12s,box-shadow .12s,border-color .12s}#kpi .go:hover,#kpi .go:focus-visible{transform:translateY(-2px);border-color:var(--acc,#2e7d32);box-shadow:0 6px 14px rgba(0,0,0,.08);outline:none}
+#kpi .go-ar{position:absolute;right:12px;top:10px;font-style:normal;font-size:22px;font-weight:800;color:var(--soft);opacity:.55}#kpi .go:hover .go-ar{opacity:1}
+.flash{animation:flash 1.4s ease}@keyframes flash{0%,40%{box-shadow:0 0 0 4px rgba(30,111,217,.45)}100%{box-shadow:0 0 0 0 rgba(30,111,217,0)}}.kpi .lent b{color:#ffc400;-webkit-text-stroke:.6px #e0a800}.kpi .req b{color:#ff5a00}.kpi b small{font-size:14px;font-weight:700;color:var(--soft);margin-left:4px}.kpi .in b{color:var(--ok)}.kpi .out b{color:var(--br)}
 .bar{display:flex;height:16px;border-radius:99px;overflow:hidden;background:var(--sea);margin:8px 0 4px}
 .bar i{display:block;background:var(--br)}.bar i.l{background:var(--mag)}
 .stage-h{margin:2px 0 8px}.srow{display:grid;grid-template-columns:28px repeat(4,minmax(0,1fr)) auto auto;gap:8px;align-items:center;margin-bottom:8px;padding:8px;border:1.5px solid var(--br);border-radius:10px;background:var(--hi)}
@@ -466,7 +470,7 @@ nav.sub button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-c
       <div class="row" style="justify-content:space-between;margin-bottom:10px"><div class="row"><h2>대출 기록</h2><button type="button" class="ghost sm xl" data-xl="loans">⬇ 엑셀 다운로드</button></div>
         <select id="lf" style="width:auto"><option value="active">대출 중 전체</option><option value="late">연체 중</option><option value="lateret">연체 반납 기록</option><option value="all">전체 기록</option></select></div>
       <input id="lq" type="search" placeholder="도서번호, 도서명, 대출자 검색" style="margin-bottom:8px">
-      <div class="scroll"><table class="stack"><thead><tr><th class="nw">도서번호</th><th>도서</th><th>대출자</th><th>대출일</th><th>반납 예정</th><th>상태</th><th>반납 처리</th></tr></thead><tbody id="l-rows"></tbody></table></div>
+      <div class="scroll"><table class="stack"><thead><tr><th class="nw">도서번호</th><th>도서</th><th>대출자</th><th>대출일</th><th>반납 예정</th><th>상태</th><th class="nw">경과</th><th>반납 처리</th></tr></thead><tbody id="l-rows"></tbody></table></div>
     </section>
 
     <section data-p="books" hidden>
@@ -488,7 +492,7 @@ nav.sub button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-c
 
     <section data-p="reqs" hidden>
       <div class="row" style="justify-content:space-between;margin-bottom:10px"><div class="row"><h2>신청 · 구매확정</h2><button type="button" class="ghost sm xl" data-xl="reqs">⬇ 엑셀 다운로드</button></div>
-        <div class="row"><select id="rp" style="width:auto"></select><select id="rf" style="width:auto"><option value="all">전체 누적 기록</option><option value="open">처리 대기만</option></select></div></div>
+        <div class="row"><select id="rp" style="width:auto"></select><select id="rf" style="width:auto"><option value="all">전체 누적 기록</option><option value="open">처리 대기만</option><option value="wait">구매확정 대기만</option><option value="stock">입고 대기만</option></select></div></div>
       <div class="muted paras"><p><b>구매확정</b>을 누르면 신청자의 올해 <b>구매확정된 정가 합계</b>와 이 책의 정가를 더해 한도를 넘는지 확인해요.</p><p>정가는 구매확정 전에 고칠 수 있고, 실제 구입가는 주문할 때 따로 기록해요(한도 계산에는 쓰지 않아요).</p></div>
       <div class="scroll"><table class="stack rq"><thead><tr><th>순서</th><th>도서</th><th>신청일</th><th>신청자</th><th>권수</th><th>정가(원)</th><th>실제 구입가</th><th>상태</th><th>처리</th><th>올해 구매확정 누계</th></tr></thead><tbody id="r-rows"></tbody></table></div>
     </section>
@@ -798,6 +802,13 @@ $('#pinresetform').addEventListener('submit',async e=>{e.preventDefault();const 
   catch(err){$('#gate-err').textContent=err.user?err.message:'서버에 연결하지 못했어요.'}btn.disabled=false});
 $('#logout').addEventListener('click',()=>{S.admin=false;PIN='';try{sessionStorage.removeItem('ts-pin')}catch{};renderAll()});
 $('#atabs').addEventListener('click',e=>{const t=e.target.dataset.t;if(t){S.tab=t;renderAdmin()}});
+/* 오늘 출납 현황 숫자 카드 → 해당 목록으로 이동 */
+function kpiGo(g){const fl=el=>{if(!el)return;el.scrollIntoView({behavior:'smooth',block:'start'});el.classList.remove('flash');void el.offsetWidth;el.classList.add('flash')};
+  if(g==='today'){fl($('#t-rows').closest('table'));return}
+  if(g==='active'||g==='late'){S.tab='loans';renderAdmin();$('#lq').value='';$('#lf').value=g;renderLoans();fl($('#lf').closest('.panel')||$('[data-p="loans"]'));return}
+  S.tab='reqs';renderAdmin();const [m,k]=g.split(':');$('#rp').value=m==='req'?k:'';$('#rf').value=m==='req'?'all':g;renderReqs();fl($('[data-p="reqs"]'))}
+$('#kpi').addEventListener('click',e=>{const d=e.target.closest('[data-go]');if(d)kpiGo(d.dataset.go)});
+$('#kpi').addEventListener('keydown',e=>{const d=e.target.closest('[data-go]');if(d&&(e.key==='Enter'||e.key===' ')){e.preventDefault();kpiGo(d.dataset.go)}});
 function renderAdmin(){renderGate();if(!S.admin)return;if(T.pendingAdmin){const k=T.pendingAdmin;T.pendingAdmin=null;S.tab=k.slice(6);setTimeout(()=>{renderAdmin();tourStart(0)},200)}
   $$('#atabs [data-t]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===S.tab));
   $$('#admin [data-p]').forEach(p=>p.hidden=p.dataset.p!==S.tab);
@@ -815,9 +826,10 @@ function renderToday(){if(document.activeElement!==$('#rep-range'))repOptions();
   const nL=ev.filter(x=>x.k==='대출').length,nR=ev.filter(x=>x.k==='반납').length,d=new Date();
   $('#t-h').textContent=`${d.getMonth()+1}월 ${d.getDate()}일 출납 현황 — 대출 ${nL}건, 반납 ${nR}건`;
   const kp=[['out','오늘 대출',nL],['in','오늘 반납',nR],['lent','현재 대출 중',out.length],['late','연체 중',late.length],['','구매확정 대기',S.reqs.filter(r=>r.status==='신청').length]];
-  {const ps=periodState(),k=ps.open?ps.cur.key:ps.recent.key,pr=S.reqs.filter(r=>r.period===k&&!DEAD(r.status)),wait=S.reqs.filter(r=>['승인','주문완료'].includes(r.status)&&!r.bookId);
-   kp.push(['req',`신청 도서 (${periodLabel(k).replace(/^\d+년 /,'')})`,pr.length,`${pr.reduce((s,r)=>s+(+r.qty||1),0)}권`],['','입고 대기',wait.length,`${wait.reduce((s,r)=>s+(+r.qty||1),0)}권`]);}
-  $('#kpi').innerHTML=kp.map(([c,l,v,x])=>`<div class="${c}"><b>${v}${x?`<small>건 · ${x}</small>`:''}</b><span>${l}</span></div>`).join('');
+  const ps=periodState(),k=ps.open?ps.cur.key:ps.recent.key,pr=S.reqs.filter(r=>r.period===k&&!DEAD(r.status)),wait=S.reqs.filter(r=>['승인','주문완료'].includes(r.status)&&!r.bookId);
+   kp.push(['req',`신청 도서 (${periodLabel(k).replace(/^\d+년 /,'')})`,pr.length,`${pr.reduce((s,r)=>s+(+r.qty||1),0)}권`],['','입고 대기',wait.length,`${wait.reduce((s,r)=>s+(+r.qty||1),0)}권`]);
+  const GO=['today','today','active','late','wait','req:'+k,'stock'],GT=['오늘 출납 내역 보기','오늘 출납 내역 보기','대출 중 목록 보기','연체 목록 보기','구매확정 대기 신청 보기','이번 신청기간 신청 보기','입고 대기 신청 보기'];
+  $('#kpi').innerHTML=kp.map(([c,l,v,x],i)=>`<div class="${c} go" role="button" tabindex="0" data-go="${GO[i]}" title="${GT[i]}" aria-label="${l} ${v}건 · ${GT[i]}"><b>${v}${x?`<small>건 · ${x}</small>`:''}</b><span>${l}</span><i class="go-ar" aria-hidden="true">›</i></div>`).join('');
   const pct=n=>total?(n/total*100).toFixed(1):0;
   $('#bar').innerHTML=`<i style="width:${pct(out.length-late.length)}%"></i><i class="l" style="width:${pct(late.length)}%"></i>`;
   $('#barl').textContent=`전체 ${total}권 중 비치 ${total-out.length}권 · 대출 ${out.length-late.length}권 · 연체 ${late.length}권`;
@@ -862,7 +874,7 @@ async function xlSave(fname,sheetName,rows,widths,merges){try{const X=await load
   a.href=url;a.download=fname;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),4000);toast(`${fname} 파일을 만들었어요.`)}catch(e){console.error(e);toast('엑셀 파일을 만들지 못했어요.')}}
 document.addEventListener('click',e=>{const k=e.target.closest?.('[data-xl]')?.dataset.xl;if(!k)return;const t=today(),dd=s=>{const [y,m,d]=s.split('-').map(Number);return Math.round((new Date(y,m-1,d)-new Date(t.replace(/-/g,'/')))/864e5)};
   if(k==='event')xlSave(`태성도서관_빙고제출_${t}.xlsx`,'빙고 제출',[['순위','이름','빙고 줄','채운 칸','상품(원)','제출 일시','수정제출횟수','지급','지급일','지급 처리'],...(VW.event||[]).map((s,i)=>{let n=0;try{n=JSON.parse(s.hist||'[]').length}catch{}return[i+1,s.name,+s.lines,+s.filled,+s.prize||0,ld(s.at)+' '+fdt(s.at).split(' ')[1],n,s.paid||'미지급',s.paidAt?ld(s.paidAt):'',s.paidBy||'']})],[6,10,8,8,10,18,12,8,12,10]);
-  if(k==='loans')xlSave(`태성도서관_대출기록_${t}.xlsx`,'대출 기록',[['도서번호','도서명','대출자','대출일','반납 예정일','상태','반납일','반납 처리'],...(VW.loans||[]).map(l=>[noOf(l),l.bookTitle,l.name,ld(l.loanAt),l.due,l.returnAt?(isLate(l)?'연체 반납':'반납'):isLate(l)?`연체 ${-dd(l.due)}일`:'대출 중',l.returnAt?ld(l.returnAt):'',l.returnAt?(l.returnByName?l.returnByName+' (관리자)':l.returnBy||'본인'):''])],[9,40,10,12,12,12,12,16]);
+  if(k==='loans')xlSave(`태성도서관_대출기록_${t}.xlsx`,'대출 기록',[['도서번호','도서명','대출자','대출일','반납 예정일','상태','경과','반납일','반납 처리'],...(VW.loans||[]).map(l=>[noOf(l),l.bookTitle,l.name,ld(l.loanAt),l.due,l.returnAt?(isLate(l)?'연체 반납':'반납'):isLate(l)?'연체':'대출 중',elapsed(l).txt,l.returnAt?ld(l.returnAt):'',l.returnAt?(l.returnByName?l.returnByName+' (관리자)':l.returnBy||'본인'):''])],[9,40,10,12,12,12,20,12,16]);
   if(k==='books')xlSave(`태성도서관_장서목록_${t}.xlsx`,'장서 목록',[['도서번호','도서명','저자','출판사','비고','상태','대출자','반납 예정일'],...(VW.books||[]).map(b=>{const l=loanOf(b.id);return [+b.no||'',b.title,b.author||'',b.pub||'',b.note||'',l?(isLate(l)?'연체':'대출 중'):'비치',l?l.name:'',l?l.due:'']})],[9,44,18,16,12,8,10,12]);
   if(k==='reqs')xlSave(`태성도서관_도서신청_${(VW.reqLabel||'').replace(/\s/g,'')}_${t}.xlsx`,'도서 신청',[['순서','신청일','신청기간','도서명','저자','출판사','신청자','권수','정가(원)','정가 합계','실제 구입가','상태','올해 구매확정 누계(이 건까지)','교보문고 링크','처리 이력'],...(VW.reqs||[]).map((r,i)=>{const cm=cumOf(r);return [i+1,ld(r.at),r.period?periodLabel(r.period):'',r.title,r.author||'',r.pub||'',r.name,+r.qty||1,+r.price||0,amt(r),r.paid??'',LBL[r.status]||r.status,APPROVED.includes(r.status)?num(cm.label):'',linkOf(r),String(r.history||'')]})],[6,12,14,36,16,14,10,6,11,11,11,10,18,40,60]);
   if(k==='limit')xlSave(`태성도서관_1인한도_${VW.limitYear}.xlsx`,'1인 한도',[[`${VW.limitYear}년 1인 신청 한도 (연 ${fmt(cfg().limit)}원, 정가 기준)`],['신청자','정가 기준 합계','','','합계',''],['성명','신청금액','구매확정','남은 한도','실구입가','권수'],...(VW.limit||[]).map(p=>[p.name,p.wait,p.ok,Math.max(0,cfg().limit-p.ok),p.paid,p.n]),...((VW.limit||[]).length?[['합계',...['wait','ok'].map(k=>VW.limit.reduce((a,p)=>a+p[k],0)),'',VW.limit.reduce((a,p)=>a+p.paid,0),VW.limit.reduce((a,p)=>a+p.n,0)]]:[])],[12,14,14,14,14,8],[{s:{r:1,c:1},e:{r:1,c:3}},{s:{r:1,c:4},e:{r:1,c:5}},{s:{r:0,c:0},e:{r:0,c:5}}]);
@@ -883,10 +895,13 @@ $('#staffform').addEventListener('submit',async e=>{e.preventDefault();const L=p
 $('#st-rows').addEventListener('click',async e=>{const id=e.target.dataset.stdel;if(!id)return;const s=STAFF.find(x=>x.id===id);
   const p=await askPin('로그인 명단에서 삭제',`${s?s.name+' ('+s.email+')':''}을(를) 명단에서 빼요. 이 사람은 더 이상 로그인할 수 없어요. 관리자 PIN 번호를 입력하세요.`,'삭제하기');if(!p)return;
   try{const j=await api('staffDelete',{id,pin:p});STAFF=j.extra?.staff||STAFF;renderStaff()}catch(err){fail(err)}});
+/* 대출 · 연체 경과일: 대출일 = 1일째, 연체는 반납 예정일 다음 날 = 1일째 */
+function elapsed(l){const end=l.returnAt?ld(l.returnAt):today(),gap=(a,b)=>Math.round((dayMs(b)-dayMs(a))/864e5),lent=gap(ld(l.loanAt),end)+1,late=Math.max(0,gap(l.due,end));
+  return l.returnAt?{txt:`${lent}일 대출`+(late?` · 연체 ${late}일`:''),late,lent}:{txt:late?`연체 ${late}일째`:`대출 ${lent}일째`,sub:late?`대출 ${lent}일째`:`반납까지 ${gap(end,l.due)}일`,late,lent}}
 function renderLoans(){const f=$('#lf').value,q=$('#lq').value.trim();
   let rows=f==='all'?S.loans.slice():f==='late'?active().filter(isLate):f==='lateret'?S.loans.filter(l=>l.returnAt&&isLate(l)):active();
   rows=rows.filter(l=>String(noOf(l))===q||match(q,l.bookTitle,l.name)).sort((a,b)=>(!a.returnAt&&!b.returnAt)?a.due.localeCompare(b.due):b.loanAt-a.loanAt);VW.loans=rows;
-  $('#l-rows').innerHTML=rows.length?rows.map(l=>`<tr><td class="no">${esc(noOf(l))}</td><td>${esc(l.bookTitle)}</td><td>${esc(l.name)}</td><td>${ld(l.loanAt)}</td><td>${esc(l.due)}</td><td>${l.returnAt?`<span class="badge ${isLate(l)?'b-late':'b-ok'}">${isLate(l)?'연체 반납':'반납'} ${md(ld(l.returnAt))}</span>`:isLate(l)?'<span class="badge b-late">연체</span>':'<span class="badge b-lent">대출 중</span>'}</td><td>${l.returnAt?`<span class="muted">${esc(l.returnByName?l.returnByName+' (관리자)':(l.returnBy||'본인').replace('관리자','관리자'))}</span>`:`<button class="sm" data-ret="${esc(l.id)}">반납 처리</button>`}</td></tr>`).join(''):'<tr><td colspan="7" class="empty">해당하는 대출이 없어요.</td></tr>'}
+  $('#l-rows').innerHTML=rows.length?rows.map(l=>`<tr><td class="no">${esc(noOf(l))}</td><td>${esc(l.bookTitle)}</td><td>${esc(l.name)}</td><td>${ld(l.loanAt)}</td><td>${esc(l.due)}</td><td>${l.returnAt?`<span class="badge ${isLate(l)?'b-late':'b-ok'}">${isLate(l)?'연체 반납':'반납'} ${md(ld(l.returnAt))}</span>`:isLate(l)?'<span class="badge b-late">연체</span>':'<span class="badge b-lent">대출 중</span>'}</td><td class="nw">${(e=>`<b class="el${e.late?' el-late':''}">${e.txt}</b>${e.sub?`<div class="muted el-sub">${e.sub}</div>`:''}`)(elapsed(l))}</td><td>${l.returnAt?`<span class="muted">${esc(l.returnByName?l.returnByName+' (관리자)':(l.returnBy||'본인').replace('관리자','관리자'))}</span>`:`<button class="sm" data-ret="${esc(l.id)}">반납 처리</button>`}</td></tr>`).join(''):'<tr><td colspan="8" class="empty">해당하는 대출이 없어요.</td></tr>'}
 $('#lf').addEventListener('change',renderLoans);$('#lq').addEventListener('input',renderLoans);
 $('#l-rows').addEventListener('click',async e=>{const id=e.target.dataset.ret;if(id){if(!me.name){toast('반납 처리자를 남기려면 맨 위에서 관리자 이름으로 로그인하세요.');scrollTo({top:0});$('#me-name').focus();return}e.target.disabled=true;try{await api('adminReturn',{loanId:id,byName:me.name},true)}catch(err){fail(err)}}});
 
@@ -948,7 +963,7 @@ function cumOf(r){const y=yearOf(r.at),key=x=>x.at*1e3+(x.id<r.id?0:1);
   if(APPROVED.includes(r.status)){const s=mine.filter(x=>x.at<r.at||(x.at===r.at&&x.id<=r.id)).reduce((a,x)=>a+amt(x),0);return{label:`<b>${won(s)}</b>`,note:`이 건까지 누적`}}
   const now=mine.reduce((a,x)=>a+amt(x),0);return{label:won(now+amt(r)),note:`구매확정 시 누적 (현재 ${won(now)})`}}
 function renderReqs(){if($('#r-rows').contains(document.activeElement)&&document.activeElement.tagName==='INPUT')return;periodOptions($('#rp'),true);const k=$('#rp').value,f=$('#rf').value,y=new Date().getFullYear(),c=cfg();
-  const rows=S.reqs.filter(r=>(!k||r.period===k)&&(f==='all'||['신청','승인','주문완료'].includes(r.status))).sort((a,b)=>a.at-b.at);VW.reqs=rows;VW.reqLabel=k?periodLabel(k):'전체 기간';
+  const rows=S.reqs.filter(r=>(!k||r.period===k)&&(f==='all'||(f==='open'&&['신청','승인','주문완료'].includes(r.status))||(f==='wait'&&r.status==='신청')||(f==='stock'&&['승인','주문완료'].includes(r.status)&&!r.bookId))).sort((a,b)=>a.at-b.at);VW.reqs=rows;VW.reqLabel=k?periodLabel(k):'전체 기간';
   $('#r-rows').innerHTML=rows.length?rows.map((r,i)=>{const u=usage(r.code,yearOf(r.at)),cum=cumOf(r),over=r.status==='신청'&&u.ok+amt(r)>c.limit,also=(r.also||[]).length;
     return `<tr class="${DEAD(r.status)?'dead':''}"><td class="num">${i+1}</td><td><b>${esc(r.title)}</b><div class="muted">${esc([r.author,r.pub].filter(Boolean).join(' · '))}${also?` · 함께 원해요 ${also}명`:''}</div><a href="${esc(linkOf(r))}" target="_blank" rel="noopener">${safeUrl(r.link)?'교보문고 도서 링크':'교보문고에서 찾기'} ↗</a>${r.history?`<details class="hist" data-h="${esc(r.id)}" ${OPENH.has(r.id)?'open':''}><summary>처리 이력</summary><div>${String(r.history).split('\n').map(esc).join('<br>')}</div></details>`:''}</td>
     <td class="num">${esc(ld(r.at))}</td><td>${esc(r.name)}</td>
@@ -1201,7 +1216,7 @@ const HELP={
   ['#my-req','📝','나의 도서 신청','내가 신청한 책과 처리 상태예요.']]},
  'admin:today':{t:'관리자 · 오늘 출납 현황',s:[
   ['#repbox','📑','보고용 리포트','기간을 고르고 엑셀 리포트를 만들어요.'],
-  ['#kpi','📈','오늘 숫자','오늘 대출, 반납, 연체, 신청 도서 등을 한눈에 봐요.'],
+  ['#kpi','📈','오늘 숫자','오늘 대출, 반납, 연체, 신청 도서 등을 한눈에 봐요.\n숫자 카드를 누르면 그 목록으로 바로 이동해요.'],
   ['#t-rows','🧾','오늘 출납 내역','오늘 대출과 반납 기록이에요.']]},
  'admin:loans':{t:'관리자 · 대출 · 반납',s:[
   ['#lf','🔽','목록 범위','대출 중, 연체, 전체 기록 중에서 골라요.'],
