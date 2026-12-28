@@ -258,9 +258,10 @@ nav.sub button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-c
 .kpi b{display:block;font-size:44px;line-height:1;font-weight:800}
 .kpi span{font-size:14px;color:var(--soft);font-weight:600}
 .kpi .late b{color:var(--mag)}
+table button,table .badge{white-space:nowrap}
 .ev-rej td{background:light-dark(#fff3f1,#3a1d1a)}.ev-rej td:not(.ev-pay){opacity:.6}.ev-pay{white-space:nowrap}.rej-why{white-space:normal;max-width:240px;margin:4px 0;font-size:13px;color:#b3261e;font-weight:700}.rej-why small{color:var(--soft);font-weight:500}.rejb{color:#b3261e}
 .substat.rej{background:#fff0ee;border-color:#f3b5ad;color:#b3261e}
-.el{font-weight:800;font-size:14px}.el-late{color:var(--mag)}.el-sub{font-size:12px;margin-top:2px}
+.el{font-weight:800;font-size:14px}.el-late{color:var(--mag)}.el-sub{font-size:12px;margin-top:2px;white-space:nowrap}
 #kpi .go{position:relative;cursor:pointer;transition:transform .12s,box-shadow .12s,border-color .12s}#kpi .go:hover,#kpi .go:focus-visible{transform:translateY(-2px);border-color:var(--acc,#2e7d32);box-shadow:0 6px 14px rgba(0,0,0,.08);outline:none}
 #kpi .go-ar{position:absolute;right:12px;top:10px;font-style:normal;font-size:22px;font-weight:800;color:var(--soft);opacity:.55}#kpi .go:hover .go-ar{opacity:1}
 .flash{animation:flash 1.4s ease}@keyframes flash{0%,40%{box-shadow:0 0 0 4px rgba(30,111,217,.45)}100%{box-shadow:0 0 0 0 rgba(30,111,217,0)}}.kpi .lent b{color:#ffc400;-webkit-text-stroke:.6px #e0a800}.kpi .req b{color:#ff5a00}.kpi b small{font-size:14px;font-weight:700;color:var(--soft);margin-left:4px}.kpi .in b{color:var(--ok)}.kpi .out b{color:var(--br)}
@@ -472,7 +473,7 @@ nav.sub button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-c
       <div class="row" style="justify-content:space-between;margin-bottom:10px"><div class="row"><h2>대출 기록</h2><button type="button" class="ghost sm xl" data-xl="loans">⬇ 엑셀 다운로드</button></div>
         <select id="lf" style="width:auto"><option value="all">전체 기록</option><option value="active" selected>대출 중 전체</option><option value="late">연체 중</option><option value="lateret">연체 반납 기록</option></select></div>
       <input id="lq" type="search" placeholder="도서번호, 도서명, 대출자 검색" style="margin-bottom:8px">
-      <div class="scroll"><table class="stack"><thead><tr><th class="nw">도서번호</th><th>도서</th><th>대출자</th><th>대출일</th><th>반납 예정</th><th>상태</th><th class="nw">경과</th><th>반납 처리</th></tr></thead><tbody id="l-rows"></tbody></table></div>
+      <div class="scroll"><table class="stack"><thead><tr><th class="nw">도서번호</th><th>도서</th><th class="nw">대출자</th><th class="nw">대출일</th><th class="nw">반납 예정</th><th>상태</th><th class="nw">경과</th><th>반납 처리</th></tr></thead><tbody id="l-rows"></tbody></table></div>
     </section>
 
     <section data-p="books" hidden>
@@ -523,7 +524,7 @@ nav.sub button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-c
   <form class="panel" id="staffform" style="margin:0">
         <h3 style="margin-bottom:6px">로그인 명단 추가</h3>
         <p class="muted" style="margin:0 0 8px">한 줄에 한 명씩 <b>이름</b>과 <b>이메일 아이디</b>를 적어요. 엑셀에서 이름·아이디 두 열을 복사해 그대로 붙여넣어도 돼요. 이미 있는 이메일이면 이름만 고쳐요.</p>
-        <textarea id="st-bulk" rows="8" placeholder="홍길동 hong&#10;김다운 kimdw@rndhelp.co.kr"></textarea>
+        <textarea id="st-bulk" rows="8" placeholder="홍길동 hong&#10;성춘향 chunhyang@rndhelp.co.kr"></textarea>
         <div class="row" style="justify-content:space-between;margin-top:8px"><span class="muted" id="st-preview"></span><button id="st-add">명단에 추가</button></div>
       </form>
         <div>
@@ -903,7 +904,7 @@ function elapsed(l){const end=l.returnAt?ld(l.returnAt):today(),gap=(a,b)=>Math.
 function renderLoans(){const f=$('#lf').value,q=$('#lq').value.trim();
   let rows=f==='all'?S.loans.slice():f==='late'?active().filter(isLate):f==='lateret'?S.loans.filter(l=>l.returnAt&&isLate(l)):active();
   rows=rows.filter(l=>String(noOf(l))===q||match(q,l.bookTitle,l.name)).sort((a,b)=>(!a.returnAt&&!b.returnAt)?a.due.localeCompare(b.due):b.loanAt-a.loanAt);VW.loans=rows;
-  $('#l-rows').innerHTML=rows.length?rows.map(l=>`<tr><td class="no">${esc(noOf(l))}</td><td>${esc(l.bookTitle)}</td><td>${esc(l.name)}</td><td>${ld(l.loanAt)}</td><td>${esc(l.due)}</td><td>${l.returnAt?`<span class="badge ${isLate(l)?'b-late':'b-ok'}">${isLate(l)?'연체 반납':'반납'} ${md(ld(l.returnAt))}</span>`:isLate(l)?'<span class="badge b-late">연체</span>':'<span class="badge b-lent">대출 중</span>'}</td><td class="nw">${(e=>`<b class="el${e.late?' el-late':''}">${e.txt}</b>${e.sub?`<div class="muted el-sub">${e.sub}</div>`:''}`)(elapsed(l))}</td><td>${l.returnAt?`<span class="muted">${esc(l.returnByName?l.returnByName+' (관리자)':(l.returnBy||'본인').replace('관리자','관리자'))}</span>`:`<button class="sm" data-ret="${esc(l.id)}">반납 처리</button>`}</td></tr>`).join(''):'<tr><td colspan="8" class="empty">해당하는 대출이 없어요.</td></tr>'}
+  $('#l-rows').innerHTML=rows.length?rows.map(l=>`<tr><td class="no">${esc(noOf(l))}</td><td>${esc(l.bookTitle)}</td><td class="nw">${esc(l.name)}</td><td class="nw num">${ld(l.loanAt)}</td><td class="nw num">${esc(l.due)}</td><td>${l.returnAt?`<span class="badge ${isLate(l)?'b-late':'b-ok'}">${isLate(l)?'연체 반납':'반납'} ${md(ld(l.returnAt))}</span>`:isLate(l)?'<span class="badge b-late">연체</span>':'<span class="badge b-lent">대출 중</span>'}</td><td class="nw">${(e=>`<b class="el${e.late?' el-late':''}">${e.txt}</b>${e.sub?`<div class="muted el-sub">${e.sub}</div>`:''}`)(elapsed(l))}</td><td>${l.returnAt?`<span class="muted">${esc(l.returnByName?l.returnByName+' (관리자)':(l.returnBy||'본인').replace('관리자','관리자'))}</span>`:`<button class="sm" data-ret="${esc(l.id)}">반납 처리</button>`}</td></tr>`).join(''):'<tr><td colspan="8" class="empty">해당하는 대출이 없어요.</td></tr>'}
 $('#lf').addEventListener('change',renderLoans);$('#lq').addEventListener('input',renderLoans);
 $('#l-rows').addEventListener('click',async e=>{const id=e.target.dataset.ret;if(id){if(!me.name){toast('반납 처리자를 남기려면 맨 위에서 관리자 이름으로 로그인하세요.');scrollTo({top:0});$('#me-name').focus();return}e.target.disabled=true;try{await api('adminReturn',{loanId:id,byName:me.name},true)}catch(err){fail(err)}}});
 
