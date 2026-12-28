@@ -470,7 +470,7 @@ nav.sub button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-c
 
     <section data-p="loans" hidden>
       <div class="row" style="justify-content:space-between;margin-bottom:10px"><div class="row"><h2>대출 기록</h2><button type="button" class="ghost sm xl" data-xl="loans">⬇ 엑셀 다운로드</button></div>
-        <select id="lf" style="width:auto"><option value="active">대출 중 전체</option><option value="late">연체 중</option><option value="lateret">연체 반납 기록</option><option value="all">전체 기록</option></select></div>
+        <select id="lf" style="width:auto"><option value="all">전체 기록</option><option value="active" selected>대출 중 전체</option><option value="late">연체 중</option><option value="lateret">연체 반납 기록</option></select></div>
       <input id="lq" type="search" placeholder="도서번호, 도서명, 대출자 검색" style="margin-bottom:8px">
       <div class="scroll"><table class="stack"><thead><tr><th class="nw">도서번호</th><th>도서</th><th>대출자</th><th>대출일</th><th>반납 예정</th><th>상태</th><th class="nw">경과</th><th>반납 처리</th></tr></thead><tbody id="l-rows"></tbody></table></div>
     </section>
