@@ -30,7 +30,7 @@ const TAB = { books:'장서', loans:'대출', requests:'신청', resetlog:'초�
 const LEG_EV = '2027H1';
 const evOk = id => /^\d{4}H[12]$/.test(String(id || ''));
 // 모든 사람 빙고판에 같은 자리로 고정되는 책 [칸(0~24), 도서번호, 분야]
-const FIX_DEF = [[0, 14, '과학사'], [12, 60, '우주 과학'], [21, 54, '인류사']];
+const FIX_DEF = [[0, 14, '과학사'], [9, 4, '경제'], [12, 60, '우주 과학'], [21, 54, '인류사']];
 function evConf(id) {
   const y = +String(id).slice(0, 4), h = String(id).slice(-1);
   const d = { title: y + ' ' + (h === '1' ? '상반기' : '하반기') + ' 독서 빙고', start: y + (h === '1' ? '-01-01' : '-07-01'), end: y + (h === '1' ? '-06-30' : '-12-31'), fixed: FIX_DEF };

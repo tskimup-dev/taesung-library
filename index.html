@@ -588,7 +588,7 @@ table button,table .badge{white-space:nowrap}
         <label for="bg-cells" style="display:block;margin-top:10px">처음 빙고판 25칸 (한 줄에 하나씩: 도서번호 분야)</label><p class="muted" style="margin:0 0 6px">아직 재조합하지 않은 사람의 빙고판이에요.</p><p class="muted" style="margin:0 0 6px">직원이 직접 재조합한 빙고판은 바뀌지 않아요.</p>
         <textarea id="bg-cells" rows="8" style="font-family:inherit"></textarea>
         <label for="bg-fix" style="display:block;margin-top:12px">📌 고정 칸 (한 줄에 하나씩: 칸번호 도서번호 분야)</label><p class="muted" style="margin:0 0 6px">모든 사람 빙고판의 같은 자리에 들어가고, 다시 섞어도 바뀌지 않아요. 칸번호는 왼쪽 위부터 1~25예요. (맨 위 첫 칸 1 · 가운데 13 · 맨 아래 둘째 칸 22)</p>
-        <textarea id="bg-fix" rows="4" style="font-family:inherit" placeholder="1 14 과학사&#10;13 60 우주 과학&#10;22 54 인류사"></textarea>
+        <textarea id="bg-fix" rows="4" style="font-family:inherit" placeholder="1 14 과학사&#10;10 4 경제&#10;13 60 우주 과학&#10;22 54 인류사"></textarea>
         <div class="row" style="margin-top:8px"><span class="muted" id="bg-check" style="flex:1"></span><button type="button" class="ghost" id="bg-rand">무작위로 다시 뽑기</button><button>빙고 저장</button></div>
       </form>
 </section>
@@ -1033,7 +1033,7 @@ $('#pinform').addEventListener('submit',async e=>{e.preventDefault();const o=$('
 const BINGO_DEF={title:'2027 상반기 독서 빙고',start:'2027-01-01',end:'2027-06-30',prize:'빙고 줄 수에 따라 문화상품권을 드려요',
   cells:[[77,'한국 소설'],[105,'일본 소설'],[68,'SF'],[98,'한국 SF'],[116,'스릴러'],[61,'고전 문학'],[101,'영미 문학'],[50,'단편 소설'],[60,'우주 과학'],[35,'과학 에세이'],[119,'생물학'],[54,'인류사'],[57,'세계사'],[99,'한국사'],[27,'경제 전망'],[114,'재테크'],[7,'행동경제학'],[90,'자기계발'],[10,'철학'],[58,'인문 교양'],[8,'글쓰기'],[72,'업무 스킬'],[78,'AI · 기술'],[104,'심리학'],[91,'에세이']]};
 /* 모든 사람 빙고판에 같은 자리로 고정되는 책 [칸(0~24), 도서번호, 분야] · 1번 칸=0, 가운데=12, 맨 아래 2번째=21 */
-const FIX_DEF=[[0,14,'과학사'],[12,60,'우주 과학'],[21,54,'인류사']];
+const FIX_DEF=[[0,14,'과학사'],[9,4,'경제'],[12,60,'우주 과학'],[21,54,'인류사']];
 const TIERS=[[1,10000,'#e53935'],[2,20000,'#ff6d00'],[3,30000,'#43a047'],[4,40000,'#00a37a'],[5,50000,'#00acc1'],[6,60000,'#1e88e5'],[7,70000,'#3949ab'],[8,80000,'#7c3aed'],[9,90000,'#b23cd6'],[10,100000,'#e91e8c'],[11,150000,'#4a5560'],[12,200000,'#ffc400']];
 const tierOf=n=>{let t=null;for(const x of TIERS)if(n>=x[0])t=x;return t};
 const ball=(n,c,sm)=>`<span class="ball${sm?' sm':''}${n>=12?' all':''}" style="--bc:${c}"><b>${n>=12?'ALL':n}</b></span>`;
