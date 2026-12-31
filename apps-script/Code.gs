@@ -169,7 +169,7 @@ const API = {
     const ev = q.ev, b = evConf(ev);
     const today = Utilities.formatDate(new Date(), TZ, 'yyyy-MM-dd');
     if (b.end) { const gr = +b.grace > 0 ? +b.grace : 30, last = Utilities.formatDate(new Date(parseT(b.end) + gr * 864e5), TZ, 'yyyy-MM-dd'); if (today > last) throw new Error('제출 기간이 지났어요. (종료일로부터 ' + gr + '일까지)');
-      if (b.start && today < b.start) throw new Error('이벤트가 시작되면 제출할 수 있어요.'); }
+      if (b.end && today < b.end) throw new Error('이벤트 마지막 날(' + b.end + ')부터 제출할 수 있어요.'); }
     let board; try { board = JSON.parse(q.board || ''); } catch (e) { throw new Error('빙고판을 읽지 못했어요.'); }
     if (!Array.isArray(board) || board.length !== 25) throw new Error('빙고판을 읽지 못했어요.');
     const rec = { name, at: Date.now(), title: String(q.title || b.title || '').slice(0, 40), lines: Math.max(0, Math.min(12, +q.lines || 0)), filled: Math.max(0, Math.min(25, +q.filled || 0)), prize: Math.max(0, +q.prize || 0), board: JSON.stringify(board).slice(0, 5000) };
