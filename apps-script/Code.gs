@@ -8,7 +8,7 @@ const INITIAL_PIN = '0000';
 
 const TZ = 'Asia/Seoul', LOAN_DAYS = 30, APPROVED = ['승인', '주문완료', '입고완료'];
 const SHEETS = {
-  books:    ['id','no','title','author','pub','note','isbn','at'],
+  books:    ['id','no','title','author','pub','note','isbn','at','cat'],
   loans:    ['id','bookId','bookNo','bookTitle','name','code','loanAt','due','returnAt','returnBy','returnByName'],
   requests: ['id','title','author','pub','link','price','qty','name','code','at','period','status','paid','bookId','bookIds','at_승인','at_주문완료','at_입고완료','at_반려','at_신청','history'],
   resetlog: ['id','at','kind','name','email','loans','reqs'],
@@ -17,7 +17,7 @@ const SHEETS = {
   submits:  ['id','code','name','at','title','lines','filled','prize','board','paid','paidAt','paidBy','ev','hist','rej','rejAt','rejBy','rejWhy']
 };
 const LABELS = {
-  books:    ['ID','도서번호','도서명','저자','출판사','비고','ISBN','등록일시'],
+  books:    ['ID','도서번호','도서명','저자','출판사','비고','ISBN','등록일시','분야'],
   loans:    ['ID','도서ID','도서번호','도서명','대출자','본인코드','대출일시','반납예정일','반납일시','반납구분','반납처리 관리자'],
   requests: ['ID','도서명','저자','출판사','교보문고 링크','정가(1권)','권수','신청자','본인코드','신청일시','신청기간','상태','실제 구입가','장서ID','장서ID 목록','구매확정일시','주문완료일시','입고완료일시','반려일시','검토중 복귀일시','처리 이력'],
   resetlog: ['ID','일시','구분','초기화한 사람','이메일','삭제한 대출','삭제한 신청'],
@@ -43,6 +43,9 @@ const evOf = r => r.ev || LEG_EV;
 /* 빙고 분야 (도서번호 기준). 새로 등록한 책은 분야 없음 → 무작위 섞기에만 들어가요. */
 const CATS = {"소설": [1, 11, 12, 13, 16, 17, 34, 38, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 52, 53, 56, 61, 63, 64, 66, 68, 73, 74, 76, 77, 80, 81, 83, 84, 85, 86, 92, 95, 96, 97, 98, 100, 101, 105, 109, 111, 112, 116, 117, 118, 122, 125, 126, 127, 128, 129, 130, 132, 133, 134, 135, 136, 137, 138, 139, 140], "에세이": [30, 36, 39, 70, 79, 91, 93, 102, 108], "인문": [10, 18, 23, 24, 25, 29, 31, 51, 58, 59, 62, 110, 131], "역사": [3, 54, 55, 57, 94, 99], "경제": [2, 4, 6, 7, 15, 27, 75, 82, 114, 120], "과학기술": [5, 14, 26, 32, 35, 37, 60, 65, 71, 78, 106, 107, 115, 119], "자기계발": [8, 9, 19, 20, 21, 22, 28, 33, 67, 69, 72, 87, 88, 89, 90, 103, 104, 113, 121, 123, 124]};
 const CAT_OF = (() => { const m = {}; Object.keys(CATS).forEach(k => CATS[k].forEach(n => m[n] = k)); return m; })();
+// 분야: 장서 시트의 '분야' 열이 있으면 그것, 없으면 기존 140권 목록
+const bookCat = b => (b.cat && CATS[b.cat] ? b.cat : CAT_OF[b.no] || '');
+const needCat = v => { if (!CATS[v]) throw new Error('분야를 목록에서 골라 주세요.'); return v; };
 const TIME = new Set(['rejAt','paidAt','at','loanAt','returnAt','at_승인','at_주문완료','at_입고완료','at_반려','at_신청']);
 const NUM = new Set(['lines','filled','prize','no','bookNo','price','qty','paid','loans','reqs']);
 
@@ -239,8 +242,8 @@ const API = {
     const cat = CATS[q.cat] ? q.cat : '';
     const mix = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); const t = a[i]; a[i] = a[j]; a[j] = t; } return a; };
     const F = (Array.isArray(b.fixed) ? b.fixed : FIX_DEF).filter(x => x[0] >= 0 && x[0] < 25 && x[1]), fn = F.map(x => String(x[1])), free = 25 - F.length;
-    const nos = rows('books').map(x => x.no).filter(n => n != null && fn.indexOf(String(n)) < 0);
-    const mine = mix(nos.filter(n => cat && CAT_OF[n] === cat)), rest = mix(nos.filter(n => !(cat && CAT_OF[n] === cat)));
+    const BK = rows('books').filter(x => x.no != null && fn.indexOf(String(x.no)) < 0), nos = BK.map(x => x.no), CM = {}; BK.forEach(x => CM[x.no] = bookCat(x));
+    const mine = mix(nos.filter(n => cat && CM[n] === cat)), rest = mix(nos.filter(n => !(cat && CM[n] === cat)));
     if (nos.length < free) throw new Error('장서가 부족해서 빙고판을 만들 수 없어요.');
     const pick = mix(mine.slice(0, free).concat(rest.slice(0, free - Math.min(free, mine.length))));
     const cells = []; for (let i = 0; i < 25; i++) { const f = F.find(x => +x[0] === i); cells.push(f ? f[1] : pick.shift()); }
@@ -300,8 +303,9 @@ const API = {
   },
   saveBook(q) {
     const b = q.book || {}, title = need(b.title, '도서명을 입력하세요.');
-    if (b.id) { update('books', b.id, { title, author: b.author || '', pub: b.pub || '', note: b.note || '' }); return { msg: '수정했어요.' }; }
-    const no = nextNo(); insert('books', { id: 'b' + uid(), no, title, author: b.author || '', pub: b.pub || '', note: b.note || '', at: Date.now() });
+    const cat = needCat(b.cat);
+    if (b.id) { update('books', b.id, { title, author: b.author || '', pub: b.pub || '', note: b.note || '', cat }); return { msg: '수정했어요.' }; }
+    const no = nextNo(); insert('books', { id: 'b' + uid(), no, title, author: b.author || '', pub: b.pub || '', note: b.note || '', at: Date.now(), cat });
     return { msg: '「' + title + '」 등록 완료 (' + no + '번)' };
   },
   deleteBook(q) {
@@ -328,15 +332,15 @@ const API = {
     const reqs = rows('requests'), r = reqs.find(x => x.id === q.id); if (!r) throw new Error('신청을 찾지 못했어요.');
     const st = q.status, patch = { status: st }; patch['at_' + st] = Date.now();
     if (st === '승인' && r.status === '신청') { const lim = cfgGet().annualLimit, ok = approvedSum(r.code, yearOf(r.at), reqs); if (ok + amt(r) > lim) throw new Error(r.name + '님은 구매확정 누계 ' + ok.toLocaleString() + '원에 더하면 한도를 넘어요.'); }
-    if (st === '입고완료') { const ids = []; let no = nextNo(); for (let i = 0; i < (+r.qty || 1); i++) { const id = 'b' + uid(); insert('books', { id, no: no++, title: r.title, author: r.author, pub: r.pub, note: '신청:' + r.name, at: Date.now() }); ids.push(id); } patch.bookId = ids[0]; patch.bookIds = ids; patch._nos = no; }
+    if (st === '입고완료') { const cat = needCat(q.cat), ids = []; let no = nextNo(); for (let i = 0; i < (+r.qty || 1); i++) { const id = 'b' + uid(); insert('books', { id, no: no++, title: r.title, author: r.author, pub: r.pub, note: '신청:' + r.name, at: Date.now(), cat }); ids.push(id); } patch.bookId = ids[0]; patch.bookIds = ids; patch._nos = no; }
     delete patch._nos; patch.history = hist(r, LBL[r.status] + ' → ' + LBL[st], q.by); update('requests', r.id, patch); return { msg: '처리했어요.' };
   },
   reqPrice(q) { const r = rows('requests').find(x => x.id === q.id); if (!r) throw new Error('신청을 찾지 못했어요.'); const v = Math.round(+q.price || 0); update('requests', r.id, { price: v, history: hist(r, '정가 ' + (+r.price || 0).toLocaleString() + '원 → ' + v.toLocaleString() + '원', q.by) }); return { msg: '정가를 고쳤어요.' }; },
   reqPaid(q) { const r = rows('requests').find(x => x.id === q.id); if (!r) throw new Error('신청을 찾지 못했어요.'); const v = q.paid === null || q.paid === '' ? null : Math.round(+q.paid); update('requests', r.id, { paid: v, history: hist(r, '실제 구입가 ' + (v == null ? '삭제' : v.toLocaleString() + '원'), q.by) }); return { msg: '구입가를 기록했어요.' }; },
   registerFromReq(q) {
     const r = rows('requests').find(x => x.id === q.id); if (!r || r.bookId) throw new Error('이미 등록된 신청이에요.');
-    const title = need(q.title, '도서명을 입력하세요.'), ids = [], nos = []; let no = nextNo();
-    for (let i = 0; i < (+r.qty || 1); i++) { const id = 'b' + uid(); insert('books', { id, no, title, author: q.author || '', pub: q.pub || '', note: q.note || '', at: Date.now() }); ids.push(id); nos.push(no++); }
+    const title = need(q.title, '도서명을 입력하세요.'), cat = needCat(q.cat), ids = [], nos = []; let no = nextNo();
+    for (let i = 0; i < (+r.qty || 1); i++) { const id = 'b' + uid(); insert('books', { id, no, title, author: q.author || '', pub: q.pub || '', note: q.note || '', at: Date.now(), cat }); ids.push(id); nos.push(no++); }
     update('requests', r.id, { status: '입고완료', at_입고완료: Date.now(), bookId: ids[0], bookIds: ids, history: hist(r, LBL[r.status] + ' → 입고완료 (장서 ' + nos.join(', ') + '번)', q.by) });
     return { msg: '「' + title + '」 장서 등록 완료 (' + nos.join(', ') + '번)' };
   },
@@ -373,14 +377,14 @@ const API = {
 };
 
 function fixHeaders() {
-  ['boards', 'submits'].forEach(k => { const bs = SpreadsheetApp.getActive().getSheetByName(TAB[k]); if (bs && bs.getRange(1, SHEETS[k].length).getValue() !== LABELS[k][SHEETS[k].length - 1]) bs.getRange(1, 1, 1, LABELS[k].length).setValues([LABELS[k]]).setFontWeight('bold'); });
+  ['boards', 'submits', 'books'].forEach(k => { const bs = SpreadsheetApp.getActive().getSheetByName(TAB[k]); if (bs && bs.getRange(1, SHEETS[k].length).getValue() !== LABELS[k][SHEETS[k].length - 1]) bs.getRange(1, 1, 1, LABELS[k].length).setValues([LABELS[k]]).setFontWeight('bold'); });
   const s = sh('resetlog'); if (s.getRange(1, 5).getValue() === '생년월일') s.getRange(1, 5).setValue('이메일');
   const q = sh('requests'), c = SHEETS.requests.length; if (q.getRange(1, c).getValue() !== '처리 이력') q.getRange(1, c).setValue('처리 이력').setFontWeight('bold');
 }
 function loadAll() {
   fixHeaders();
   const strip = a => a.map(o => { const c = Object.assign({}, o); delete c._row; return c; });
-  return { books: strip(rows('books')).map(x => Object.assign(x, { cat: CAT_OF[x.no] || '' })), cats: Object.keys(CATS), loans: strip(rows('loans')), requests: strip(rows('requests')), resetlog: strip(rows('resetlog')), boards: strip(rows('boards')), submits: strip(rows('submits')), cfg: Object.assign(cfgGet(), { hasPin: !!props().getProperty('pinHash'), hasStaff: rows('staff').length > 0 }), now: Date.now() };
+  return { books: strip(rows('books')).map(x => Object.assign(x, { cat: bookCat(x) })), cats: Object.keys(CATS), loans: strip(rows('loans')), requests: strip(rows('requests')), resetlog: strip(rows('resetlog')), boards: strip(rows('boards')), submits: strip(rows('submits')), cfg: Object.assign(cfgGet(), { hasPin: !!props().getProperty('pinHash'), hasStaff: rows('staff').length > 0 }), now: Date.now() };
 }
 const json = o => ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON);
 function doGet() { return json({ ok: true, data: loadAll() }); }
