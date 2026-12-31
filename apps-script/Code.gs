@@ -174,6 +174,7 @@ const API = {
     if (!Array.isArray(board) || board.length !== 25) throw new Error('빙고판을 읽지 못했어요.');
     const rec = { name, at: Date.now(), title: String(q.title || b.title || '').slice(0, 40), lines: Math.max(0, Math.min(12, +q.lines || 0)), filled: Math.max(0, Math.min(25, +q.filled || 0)), prize: Math.max(0, +q.prize || 0), board: JSON.stringify(board).slice(0, 5000) };
     const cur = rows('submits').find(x => x.code === code && evOf(x) === ev);
+    if (cur && !cur.rej) throw new Error('이미 제출했어요. 제출은 한 번만 할 수 있어요. (관리자가 반려한 경우에만 다시 제출할 수 있어요.)');
     if (cur && cur.paid === '지급') throw new Error('이미 상품을 받아서 다시 제출할 수 없어요.');
     if (cur) { let hs = []; try { hs = JSON.parse(cur.hist || '[]'); } catch (e) {} hs.push(Object.assign({ at: fmtT(cur.at), lines: cur.lines, filled: cur.filled, prize: cur.prize }, cur.rej ? { rej: cur.rejWhy || '반려' } : {})); update('submits', cur.id, Object.assign(rec, { ev, rej: '', rejAt: '', rejBy: '', rejWhy: '', hist: JSON.stringify(hs.slice(-30)) })); } else insert('submits', Object.assign({ id: uid(), code, paid: '', ev }, rec));
     return { msg: '빙고판을 관리자에게 제출했어요. (' + rec.lines + '빙고)' };
