@@ -29,9 +29,11 @@ const TAB = { books:'장서', loans:'대출', requests:'신청', resetlog:'초�
 /* 빙고 이벤트: 반기 단위 (예: 2027H1 = 2027 상반기). 예전 기록(이벤트 칸이 빈 것)은 2027H1로 봐요. */
 const LEG_EV = '2027H1';
 const evOk = id => /^\d{4}H[12]$/.test(String(id || ''));
+// 모든 사람 빙고판에 같은 자리로 고정되는 책 [칸(0~24), 도서번호, 분야]
+const FIX_DEF = [[0, 14, '과학사'], [12, 60, '우주 과학'], [21, 54, '인류사']];
 function evConf(id) {
   const y = +String(id).slice(0, 4), h = String(id).slice(-1);
-  const d = { title: y + ' ' + (h === '1' ? '상반기' : '하반기') + ' 독서 빙고', start: y + (h === '1' ? '-01-01' : '-07-01'), end: y + (h === '1' ? '-06-30' : '-12-31') };
+  const d = { title: y + ' ' + (h === '1' ? '상반기' : '하반기') + ' 독서 빙고', start: y + (h === '1' ? '-01-01' : '-07-01'), end: y + (h === '1' ? '-06-30' : '-12-31'), fixed: FIX_DEF };
   let m = {}; try { m = JSON.parse(cfgGet().bingoEvents || '{}'); } catch (e) {}
   if (m[id]) return Object.assign(d, m[id]);
   if (id === LEG_EV) { try { const b = JSON.parse(cfgGet().bingo || '{}'); if (b.start) return Object.assign(d, b); } catch (e) {} }
@@ -235,13 +237,15 @@ const API = {
     if (cur && cur.at && Utilities.formatDate(new Date(cur.at), TZ, 'yyyy-MM-dd') === today) throw new Error('빙고판은 하루에 한 번만 다시 섞을 수 있어요. 내일 다시 해 주세요.');
     const cat = CATS[q.cat] ? q.cat : '';
     const mix = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); const t = a[i]; a[i] = a[j]; a[j] = t; } return a; };
-    const nos = rows('books').map(x => x.no).filter(n => n != null);
+    const F = (Array.isArray(b.fixed) ? b.fixed : FIX_DEF).filter(x => x[0] >= 0 && x[0] < 25 && x[1]), fn = F.map(x => String(x[1])), free = 25 - F.length;
+    const nos = rows('books').map(x => x.no).filter(n => n != null && fn.indexOf(String(n)) < 0);
     const mine = mix(nos.filter(n => cat && CAT_OF[n] === cat)), rest = mix(nos.filter(n => !(cat && CAT_OF[n] === cat)));
-    if (nos.length < 25) throw new Error('장서가 25권보다 적어서 빙고판을 만들 수 없어요.');
-    const cells = mix(mine.slice(0, 25).concat(rest.slice(0, 25 - Math.min(25, mine.length))));
+    if (nos.length < free) throw new Error('장서가 부족해서 빙고판을 만들 수 없어요.');
+    const pick = mix(mine.slice(0, free).concat(rest.slice(0, free - Math.min(free, mine.length))));
+    const cells = []; for (let i = 0; i < 25; i++) { const f = F.find(x => +x[0] === i); cells.push(f ? f[1] : pick.shift()); }
     const patch = { name, seed: uid(), at: Date.now(), cat: cat || '무작위', cells: cells.join(','), ev };
     if (cur) update('boards', cur.id, patch); else insert('boards', Object.assign({ id: uid(), code }, patch));
-    const fill = cat && mine.length < 25 ? ' ' + cat + ' 분야가 ' + mine.length + '권뿐이라 나머지 ' + (25 - mine.length) + '칸은 무작위로 채웠어요.' : '';
+    const fill = cat && mine.length < free ? ' ' + cat + ' 분야가 ' + mine.length + '권뿐이라 나머지 ' + (free - mine.length) + '칸은 무작위로 채웠어요.' : '';
     return { msg: (cat ? cat + ' 분야로' : '무작위로') + ' 빙고판을 새로 만들었어요.' + fill };
   },
 
@@ -342,8 +346,10 @@ const API = {
     const d = /^\d{4}-\d{2}-\d{2}$/;
     if (!d.test(b.start) || !d.test(b.end) || b.start > b.end) throw new Error('이벤트 기간을 확인하세요.');
     if (!evOk(q.ev)) throw new Error('이벤트를 확인하지 못했어요.');
+    const fixed = (Array.isArray(b.fixed) ? b.fixed : []).map(x => [Math.floor(+x[0]), Math.floor(+x[1]), String(x[2] || '').slice(0, 20)]);
+    if (fixed.some(x => !(x[0] >= 0 && x[0] < 25) || !(x[1] > 0)) || new Set(fixed.map(x => x[0])).size !== fixed.length || new Set(fixed.map(x => x[1])).size !== fixed.length) throw new Error('고정 칸은 서로 다른 칸번호(1~25)와 도서번호여야 해요.');
     let m = {}; try { m = JSON.parse(cfgGet().bingoEvents || '{}'); } catch (e) {}
-    m[q.ev] = Object.assign({}, m[q.ev], { title: String(b.title || '독서 빙고').slice(0, 40), start: b.start, end: b.end, prize: String(b.prize || '').slice(0, 60), grace: Math.max(0, Math.min(90, Math.floor(+b.grace || 30))), cells });
+    m[q.ev] = Object.assign({}, m[q.ev], { title: String(b.title || '독서 빙고').slice(0, 40), start: b.start, end: b.end, prize: String(b.prize || '').slice(0, 60), grace: Math.max(0, Math.min(90, Math.floor(+b.grace || 30))), cells, fixed });
     cfgSet({ bingoEvents: JSON.stringify(m) });
     return { msg: '독서 빙고 설정을 저장했어요.' };
   },
